@@ -43,6 +43,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;color:var(--in
 #card.dock{top:auto;bottom:calc(11vh + 12px);transform:translate(-50%,12px);width:min(620px,calc(100vw - 24px));padding:12px 18px 10px;box-shadow:0 6px 24px rgba(16,36,58,.35)}
 #card.dock.show{transform:translate(-50%,0)}
 #card.dock b{font-size:clamp(18px,4.4vw,24px);margin-bottom:4px}#card.dock p{font-size:13px;margin-bottom:6px}#card.dock u{margin-top:4px}
+#rew{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);width:min(440px,calc(100vw - 32px));padding:22px 22px 18px;box-shadow:0 0 0 100vmax rgba(16,36,58,.28),0 10px 40px rgba(16,36,58,.35);text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;border:3px solid var(--coral);z-index:6}
+#rew.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#rew small{display:block;font-size:13px;font-weight:900;color:var(--coral)}#rew b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.3;margin:2px 0 8px}#rew p{margin:0 0 14px;font-size:15px}
+#rew div{display:flex;gap:10px;justify-content:center}#rew button{font:inherit;font-weight:900;font-size:15px;padding:10px 18px;border-radius:12px;border:2px solid var(--coral);background:#fff;color:inherit;cursor:pointer}#rew button.go{background:var(--coral);color:#fff}
 #card small{display:block;font-size:13px;font-weight:900;color:var(--coral)}
 #card b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.3;margin:2px 0 8px}
 #card p{margin:0 0 10px;font-size:15px}
@@ -76,6 +80,13 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
  #hud{pointer-events:auto;cursor:pointer;min-width:0;padding:7px 10px 8px}
  #hud.mini .row:not(#pct){display:none}#hud.mini .bar{margin:0 0 4px;width:34vw}#hud.mini #pct{font-size:11px}
 }
+#bBeam.need{animation:need 1.1s ease-out infinite}
+@keyframes need{0%{box-shadow:0 5px 0 rgba(16,36,58,.3),0 0 0 0 rgba(125,235,255,.95)}100%{box-shadow:0 5px 0 rgba(16,36,58,.3),0 0 0 22px rgba(125,235,255,0)}}
+#btip{position:absolute;right:76px;bottom:168px;width:112px;text-align:center;pointer-events:none;font:900 15px "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 2px 0 #0b6f86,0 0 6px rgba(16,36,58,.6);animation:btip .6s ease-in-out infinite alternate}
+#btip[hidden]{display:none}
+#btip i{display:block;width:0;height:0;margin:4px auto 0;border-top:16px solid #7debff;border-left:11px solid transparent;border-right:11px solid transparent;filter:drop-shadow(0 0 3px #fff)}
+@keyframes btip{to{transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#bBeam.need,#btip{animation:none}#bBeam.need{box-shadow:0 0 0 6px rgba(125,235,255,.8)}}
 #alert{position:fixed;left:0;right:0;top:36%;padding:10px 16px;text-align:center;font:900 clamp(20px,5vw,32px) "Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(90deg,transparent,rgba(214,32,58,.88) 20%,rgba(214,32,58,.88) 80%,transparent);opacity:0;pointer-events:none;letter-spacing:.04em}
 #alert.show{animation:al 3.4s}
 @keyframes al{0%{opacity:0;transform:scaleY(.2)}8%{opacity:1;transform:none}20%{opacity:.55}32%{opacity:1}44%{opacity:.55}56%{opacity:1}85%{opacity:1}100%{opacity:0}}
@@ -164,11 +175,13 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <div id="lmhp" hidden></div>
 <div id="hint" class="tile"></div>
 <div id="card" class="tile"></div>
+<div id="rew" class="tile"><small>全破獎勵</small><b>獲得造型：皇帝企鵝寶寶</b><p>寶寶肚子滑溜溜——衝刺更快、滑得更遠。<br>之後可以隨時從選單的「造型」按鈕切換。</p><div><button id="rewNo">之後再說</button><button id="rewGo" class="go">立刻換上</button></div></div>
 <div id="charge" hidden><span id="chargeTxt">蓄力中</span><div class="cbar"><i id="chargeBar"></i></div></div>
 <div id="combo"></div><div id="msg"></div>
 <div id="joy"><i></i></div>
 <div id="pad">
  <button class="ab" id="bSlide" data-a="slide">衝刺<small>K</small></button>
+ <div id="btip" hidden><span></span><i></i></div>
  <button class="ab" id="bBeam" data-a="beam">冰息<small>點／按住 L</small></button>
  <button class="ab" id="bSlap" data-a="slap">衝擊拍<small>J</small></button>
  <button class="ab" id="bJump" data-a="jump">跳躍<small>Space</small></button>
@@ -353,12 +366,12 @@ function genSpecs(){
    }else if(t==='down'){
     const land=i===10&&j===1&&a===0&&b===0;
     let w=RI(4,6),dd=RI(4,6),h=RI(14,28)+(d<1?8:0);
-    if(land){w=dd=8;h=56}
+    if(land){w=dd=8;h=72}
     const ox=RI(0,9-w),oz=RI(0,9-dd),tiers=[];
     if(land)tiers.push({top:29,ins:0},{top:42,ins:1},{top:50,ins:2},{top:55,ins:3});
     else if(h>20&&rnd()<0.6){const t1=Math.floor(h*R(.55,.75));tiers.push({top:t1,ins:0},{top:h-1,ins:1})}
     else tiers.push({top:h-1,ins:0});
-    add(qx+ox,qz+oz,{kind:'tower',land,lm:land?'gold':undefined,w,d:dd,h,tiers,col:land?'#ffd27a':pick(towerCols),roof:'#9aa4b0',mesh:0,tough:land?3:2});
+    add(qx+ox,qz+oz,{kind:'tower',land,lm:land?'gold':undefined,w,d:dd,h,tiers,col:land?'#ffd27a':pick(towerCols),roof:'#9aa4b0',mesh:0,tough:land?3:2,deco:land?FISH:undefined});
    }else if(t==='mid'){
     const w=RI(3,6),dd=RI(3,6),h=RI(5,13),ox=RI(0,9-w),oz=RI(0,9-dd);
     const tiers=h>10&&w>4&&dd>4&&rnd()<.5?[{top:h-4,ins:0},{top:h-1,ins:1}]:[{top:h-1,ins:0}];
@@ -376,6 +389,16 @@ function genSpecs(){
  return S;
 }
 function tierOf(s,y){for(const t of s.tiers)if(y<=t.top)return t;return null}
+// leaping fish on the gold tower roof (tower is 8 wide, roof at y=55): head up, tail down, flat towards the beach
+function FISH(x,y,z){if(y<56)return null;
+ if(y<=57)return x>=3&&x<=4&&z>=3&&z<=4?'#c99a3a':null;
+ const thin=z===3||z===4;
+ if(y<=60){const k=y-58;return thin&&x>=1+k&&x<=6-k?'#2f8fd6':null}
+ const hw=3.75*Math.sqrt(Math.max(0,1-((y-65.5)/5.6)**2)),ax=Math.abs(x-3.5);if(ax>hw)return null;
+ const fat=y>=63&&y<=68&&ax<=2.5;if(!(thin||(fat&&z>=2&&z<=5)))return null;
+ if(y===68&&x===2&&(z===2||z===5))return '#10243a';
+ if(y>=63&&y<=65&&x>=3&&x<=4&&(z===2||z===5))return '#2f8fd6';
+ return x>=5?'#e8f7ff':x===0||y>=70?'#4fb4ee':'#6fd3ff'}
 function exists(s,x,y,z){
  if(s.kind==='tree')return true;
  const t=tierOf(s,y),a=t.ins,w1=s.w-1-a,d1=s.d-1-a;
@@ -528,7 +551,7 @@ function buildCity(newSeed){
  const NM=RG*RG*2,cnt=new Array(NM).fill(0);
  for(const s of specs){const L=[],Lc=[];
   for(let y=0;y<s.h;y++)for(let z=0;z<s.d;z++)for(let x=0;x<s.w;x++){
-   if(s.fn){const c=s.fn(x,y,z);if(c){L.push(x,y,z);Lc.push(c)}}else if(exists(s,x,y,z)){L.push(x,y,z);Lc.push(null)}}
+   if(s.fn){const c=s.fn(x,y,z);if(c){L.push(x,y,z);Lc.push(c)}}else if(s.deco&&y>s.tiers[s.tiers.length-1].top){const c=s.deco(x,y,z);if(c){L.push(x,y,z);Lc.push(c)}}else if(exists(s,x,y,z)){L.push(x,y,z);Lc.push(null)}}
   s.L=L;s.Lc=Lc;const bi=(s.blk/N|0),bj=s.blk%N;s.mi=((bi/RB|0)*RG+(bj/RB|0))*2+s.mesh;cnt[s.mi]+=L.length/3}
  const tot=totalChunks=cnt.reduce((a,b)=>a+b,0);
  chAlive=new Uint8Array(tot).fill(1);chB=new Int32Array(tot);chM=new Uint8Array(tot);chI=new Int32Array(tot);chLy=new Uint16Array(tot);chPos=new Float32Array(tot*3);chCol=new Float32Array(tot*3);
@@ -569,7 +592,7 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false){
  const i0=ci(cx-r),i1=ci(cx+r),j0=ci(cz-r),j1=ci(cz+r),r2=(r+.9)*(r+.9);
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const bi of blocks[i*N+j]){
   const b=B[bi];if(b.dead||b.alive<=0||(debris&&b.hp>0))continue;
-  if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris)hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」蓄滿再放開',4);continue}
+  if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放',4);if(tier>0)btipT=4}continue}
   if(shieldOn&&b.sh){shieldPing(cx,cy,cz);continue}
   if(b.lm==='tv'&&tvLocked){towerPing(cx,cy,cz);continue}
   if(b.lm==='gold'&&!freeMode&&stage===5&&!robotDead){if(!robot)triggerRobot();else hint('守護機器人擋著金塔——先打爆它');continue}
@@ -605,7 +628,7 @@ const LMS={
  ferris:[{r:.75,msg:'車廂掉下來了！',sel:(x,y,z)=>x!==1&&ring8(y,z)&&y>=11},{r:.5,sel:(x,y,z)=>x!==1&&ring8(y,z)},{r:.25,msg:'輪圈斷了！',sel:(x,y,z)=>x===1&&y>=14}],
  power:[{r:.8,msg:'煙囪斷了！',sel:(x,y,z)=>x>=14&&y>=9},{r:.6,msg:'冷卻塔裂開了！',sel:(x,y,z)=>x<7&&y>=8},{r:.4,sel:(x,y,z)=>x>=7&&x<14&&y>=8},{r:.2,msg:'發電廠起火了！',sel:(x,y,z)=>y>=5&&x<14}],
  tv:[{r:.67,msg:'發射器斷了！護盾開始閃爍',sel:(x,y,z)=>y>=40},{r:.5,sel:(x,y,z)=>y>=30},{r:.34,msg:'能量核心掉下來了！',sel:(x,y,z)=>y>=26}],
- gold:[{r:.8,msg:'塔尖斷了！',sel:(x,y,z)=>y>=51},{r:.6,msg:'金塔又矮了一截！',sel:(x,y,z)=>y>=43},{r:.3,msg:'金塔攔腰折斷！',sel:(x,y,z)=>y>=30}],
+ gold:[{r:.8,msg:'塔頂的大魚被打下來了！',sel:(x,y,z)=>y>=56},{r:.6,msg:'金塔又矮了一截！',sel:(x,y,z)=>y>=43},{r:.3,msg:'金塔攔腰折斷！',sel:(x,y,z)=>y>=30}],
 };
 function lmHit(b,cx,cz){
  const r=b.hp/b.hp0,top=b.h*C;let dx=b.cx-cx,dz=b.cz-cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
@@ -893,7 +916,7 @@ function act(a){if(!started||P.intro>0)return;if(!can(a)){hint('這一招還沒�
  if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;P.vy=58;P.squash=-.7;tone(220,520,.25,'square',.08);
   ring(P.x,P.z,45,.45,0xffffff,.6);for(let i=0;i<14;i++){const g=i/14*6.28,j=spawnDust(P.x+Math.sin(g)*10,1.5,P.z+Math.cos(g)*10,1.3);dV[j*3]=Math.sin(g)*30;dV[j*3+1]=R2(1,5);dV[j*3+2]=Math.cos(g)*30}}
  if(a==='slap'&&P.slap<=0&&P.slide<=0){P.slap=SLAP;P.slapSide*=-1;P.slapHit=false;tone(140,420,.13,'sawtooth',.07)}
- if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=.85;P.slideCd=1.4;P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
+ if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=skin==='chick'?.96:.85;P.slideCd=1.4;P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
   const fx=Math.sin(P.face),fz=Math.cos(P.face);punch=Math.max(punch,.6);shake=Math.min(3,shake+.6);ring(P.x,P.z,60,.45,0xbff4ff,.7);
   for(let i=0;i<18;i++){const j=spawnDust(P.x-fx*8+R2(-6,6),R2(1,8),P.z-fz*8+R2(-6,6),1.6);dV[j*3]=-fx*R2(20,50)+R2(-10,10);dV[j*3+2]=-fz*R2(20,50)+R2(-10,10)}}}
 
@@ -907,7 +930,7 @@ function updatePenguin(dt){
  let mx=-sy*iy+cy*ix,mz=-cy*iy-sy*ix,spd;
  const beamOn=P.bState!=='idle';
  P.slideCd-=dt;
- if(P.slide>0){P.slide-=dt;spd=82;mx=Math.sin(P.face);mz=Math.cos(P.face);
+ if(P.slide>0){P.slide-=dt;spd=skin==='chick'?98:82;mx=Math.sin(P.face);mz=Math.cos(P.face);
   const rx=Math.cos(P.face),rz=-Math.sin(P.face);P.trailT=(P.trailT||0)-dt;P.bowT=(P.bowT||0)-dt;
   punch=Math.max(punch,.4);shake=Math.max(shake,.35);
   if(P.trailT<=0){P.trailT=.03;
@@ -1078,7 +1101,7 @@ function updateBolts(dt){
  for(const b of blasts){if(b.a>.3){b.m.visible=false;continue}b.a+=dt;const u=b.a/.3;b.m.scale.setScalar(b.r*(.35+u*.9));b.m.material.opacity=.9*(1-u)}
 }
 /* --- hold: charged straight jet for 3 seconds --- */
-const WIND_T=.5,PREP_T=0;
+const WIND_T=.5,PREP_T=0;let btipT=0,goldNear=false;
 function beginWind(c){P.bState='wind';P.windT=WIND_T;P.windC=c;tone(420,1900,WIND_T,'sawtooth',.06);ring(P.x,P.z,90,.4,0xbff8ff,.8);screenFlash(.1)}
 function startJet(c){
  P.bState='jet';P.jetT=JET_TIME;P.jetPow=.45+.55*c;P.jetTick=0;chargeEl.hidden=true;
@@ -1305,6 +1328,7 @@ function renderMission(){requestAnimationFrame(()=>document.documentElement.styl
 function updateLocks(){document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a,ok=can(a==='beam'?'laser':a),sm=b.querySelector('small');
  if(!b.dataset.k)b.dataset.k=sm.textContent;b.classList.toggle('lock',!ok);sm.textContent=!ok?'未解鎖':a==='beam'?(can('jet')?'點／按住 L':'點一下 L'):b.dataset.k});
  $('bK').hidden=!cleared}
+function showReward(){if(cine){setTimeout(showReward,500);return}$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
 function unlockFx(m){
  punch=1;screenFlash(.5);shake=Math.min(3,shake+1.2);
  hitStop=Math.max(hitStop,.25);
@@ -1313,12 +1337,16 @@ function unlockFx(m){
  for(let i=0;i<40;i++)spawnIce(P.x+R2(-6,6),R2(10,40),P.z+R2(-6,6),R2(-40,40),R2(10,50),R2(-40,40),1.3,1.4,20);
  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'square',.09),i*90));
  if(m.u){announce('解鎖：'+m.u+'！');hint(m.how,6);setTimeout(introduceMission,200)}
- else{announce('全破！城市是你的了');cleared=true;hint('獲得新造型：皇帝企鵝寶寶——右上角「造型」切換',8)}
+ else{announce('全破！城市是你的了');cleared=true;setTimeout(showReward,3600)}
 }
 function checkMissions(){
  if(!freeMode&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;save();unlockFx(m);updateLocks()}}
  if(!freeMode&&stage<6)MISSIONS[stage].parts.forEach((p,i)=>{const v=Math.floor(Math.min(p[2],p[1]()));
   if(prevV[i]!==undefined&&v>prevV[i]){$('mis').classList.remove('pulse');void $('mis').offsetWidth;$('mis').classList.add('pulse');if(!p[4]&&p[2]>1)hint(p[0]+'　'+v+' / '+p[2],1.6)}prevV[i]=v});
+ // final tower: the breath button glows while the tower can be hit, and an arrow says to hold it when the player needs telling
+ {const g=LM.gold,near=!!g&&!g.dead&&!freeMode&&stage===5&&!robotUp&&(robotDead||!robot)&&Math.hypot(P.x-g.cx,P.z-g.cz)<300;
+  if(near&&!goldNear)btipT=4;goldNear=near;if(P.bState!=='idle')btipT=0;btipT=Math.max(0,btipT-.15);
+  $('bBeam').classList.toggle('need',near);$('btip').hidden=!(near&&btipT>0)}
  if(tut){if(Math.hypot(P.x-tutX,P.z-tutZ)>30)tut=false;else if(cardT<=0)hint(isTouch?'在畫面左半邊拖曳來移動，走向紅色標記':'按 W A S D 移動，走向紅色標記',1)}
  renderMission()}
 /* guide: light pillars on mission landmarks, plus an arrow at the screen edge */
@@ -1540,6 +1568,7 @@ function applyQ(){renderer.setPixelRatio(Math.min(devicePixelRatio,hiQ?2:1.25));
  $('bQ').textContent='畫質：'+(hiQ?'高':'省電');resize()}
 addEventListener('resize',resize);
 $('bQ').onclick=()=>{hiQ=!hiQ;applyQ()};
+$('btip').firstElementChild.textContent=isTouch?'按住蓄力':'按住 L 蓄力';
 $('bM').onclick=()=>$('sys').classList.toggle('open');
 $('hud').classList.add('mini');$('hud').onclick=()=>$('hud').classList.toggle('mini');
 $('bV').onclick=()=>setView(!iso);
@@ -1553,7 +1582,9 @@ let shakeOn=true;try{shakeOn=JSON.parse(localStorage.getItem('pgshake')??'true')
 $('v_shake').checked=shakeOn;$('v_shake').onchange=e=>{shakeOn=e.target.checked;try{localStorage.setItem('pgshake',JSON.stringify(shakeOn))}catch(_){}};
 $('v_mute').onchange=e=>{muted=e.target.checked;if(muted)setHum(false);applyVol()};
 $('bR').onclick=()=>{if(!freeMode){stage=0;save()}clearEnemies();buildCity(Math.floor(MR()*1e9));startIntro();updateLocks();renderMission()};
-$('bK').onclick=()=>{setSkin(skin==='adult'?'chick':'adult');$('bK').textContent='造型：'+(skin==='adult'?'成年':'寶寶');ring(P.x,P.z,70,.5,0xffffff,.8)};
+const useSkin=k=>{setSkin(k);$('bK').textContent='造型：'+(skin==='adult'?'成年':'寶寶');ring(P.x,P.z,70,.5,0xffffff,.8);if(k==='chick')hint('寶寶造型：衝刺更快、滑得更遠',4)};
+$('bK').onclick=()=>useSkin(skin==='adult'?'chick':'adult');
+$('rewGo').onclick=()=>{$('rew').classList.remove('show');useSkin('chick')};$('rewNo').onclick=()=>{$('rew').classList.remove('show');hint('想換的時候，從選單的「造型」按鈕切換',5)};
 $('free').checked=freeMode;$('free').onchange=e=>{freeMode=e.target.checked;save();updateLocks();renderMission();cardEl.classList.remove('show')};
 $('bH').onclick=()=>{started=false;setHum(false);beamKey=beamBtn=false;$('help').classList.remove('hide');startBtn.textContent='繼續破壞';startBtn.focus()};
 startBtn.onclick=()=>{initAudio();if(ac&&ac.state==='suspended')ac.resume();
