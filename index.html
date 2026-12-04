@@ -141,7 +141,24 @@ html.touch #joy{display:block}
 #bSlap{right:98px;bottom:2px;background:#ff9f2e}
 #bSlide{right:6px;bottom:100px;background:#4f7fd9}
 #bBeam{right:96px;bottom:88px;background:#1fb2c8}
-#help{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(124,196,242,.15),rgba(16,36,58,.45));z-index:5}
+#title{position:fixed;inset:0;z-index:5;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#title.hide{display:none}
+#logo{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 9vh);text-align:center;pointer-events:none;font:900 clamp(40px,min(13vw,13vh),92px)/1.04 "Noto Sans TC",sans-serif;color:#fff;letter-spacing:.03em;text-shadow:0 5px 0 var(--coral),0 9px 0 var(--ink),0 0 3px var(--ink),0 16px 28px rgba(16,36,58,.35)}
+@keyframes logoIn{0%{transform:translateY(-70px);opacity:0}55%{transform:translateY(10px);opacity:1}75%{transform:translateY(-4px)}100%{transform:none}}
+#logo{animation:logoIn .9s ease-out both}
+#logo small{display:block;margin-top:18px;font-size:clamp(12px,3.3vw,17px);letter-spacing:.42em;text-shadow:0 2px 0 var(--ink),0 0 2px var(--ink)}
+#tap{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 13vh);text-align:center;pointer-events:none;font:900 clamp(19px,5.2vw,28px) "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 3px 0 #0b6f86,0 0 4px rgba(16,36,58,.6);animation:tapb 1.2s ease-in-out infinite}
+#tap.wait{animation:none;opacity:.85}
+@keyframes tapb{50%{opacity:.3}}
+#tbtn{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:10px}
+#tbtn button{width:46px;height:46px;border-radius:50%;border:0;background:var(--tile);color:var(--ink);font:900 21px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(16,36,58,.25)}
+#tver{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));pointer-events:none;font:700 12px "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 1px 3px rgba(16,36,58,.8)}
+.hver{margin:10px 0 0;text-align:right;font-size:11px;font-weight:700;opacity:.5}
+body.title #hud,body.title #mis,body.title #sys,body.title #pad,body.title #rot,body.title #joy,body.title #arrow,body.title #lmhp,body.title #hint,body.title #charge,body.title #combo{opacity:0!important;pointer-events:none}
+body.title #set{z-index:7}
+@media(min-aspect-ratio:13/10){#logo{left:max(6vw,env(safe-area-inset-left));right:auto;text-align:left;top:16vh;font-size:clamp(40px,min(8vw,16vh),104px)}#logo small{letter-spacing:.3em}#tap{left:max(6vw,env(safe-area-inset-left));right:auto;text-align:left;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 14vh)}}
+@media(prefers-reduced-motion:reduce){#tap,#logo{animation:none}}
+#help{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(124,196,242,.15),rgba(16,36,58,.45));z-index:6}
 #help.hide{display:none}
 .card{width:min(540px,100%);max-height:calc(100% - 16px);overflow:auto;padding:24px 22px 22px}
 h1{font-size:clamp(32px,7vw,46px);font-weight:900;line-height:1.05;margin:0 0 10px;text-wrap:balance}
@@ -203,8 +220,9 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <button class="ab" id="bSlap" data-a="slap">衝擊拍<small>J</small></button>
  <button class="ab" id="bJump" data-a="jump">跳躍<small>Space</small></button>
 </div>
-<div id="help"><div class="card tile">
- <h1>巨企鵝大鬧城市</h1>
+<div id="title"><div id="logo">巨企鵝<br>大鬧城市<small>GIANT PENGUIN CITY</small></div><div id="tap" class="wait">城市建造中…</div><div id="tbtn"><button id="tHelp" aria-label="說明">?</button><button id="tSet" aria-label="設定">⚙</button></div><div id="tver"></div></div>
+<div id="help" class="hide"><div class="card tile">
+ <h1>遊戲說明</h1>
  <p class="lead">一隻巨大的皇帝企鵝從海邊上岸了。一開始只能用走的踩爛小屋；完成左上角的任務、摧毀指定地標，就能一招一招解鎖更強的招式，最後推倒市中心的金色地標塔。</p>
  <div class="ctl">
   <div><h3>鍵盤滑鼠</h3><p><kbd>W A S D</kbd> 移動<br><kbd>Space</kbd> 跳起砸地<br><kbd>J</kbd> 衝擊拍（近距離震波）　<kbd>K</kbd> 肚子衝刺<br><kbd>L</kbd> 點一下：雷射由下往上掃過再引爆<br>按住 <kbd>L</kbd> 不放：蓄力後自動發射 3 秒冰光束（發射前放開可取消）<br>拖曳轉視角・滾輪縮放<br><kbd>V</kbd> 切換 2.5D／3D　<kbd>Q</kbd><kbd>E</kbd> 旋轉 90°</p></div>
@@ -213,6 +231,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <p class="tip">預設是 2.5D 斜視角：上下拖曳調整俯角，左右拖曳旋轉，放開會對齊 45°。企鵝被大樓擋住時會顯示粉紅色透視輪廓。冰息點一下會射出一道雷射由下往上快速掃過，留下發光的切割線，接著沿線依序爆炸；按住則會蓄力，放開或蓄滿後噴出持續 3 秒、可貫穿多棟大樓的直線冰光束（3D 視角用鏡頭高低瞄準）。</p>
  <label class="free"><input type="checkbox" id="free">自由模式：一開始就解鎖全部招式</label>
  <button id="start" disabled>城市建造中…</button>
+ <p class="hver" id="hver"></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -224,10 +243,10 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <script>
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start');
+const startBtn=$('start'),VERSION='v1.0.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
-const fail=m=>{startBtn.disabled=true;startBtn.textContent=m};
+const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
 if(!window.THREE)fail('3D 引擎載入失敗，請重新整理');
 else setTimeout(()=>{try{main()}catch(e){console.error(e);fail('啟動失敗：'+e.message)}},30);
 
@@ -403,6 +422,25 @@ function genSpecs(){
    for(let k=0;k<60&&used.size<16;k++){const cx=RI(0,17),cz=RI(0,17);if(Math.hypot(cx-8.5,cz-8.5)<6)continue;
     const key=cx+','+cz;if(used.has(key))continue;used.add(key);tree(cx,cz)}}
  }
+ // every quarter-block plot gets at least one object, so every plot can be cleared and turn to ice:
+ // the great park gets flower beds or a bench with a lamp, kept to the corner away from the guardian's fountain
+ {const occ=new Set();
+  for(const s of S){const i=s.blk/N|0,j=s.blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,x1=s.x0+s.w*C,z1=s.z0+s.d*C;
+   for(let a=0;a<2;a++)for(let b=0;b<2;b++){const cx0=bx+a*LOT/2,cz0=bz+b*LOT/2;if(s.x0<cx0+LOT/2-.5&&x1>cx0+.5&&s.z0<cz0+LOT/2-.5&&z1>cz0+.5)occ.add(s.blk*4+a*2+b)}}
+  const FL=['#ff6f91','#ffd166','#ffffff','#c77dff','#ff9f43'];
+  const bed=(x,y,z)=>y===0?(x===0||x===2||z===0||z===2?'#a07a55':'#6b4a2f'):((x+z+y)%2===0?FL[(x*3+z)%FL.length]:'#5cb85c');
+  const bench=(x,y,z)=>y===0?((x===0||x===2)?'#4a4f5c':null):y===1?(z===1?'#c08a4e':'#a8743f'):(z===0?'#a8743f':null);
+  const lamp=(x,y,z)=>y<4?'#3d4452':'#ffe9a3';
+  const pcx=(PLZ.x0+PLZ.x1)/2,pcz=(PLZ.z0+PLZ.z1)/2;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const blk=i*N+j,k=blk*4+a*2+b;if(occ.has(k))continue;
+   const t=blockType[blk],qx0=-HALF+i*BS+ROAD/2+a*LOT/2,qz0=-HALF+j*BS+ROAD/2+b*LOT/2;
+   let best=[1,1],bd=-1;for(const [ox,oz] of [[1,1],[5,1],[1,5],[5,5]]){const d=Math.hypot(qx0+(ox+1.5)*C-pcx,qz0+(oz+1.5)*C-pcz);if(d>bd){bd=d;best=[ox,oz]}}
+   const P0=(ox,oz,o)=>S.push(Object.assign({blk,mesh:1,tough:0,prop:true,x0:qx0+ox*C,z0:qz0+oz*C},o));
+   if(t==='plaza'&&((i+j+a+b)&1)){P0(best[0],best[1],{kind:'bench',w:3,d:2,h:3,fn:bench});P0(best[0]+(best[0]>3?-2:4),best[1],{kind:'lamp',w:1,d:1,h:5,fn:lamp})}
+   else if(t==='plaza')P0(best[0],best[1],{kind:'flower',w:3,d:3,h:2,fn:bed});
+   else if(t==='park')P0(best[0],best[1],{kind:'bench',w:3,d:2,h:3,fn:bench});
+   else P0(best[0],best[1],{kind:'flower',w:3,d:3,h:2,fn:bed});
+  }}
  return S;
 }
 function tierOf(s,y){for(const t of s.tiers)if(y<=t.top)return t;return null}
@@ -561,6 +599,26 @@ function hitCars(cx,cy,cz,r,pow){
 
 /* ---------- build city ---------- */
 let bodies=[];
+/* ---------- frozen ground: once everything on a quarter-block plot (buildings, trees, umbrellas) is completely gone, that plot turns to ice ---------- */
+const QS=LOT/2,FROSTMAX=N*N*4;let cells=[],frostN=0;const frosting=[];let frostSnd=0;
+const frostIM=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=36;const g=cv.getContext('2d');
+ g.fillStyle='#bfe6f8';g.fillRect(0,0,36,36);
+ g.fillStyle='#f4fcff';for(const [x,y,w,h] of [[3,4,7,5],[20,2,5,4],[27,15,6,6],[8,22,5,4],[16,29,8,4],[2,31,4,3]])g.fillRect(x,y,w,h);
+ g.fillStyle='#93d2f0';for(const [x,y,w,h] of [[5,13,9,1],[13,13,1,6],[13,18,10,1],[22,18,1,7],[22,24,9,1],[26,6,1,7],[26,6,7,1],[4,27,8,1]])g.fillRect(x,y,w,h);
+ g.fillStyle='#7cc6ea';g.fillRect(0,0,36,1);g.fillRect(0,35,36,1);g.fillRect(0,0,1,36);g.fillRect(35,0,1,36);
+ const tex=new T.CanvasTexture(cv);tex.magFilter=T.NearestFilter;
+ const m=new T.InstancedMesh(new T.PlaneGeometry(QS,QS).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),FROSTMAX);
+ m.setMatrixAt(0,ZERO);m.setColorAt(0,new T.Color('#fff'));m.count=0;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m})();
+function addCells(b,bi,blk){b.cells=[];
+ const i=blk/N|0,j=blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,x1=b.x0+b.w*C,z1=b.z0+b.d*C;
+ for(let qx=0;qx<2;qx++)for(let qz=0;qz<2;qz++){const cx0=bx+qx*QS,cz0=bz+qz*QS;
+  if(b.x0<cx0+QS-.5&&x1>cx0+.5&&b.z0<cz0+QS-.5&&z1>cz0+.5){const k=blk*4+qx*2+qz;const c=cells[k]||(cells[k]={x:cx0+QS/2,z:cz0+QS/2,bis:[],ice:false});c.bis.push(bi);b.cells.push(c)}}}
+function checkFrost(b){for(const c of b.cells)if(!c.ice&&c.bis.every(k=>B[k].alive===0))freezeCell(c)}
+function freezeCell(c){c.ice=true;const i=frostN++;frostIM.count=frostN;frostIM.setColorAt(i,COL.set('#ffffff'));frostIM.instanceColor.needsUpdate=true;frosting.push({c,i,t:0});
+ ring(c.x,c.z,45,.45,0xbff8ff,.7);for(let k=0;k<10;k++)spawnIce(c.x+R2(-7,7),R2(1,4),c.z+R2(-7,7),R2(-14,14),R2(8,24),R2(-14,14),.8,.6);
+ const now=performance.now();if(now-frostSnd>120){frostSnd=now;tone(1900,2900,.1,'triangle',.05);setTimeout(()=>tone(2600,3600,.12,'sine',.04),70)}}
+function updateFrost(dt){for(let k=frosting.length-1;k>=0;k--){const f=frosting[k];f.t=Math.min(1,f.t+dt/.55);const e=1-(1-f.t)**3;
+  M4.makeScale(Math.max(.001,e),1,Math.max(.001,e)).setPosition(f.c.x,.12,f.c.z);frostIM.setMatrixAt(f.i,M4);frostIM.instanceMatrix.needsUpdate=true;if(f.t>=1)frosting.splice(k,1)}}
 function buildCity(newSeed){
  if(newSeed!==undefined)seed=newSeed;
  for(const m of bMesh){scene.remove(m);m.geometry.dispose();if(m.dispose)m.dispose()}
@@ -575,7 +633,7 @@ function buildCity(newSeed){
  bMesh=cnt.map((n,k)=>{const geo=boxG.clone(),r=k>>1,ri=r/RG|0,rj=r%RG,span=RB*BS;
   geo.boundingSphere=new T.Sphere(new T.Vector3(-HALF+(ri+.5)*span,50,-HALF+(rj+.5)*span),span*.75+60);
   const m=new T.InstancedMesh(geo,(k&1)?matPlain:MATS,Math.max(1,n));m.setMatrixAt(0,ZERO);m.setColorAt(0,COL.set('#fff'));m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=m.receiveShadow=true;scene.add(m);return m});
- const mi=new Array(NM).fill(0);let id=0;B=[];LM={};blocks=Array.from({length:N*N},()=>[]);totalBld=0;
+ const mi=new Array(NM).fill(0);let id=0;B=[];LM={};blocks=Array.from({length:N*N},()=>[]);totalBld=0;cells=[];frostN=0;frostIM.count=0;frosting.length=0;
  for(const s of specs){
   const b={sh:Math.hypot(s.x0+s.w-SHX,s.z0+s.d-SHZ)<SHR,hp:s.lm?LMHP[s.lm]:0,hp0:s.lm?LMHP[s.lm]:0,stg:0,lastHit:-9,kind:s.kind,land:!!s.land,lm:s.lm,prop:!!s.prop,tough:s.tough||0,x0:s.x0,z0:s.z0,w:s.w,d:s.d,h:s.h,grid:new Int32Array(s.w*s.d*s.h).fill(-1),id0:id,total:s.L.length/3,alive:0,ground:0,groundAlive:0,dead:false,counted:false,cx:s.x0+s.w*C/2,cz:s.z0+s.d*C/2};
   const bi=B.length,m=s.mi;if(s.lm)LM[s.lm]=b;
@@ -585,7 +643,7 @@ function buildCity(newSeed){
    M4.makeTranslation(px,py,pz);bMesh[m].setMatrixAt(ii,M4);
    if(s.Lc[q])COL.set(s.Lc[q]).multiplyScalar(.95+rnd()*.08);else colorOf(s,x,y,z);bMesh[m].setColorAt(ii,COL);
    chCol[id*3]=COL.r;chCol[id*3+1]=COL.g;chCol[id*3+2]=COL.b;b.alive++;if(y===0){b.ground++;b.groundAlive++}id++}
-  B.push(b);blocks[s.blk].push(bi);if(!s.prop)totalBld++;
+  B.push(b);blocks[s.blk].push(bi);if(!s.prop)totalBld++;addCells(b,bi,s.blk);
  }
  for(const m of bMesh){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  destroyed=toppled=carsFlung=milestone=hutsDown=0;bodies=[];if(typeof later!=='undefined')later.length=0;
@@ -599,7 +657,7 @@ function buildCity(newSeed){
 let combo=0,comboT=0,shake=0;
 function killChunk(id){chAlive[id]=0;const m=chM[id],i=chI[id];bMesh[m].setMatrixAt(i,ZERO);
  const d=dirty[m];if(i<d[0])d[0]=i;if(i>d[1])d[1]=i;
- const b=B[chB[id]];b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;comboT=1.6}
+ const b=B[chB[id]];b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;comboT=1.6;if(b.alive===0)checkFrost(b)}
 function flushDirty(){for(let m=0;m<bMesh.length;m++){const d=dirty[m];if(d[1]<0)continue;const a=bMesh[m].instanceMatrix;
  a.updateRange.offset=d[0]*16;a.updateRange.count=(d[1]-d[0]+1)*16;a.needsUpdate=true;d[0]=1e9;d[1]=-1}}
 
@@ -791,7 +849,7 @@ function buildPenguin(key){
   const sil=new T.InstancedMesh(geo,silMat,L.length);sil.instanceMatrix=m.instanceMatrix;sil.frustumCulled=false;sil.renderOrder=1;
   g.add(sil,m);pivot.add(g);return g};
  const fy=(f.y1+.5)*S;
- const r={mat,root,pivot,beakY:o.beakY*S,body:mk('body',0,0,0),eyes:mk('eyes',0,(o.eyeY+.5)*S,0),fl:mk('fl',-f.x*S,fy,0),fr:mk('fr',f.x*S,fy,0),ftl:mk('ftl',-3*S,0,0),ftr:mk('ftr',3*S,0,0)};
+ const r={mat,silMat,root,pivot,beakY:o.beakY*S,body:mk('body',0,0,0),eyes:mk('eyes',0,(o.eyeY+.5)*S,0),fl:mk('fl',-f.x*S,fy,0),fr:mk('fr',f.x*S,fy,0),ftl:mk('ftl',-3*S,0,0),ftr:mk('ftr',3*S,0,0)};
  scene.add(root);return r;
 }
 const skins={adult:buildPenguin('adult'),chick:buildPenguin('chick')};skins.chick.root.visible=false;
@@ -1201,12 +1259,18 @@ function animPenguin(dt,now){
   else{const u=(e-WIND)/(SLAP-WIND);pr=u<.25?1:1-(u-.25)/.75;lean=.45*(u<.25?1:1-(u-.25)/.75)}  // strike + recover
   if(P.slapSide>0)sr=pr;else sl=pr}
  pv.rotation.x+=lean;
+ if(titleOn){P.tf=(P.tf===undefined?2:P.tf)-dt;if(P.tf<0){const k=-P.tf/.7;open+=Math.abs(Math.sin(k*Math.PI*2))*1.1;if(P.tf>-dt*1.5)ring(P.x,P.z,40,.6,0xffffff,.6);if(k>=1)P.tf=R2(2.5,5)}}
  pg.fl.rotation.z=.22-open-Math.max(0,sl)*.5;pg.fl.rotation.x=-1.9*sl;
  pg.fr.rotation.z=-.22+open+Math.max(0,sr)*.5;pg.fr.rotation.x=-1.9*sr;
  P.blink-=dt;pg.eyes.scale.y=P.blink<0?.15:1;if(P.blink<-.12)P.blink=R2(2,4.5);
 }
 const tgt=new T.Vector3(0,23,144);let camCur=200,effPitch=.5;
+// title screen: a helicopter-style shot circling the penguin (one lap every 40 s), looking down about 20°
+let titleA=0,titleR=108,titleH=40;const titleL=new T.Vector3();const TR=108,TH=40,TLY=15,TFOV=40;
 function updateCamera(dt){
+ if(titleOn&&!cine){tgt.set(P.x,10,P.z);titleA+=dt*Math.PI*2/40;const k=Math.max(1,.9/camera.aspect);titleR=TR*k;titleH=TH*k;camera.position.set(P.x+Math.sin(titleA)*titleR,titleH,P.z+Math.cos(titleA)*titleR);
+  {const wide=camera.aspect>1.3,hw=titleR*Math.tan(Math.atan(Math.tan(TFOV*Math.PI/360)*camera.aspect)),off=wide?hw*.42:0;titleL.set(P.x-Math.cos(titleA)*off,TLY,P.z+Math.sin(titleA)*off)}
+  camera.lookAt(titleL);if(camera.fov!==TFOV){camera.fov=TFOV;camera.updateProjectionMatrix()}return}
  const k=Math.min(1,dt*6);tgt.x+=(P.x-tgt.x)*k;tgt.y+=(P.y*.5+23-tgt.y)*k;tgt.z+=(P.z-tgt.z)*k;
  sun.position.set(tgt.x+90,tgt.y+200,tgt.z+60);sun.target.position.copy(tgt);
  if(iso){
@@ -1282,14 +1346,15 @@ function updateShield(dt,now){
 }
 /* ---------- cinematic camera ---------- */
 let cine=null,cineAt=0;const cineQ=[],CL=new T.Vector3();
-const curCam=()=>cine?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const curCam=()=>cine||titleOn?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 function playCine(dur,upd,slow,onBegin){if(noMotion)return;const c={dur,upd,slow:slow||(()=>1),t:0,onBegin};if(cine)cineQ.push(c);else beginCine(c)}
 function beginCine(c){cine=c;cineAt=performance.now();if(c.onBegin)c.onBegin();document.body.classList.add('cine');for(const k of clouds)k.visible=true}
-function endCine(){cine=null;if(cineQ.length)return beginCine(cineQ.shift());cineDoneQ.splice(0).forEach(f=>f());if(cardEl.classList.contains('dock')&&cardT>0)cardT=4;document.body.classList.remove('cine');camera.fov=55;camera.updateProjectionMatrix();for(const k of clouds)k.visible=!iso}
+let cineFov=0;
+function endCine(){cine=null;cineFov=0;if(cineQ.length)return beginCine(cineQ.shift());cineDoneQ.splice(0).forEach(f=>f());if(cardEl.classList.contains('dock')&&cardT>0)cardT=4;document.body.classList.remove('cine');camera.fov=55;camera.updateProjectionMatrix();for(const k of clouds)k.visible=!iso}
 function skipCine(){if(cine&&performance.now()-cineAt>700){cineQ.length=0;endCine()}}
 function updateCine(rdt){if(!cine)return;cine.t+=rdt;const u=Math.min(1,cine.t/cine.dur);cine.upd(u,camera,CL);
  if(camera.position.y<4)camera.position.y=4;if(shake>.01){camera.position.x+=(MR()-.5)*shake*2;camera.position.y+=(MR()-.5)*shake*2}
- if(camera.fov!==48){camera.fov=48;camera.updateProjectionMatrix()}camera.lookAt(CL);if(u>=1)endCine()}
+ const fv=cineFov||48;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix()}camera.lookAt(CL);if(u>=1)endCine()}
 let slowT=0;
 // mission transitions: holds keep a shield up until the camera is there to watch it go; seqAfter() timers die on restart
 let seqTok=0,lastFinale=-1e9,tdHold=false,tdQuick=false,shHold=false,flight=null;const cineDoneQ=[];
@@ -1630,25 +1695,34 @@ $('bK').onclick=()=>useSkin(skin==='adult'?'chick':'adult');
 $('rewGo').onclick=()=>{$('rew').classList.remove('show');useSkin('chick')};$('rewNo').onclick=()=>{$('rew').classList.remove('show');hint('想換的時候，從選單的「造型」按鈕切換',5)};
 $('free').checked=freeMode;$('free').onchange=e=>{freeMode=e.target.checked;save();updateLocks();renderMission();cardEl.classList.remove('show')};
 $('bH').onclick=()=>{started=false;setHum(false);beamKey=beamBtn=false;$('help').classList.remove('hide');startBtn.textContent='繼續破壞';startBtn.focus()};
-startBtn.onclick=()=>{initAudio();if(ac&&ac.state==='suspended')ac.resume();
- $('help').classList.add('hide');started=true;MUS.on=true;if(everStarted)setTimeout(()=>showCard(),300);
- if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.82;camDist=170}}};
+function beginPlay(){initAudio();if(ac&&ac.state==='suspended')ac.resume();
+ $('help').classList.add('hide');$('title').classList.add('hide');titleOn=false;document.body.classList.remove('title');setEl.hidden=true;started=true;MUS.on=true;if(everStarted)setTimeout(()=>showCard(),300);
+ if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=Math.PI;camPitch=.82;camDist=170}}}
+// help page button: back to the title before the first start, back to the game after
+startBtn.onclick=()=>{if(!everStarted){$('help').classList.add('hide');return}beginPlay()};
+$('title').onclick=e=>{if(!titleReady||e.target.closest('#tbtn'))return;if(!setEl.hidden){setEl.hidden=true;return}beginPlay()};
+$('tHelp').onclick=()=>{initAudio();setEl.hidden=true;startBtn.textContent='返回';$('help').classList.remove('hide')};
+$('tSet').onclick=()=>{initAudio();setEl.hidden=!setEl.hidden};
+addEventListener('keydown',e=>{if(titleOn&&titleReady&&$('help').classList.contains('hide')&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();beginPlay()}});
+$('tver').textContent=$('hver').textContent=VERSION;
 
 /* ---------- go ---------- */
 buildCity();applyQ();setView(true);glowLayer();updateLocks();renderMission();
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;
  if(!shakeOn)shake=0;punch*=Math.exp(-7*rdt);let dt=rdt;if(hitStop>0){hitStop-=rdt;dt=rdt*.08}if(cine)dt*=cine.slow(Math.min(1,cine.t/cine.dur));if(slowT>0){slowT-=rdt;dt*=.3}
+ if(titleOn){P.x=0;P.z=HALF+190;P.y=-12+Math.sin(now*.004)*1.2;P.face=angLerp(P.face,Math.atan2(camera.position.x-P.x,camera.position.z-P.z),Math.min(1,dt*1.2));P.swim=false;P.speed=0;P.spl=(P.spl||0)-dt;if(P.spl<=0){P.spl=1.3;ring(P.x,P.z+4,30,.9,0xffffff,.45)}}
  if(started){if(P.intro>0)updateIntro(dt,now);else updatePenguin(dt)}else{P.speed=0;camYaw+=dt*.1;setHum(false);beamVis(false);marker.visible=false;if(P.bState&&P.bState!=='idle'){P.bState='idle'}chargeEl.hidden=true}
- animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);updateIce(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);updateShield(rdt,now);updateEvents(dt,now);updateBolts(dt);updateFancy(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);flushDirty();updateHud(rdt);updateGuide(now,rdt);
+ {const sv=!titleOn&&!(P.intro>0);skins.adult.silMat.visible=skins.chick.silMat.visible=sv}
+ animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);updateIce(dt);updateFrost(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);updateShield(rdt,now);updateEvents(dt,now);updateBolts(dt);updateFancy(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);flushDirty();updateHud(rdt);updateGuide(now,rdt);
  crossEl.hidden=!aiming()||aimK<.5||!started||!!cine;
  const cam=curCam();renderer.render(scene,cam);
  if(composer&&bloomOn){const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;cam.layers.set(1);rpass.camera=cam;renderer.shadowMap.autoUpdate=false;
   composer.render();cam.layers.set(0);scene.background=bg;scene.fog=fg;renderer.shadowMap.autoUpdate=true;
   bloomQ.material.map=composer.readBuffer.texture;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(bloomS,bloomCam);renderer.autoClear=true}}
 requestAnimationFrame(loop);
-startBtn.disabled=false;startBtn.textContent='開始破壞';
-window.__game={ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
+startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').classList.remove('wait');$('tap').textContent=isTouch?'點一下開始':'點擊畫面或按 Enter 開始';
+window.__game={setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
 }
 }
 </script>
