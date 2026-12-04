@@ -660,7 +660,7 @@ function updateLandmarks(dt){
 }
 const TOPPLE_MSG=['大樓倒塌！','轟隆——！','摩天大樓倒下了！','整棟倒了！'];
 function countTopple(b){if(b.counted||b.prop)return;b.counted=true;toppled++;if(b.lm)lmFinale(b);if(b.kind==='hut')hutsDown++;if(b.lm&&!b.land)announce(LMN[b.lm]+'倒了！');
- if(b.land)announce('地標金塔倒了！！');else if(b.h>=16)announce(TOPPLE_MSG[Math.floor(MR()*TOPPLE_MSG.length)])}
+ else if(b.land)announce('地標金塔倒了！！');else if(b.h>=16)announce(TOPPLE_MSG[Math.floor(MR()*TOPPLE_MSG.length)])}
 function checkStructure(b,cx,cz){
  if(b.dead)return;
  let dx=b.cx-cx,dz=b.cz-cz;const L=Math.hypot(dx,dz);if(L<.5){const a=MR()*6.28;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=L;dz/=L}
@@ -1241,9 +1241,9 @@ function shieldPing(x,y,z){const t=performance.now();if(t-pingT<160)return;pingT
  let ex=x-SHX,ey=Math.max(4,y),ez=z-SHZ;const d=Math.hypot(ex,ey,ez)||1;x=SHX+ex/d*SHR;y=ey/d*SHR;z=SHZ+ez/d*SHR;
  shockRing(x,y,z,26,0x9ff4ff);shockRing(x,y,z,14,0xffffff);for(let i=0;i<4;i++)streak(x,y,z,R2(8,16),0x9ff4ff);tone(1400,700,.12,'sine',.05)}
 function updateShield(dt,now){
- const tw=LM.tv,on=!!tw&&!tw.dead&&!freeMode&&stage<5;
- {const lk=!!tw&&!tw.dead&&!freeMode&&stage<4&&!!LM.power&&!LM.power.dead;
-  if(tvLocked&&!lk&&LM.power&&LM.power.dead){tDomeFade=1;setTimeout(()=>{announce('能量塔的防護罩消失了！')},2200);for(let i=0;i<40;i++){const a=MR()*6.28,e=MR()*1.4,c=Math.cos(e);spawnIce(tw.cx+Math.sin(a)*c*30,Math.sin(e)*30,tw.cz+Math.cos(a)*c*30,R2(-15,15),R2(0,20),R2(-15,15),1.6,1.4,30,0xffe27a)}}
+ const tw=LM.tv,on=!freeMode&&!!tw&&((!tw.dead&&stage<5)||shHold);
+ {const lk=!!tw&&!tw.dead&&!freeMode&&((stage<4&&!!LM.power&&!LM.power.dead)||tdHold);
+  if(tvLocked&&!lk&&LM.power&&LM.power.dead){tDomeFade=1;setTimeout(()=>{announce('能量塔的防護罩消失了！')},tdQuick?1000:2200);tdQuick=false;for(let i=0;i<40;i++){const a=MR()*6.28,e=MR()*1.4,c=Math.cos(e);spawnIce(tw.cx+Math.sin(a)*c*30,Math.sin(e)*30,tw.cz+Math.cos(a)*c*30,R2(-15,15),R2(0,20),R2(-15,15),1.6,1.4,30,0xffe27a)}}
   tvLocked=lk;tDomeFade=Math.max(0,tDomeFade-dt*1.4);const v=lk||tDomeFade>0,sc=lk?1:1+(1-tDomeFade)*.4;tDome.visible=tDomeW.visible=v;
   if(v){tDome.position.set(tw.cx,0,tw.cz);tDomeW.position.set(tw.cx,0,tw.cz);tDome.scale.setScalar(sc);tDomeW.scale.setScalar(sc);tDomeW.rotation.y=now*.0003;tDome.material.opacity=(lk?.2+.06*Math.sin(now*.004):.3*tDomeFade);tDomeW.material.opacity=lk?.55:.6*tDomeFade}}
  if(shieldOn&&!on&&tw&&tw.dead){domeFade=1;screenFlash(.35);shake=Math.min(3,shake+1.5);rumble(.8);
@@ -1254,7 +1254,7 @@ function updateShield(dt,now){
  if(on){const r=tw.hp/tw.hp0,fl=r<1&&Math.sin(now*.02*(2-r))>.2+r*.6?.35:1;
   dome.visible=domeW.visible=true;dome.scale.setScalar(1);domeW.scale.setScalar(1);
   dome.material.opacity=(.2+.06*Math.sin(now*.003))*fl;domeW.material.opacity=(.25+.25*r)*fl;domeR.visible=true;domeR.material.opacity=(.7+.25*Math.sin(now*.006))*fl;domeW.rotation.y=now*.00008;
-  const tx=tw.cx,tz=tw.cz,ty=54;eOrb.visible=eBeam.visible=tw.stg<3;
+  const tx=tw.cx,tz=tw.cz,ty=54;eOrb.visible=eBeam.visible=tw.stg<3&&!tw.dead;
   eOrb.position.set(tx,ty,tz);eOrb.scale.setScalar(9+Math.sin(now*.01)*1.5);
   eBeam.position.set(tx,ty,tz);V.set(SHX,SHR,SHZ);eBeam.lookAt(V);const w=.55*fl;eBeam.scale.set(w,w,Math.hypot(SHX-tx,SHR-ty,SHZ-tz));
   ePulse.forEach((m,k)=>{const u=((now*.00022*(.5+.5*r)+k/ePulse.length)%1);m.visible=eBeam.visible;m.position.set(tx+(SHX-tx)*u,ty+(SHR-ty)*u,tz+(SHZ-tz)*u);m.scale.setScalar((3.2+Math.sin(now*.01+k)*.6)*fl)})}
@@ -1267,13 +1267,19 @@ let cine=null,cineAt=0;const cineQ=[],CL=new T.Vector3();
 const curCam=()=>cine?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 function playCine(dur,upd,slow,onBegin){if(noMotion)return;const c={dur,upd,slow:slow||(()=>1),t:0,onBegin};if(cine)cineQ.push(c);else beginCine(c)}
 function beginCine(c){cine=c;cineAt=performance.now();if(c.onBegin)c.onBegin();document.body.classList.add('cine');for(const k of clouds)k.visible=true}
-function endCine(){cine=null;if(cineQ.length)return beginCine(cineQ.shift());if(cardEl.classList.contains('dock')&&cardT>0)cardT=4;document.body.classList.remove('cine');camera.fov=55;camera.updateProjectionMatrix();for(const k of clouds)k.visible=!iso}
+function endCine(){cine=null;if(cineQ.length)return beginCine(cineQ.shift());cineDoneQ.splice(0).forEach(f=>f());if(cardEl.classList.contains('dock')&&cardT>0)cardT=4;document.body.classList.remove('cine');camera.fov=55;camera.updateProjectionMatrix();for(const k of clouds)k.visible=!iso}
 function skipCine(){if(cine&&performance.now()-cineAt>700){cineQ.length=0;endCine()}}
 function updateCine(rdt){if(!cine)return;cine.t+=rdt;const u=Math.min(1,cine.t/cine.dur);cine.upd(u,camera,CL);
  if(camera.position.y<4)camera.position.y=4;if(shake>.01){camera.position.x+=(MR()-.5)*shake*2;camera.position.y+=(MR()-.5)*shake*2}
  if(camera.fov!==48){camera.fov=48;camera.updateProjectionMatrix()}camera.lookAt(CL);if(u>=1)endCine()}
 let slowT=0;
-function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;
+// mission transitions: holds keep a shield up until the camera is there to watch it go; seqAfter() timers die on restart
+let seqTok=0,lastFinale=-1e9,tdHold=false,tdQuick=false,shHold=false,flight=null;const cineDoneQ=[];
+function seqAfter(ms,f){const t=seqTok;setTimeout(()=>{if(t===seqTok)f()},ms)}
+function whenCineDone(f){if(cine||cineQ.length)cineDoneQ.push(f);else f()}
+function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
+ if(!freeMode&&b.lm==='power'&&stage===3&&LM.ferris&&LM.ferris.counted)tdHold=true;
+ if(!freeMode&&b.lm==='tv'&&stage<5){shHold=true;if(!(stage===4&&MISSIONS[4].parts.every(p=>p[1]()>=p[2]))){const f=flight={card:false};seqAfter(2600,()=>shieldFlight(f))}}
  slowT=1.3;screenFlash(.5);shake=3.5;punch=1;rumble(1);lastCrash=0;crashSnd(1,500,1.6);
  boom(x,8,z,2.2);ring(x,z,150,.6,0xffffff,1);ring(x,z,95,1,0xffd27a,.8,.1);ring(x,z,60,1.5,0xffffff,.5,.22);cracks(x,z,70,16);
  for(let i=0;i<34;i++){const g=MR()*6.28;spawnRock(x+Math.sin(g)*R2(2,12),R2(2,h*.5),z+Math.cos(g)*R2(2,12),Math.sin(g)*R2(15,60),R2(30,85),Math.cos(g)*R2(15,60),MR()<.5?'#5b606e':'#b9bcc2')}
@@ -1284,11 +1290,29 @@ function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;
 }
 function orbitShot(cx,cy,cz,rad,ht,a0,sw,dur,onBegin){playCine(dur,(u,c,L)=>{const a=a0+smooth(u)*sw;c.position.set(cx+Math.sin(a)*rad,ht+8*u,cz+Math.cos(a)*rad);L.set(cx,cy,cz)},()=>.08,onBegin)}
 // a new mission that names a landmark gets a short fly-around of it, with the mission card docked at the bottom
-function introduceMission(){
- if(freeMode||stage>=6)return;const lms=MISSIONS[stage].parts.map(p=>p[3]&&LM[p[3]]).filter(b=>b&&!b.counted);
- if(noMotion||!lms.length||robotUp){showCard();return}
- lms.forEach((b,i)=>{const h=b.h*C;orbitShot(b.cx,h*.45,b.cz,95+h*.7,h*.7+34,.5+i*1.3,lms.length>1?.7:1,lms.length>1?1.8:2.5,i?null:()=>showCard(true))});
- if(stage===4)orbitShot(SHX,50,SHZ,330,170,.55,.5,2.6)}
+function introduceMission(how){
+ if(freeMode||stage>=6)return;
+ const again=()=>{if(tdHold){tdHold=false;tdQuick=true}if(how)hint(how,5)};
+ if(stage===5&&(flight||shHold)){if(flight)flight.card=true;else shieldFlight({card:true});whenCineDone(again);return}
+ const lms=MISSIONS[stage].parts.map(p=>p[3]&&LM[p[3]]).filter(b=>b&&!b.counted);
+ if(noMotion||!lms.length||robotUp){showCard();again();return}
+ // energy tower intro: if its mini-shield was held up, it breaks on camera partway through the fly-around
+ lms.forEach((b,i)=>{const h=b.h*C;orbitShot(b.cx,h*.45,b.cz,95+h*.7,h*.7+34,.5+i*1.3,lms.length>1?.7:1,lms.length>1?1.8:2.5,i?null:()=>{showCard(true);if(tdHold)seqAfter(900,()=>{if(tdHold){tdHold=false;tdQuick=true}})})});
+ if(stage===4)orbitShot(SHX,50,SHZ,330,170,.55,.5,2.6);
+ whenCineDone(again)}
+// one continuous shot from the fallen energy tower, across the city, through the breaking shield, down around the gold tower
+function shieldFlight(f){flight=f;const tw=LM.tv,gd=LM.gold;
+ const done=()=>{shHold=false;if(flight===f)flight=null;if(f.card&&!f.shown){f.shown=true;showCard()}};
+ if(noMotion||!tw||!gd||freeMode){done();return}
+ const d=new T.Vector3(gd.cx-tw.cx,0,gd.cz-tw.cz).normalize(),sd=new T.Vector3(-d.z,0,d.x);
+ const at=(x,z,k,y,side)=>new T.Vector3(x+d.x*k+sd.x*side,y,z+d.z*k+sd.z*side);
+ const orb=(a,y)=>{const ca=Math.cos(a),sa=Math.sin(a),vx=-d.x*ca-sd.x*sa,vz=-d.z*ca-sd.z*sa;return new T.Vector3(gd.cx+vx*196,y,gd.cz+vz*196)};
+ const cp=new T.CatmullRomCurve3([at(tw.cx,tw.cz,-120,75,45),at(tw.cx,tw.cz,60,170,0),at(SHX,SHZ,-(SHR+240),165,0),orb(-.5,150),orb(.45,132)]);
+ const cl=new T.CatmullRomCurve3([new T.Vector3(tw.cx,30,tw.cz),at(tw.cx,tw.cz,260,45,0),new T.Vector3(SHX,60,SHZ),new T.Vector3(gd.cx,72,gd.cz),new T.Vector3(gd.cx,64,gd.cz)]);
+ playCine(8,(u,c,L)=>{const e=smooth(u);c.position.copy(cp.getPoint(e));L.copy(cl.getPoint(e));
+  if(e>=.5&&shHold)shHold=false;
+  if(e>=.74&&f.card&&!f.shown){f.shown=true;showCard(true)}},null,()=>{if(!f.shown)cardEl.classList.remove('show')});
+ whenCineDone(done)}
 /* ---------- landing intro ---------- */
 function startIntro(){playCine(4.4,(u,c,L)=>{const e=smooth((u-.3)/.7),a=Math.PI*(1-e*.92),r=95+70*e;c.position.set(P.x+Math.sin(a)*r+18*(1-e),9+95*e*e,P.z+Math.cos(a)*r);L.set(P.x,16+10*e,P.z-150*e)});
  Object.assign(P,{x:0,z:HALF+190,y:-17,face:Math.PI,intro:4,swim:true,air:false,vy:0,slide:0,slap:0,bState:'idle',spl:0});tgt.set(0,10,HALF+170)}
@@ -1308,7 +1332,7 @@ const pctNow=()=>totalChunks?destroyed/totalChunks*100:0,lmDone=k=>LM[k]&&LM[k].
 const MISSIONS=[
  {tip:'用 W A S D 或左半邊搖桿移動，直接走過去就能踩爛。跟著紅色標記走。',u:'衝擊拍',how:'按 J 或「衝擊拍」：打出近距離震波',parts:[['踩爛海灘小屋',()=>hutsDown,8]]},
  {tip:'跟著畫面邊緣的箭頭走到漁港，站在燈塔旁邊用衝擊拍打它。地標有耐久度，要打好幾次。',u:'跳躍砸地',how:'按 Space 或「跳躍」：跳起來砸地',parts:[['摧毀漁港的燈塔',()=>lmDone('light'),1,'light']]},
- {tip:'任何建築都算，想拆哪裡就拆哪裡。',u:'肚子衝刺',how:'按 K 或「衝刺」：能撞穿摩天大樓',parts:[['城市破壞率',pctNow,7,null,'%'],['推倒建築',()=>toppled,60],['彈飛車輛',()=>carsFlung,30]]},
+ {tip:'任何建築都算，想拆哪裡就拆哪裡。',u:'肚子衝刺',how:'按 K 或「衝刺」：能撞穿摩天大樓',parts:[['城市破壞率',pctNow,6,null,'%'],['推倒建築',()=>toppled,60],['彈飛車輛',()=>carsFlung,30]]},
  {tip:'跟著箭頭找到摩天輪和發電廠。發電廠供電給能量塔的防護罩，把它打垮才動得了能量塔。',u:'冰息雷射',how:'點一下 L 或「冰息」：雷射掃過後引爆',parts:[['推倒遊樂園的摩天輪',()=>lmDone('ferris'),1,'ferris'],['摧毀工業區的發電廠',()=>lmDone('power'),1,'power']]},
  {tip:'市中心的高樓區被能量護盾罩住，進不去也打不壞。護盾的能量來自地圖另一頭的能量塔——跟著箭頭跑過去，用任何招式把它打垮。',u:'蓄力冰光束',how:'按住 L 或「冰息」蓄力：連金色地標塔都擋不住',parts:[['城市破壞率',pctNow,12,null,'%'],['摧毀能量塔，解除高樓區的護盾',()=>lmDone('tv'),1,'tv']]},
  {get tip(){return robotUp?'守護機器人擋在金塔前面，會把你推開但傷不了你。任何招式都打得動它，先把它打爆。':'護盾消失了。跟著箭頭到高樓區，推倒金色地標塔。只有蓄力冰光束打得動它：按住「冰息」蓄滿，瞄準後放開。'},u:null,
@@ -1330,15 +1354,16 @@ function updateLocks(){document.querySelectorAll('.ab').forEach(b=>{const a=b.da
  $('bK').hidden=!cleared}
 function showReward(){if(cine){setTimeout(showReward,500);return}$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
 function unlockFx(m){
- punch=1;screenFlash(.5);shake=Math.min(3,shake+1.2);
- hitStop=Math.max(hitStop,.25);
- if(!m.u)setTimeout(()=>playCine(8,(u,c,L)=>{const a=u*2.2+.5;c.position.set(Math.sin(a)*600,310-70*u,-60+Math.cos(a)*600);L.set(0,20,-80)}),3000);
- ring(P.x,P.z,130,.7,0xffe27a,1);ring(P.x,P.z,80,1,0xffffff,.8,.1);ring(P.x,P.z,50,1.3,0xff9db3,.6,.2);
- for(let i=0;i<40;i++)spawnIce(P.x+R2(-6,6),R2(10,40),P.z+R2(-6,6),R2(-40,40),R2(10,50),R2(-40,40),1.3,1.4,20);
- [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'square',.09),i*90));
- if(m.u){announce('解鎖：'+m.u+'！');hint(m.how,6);setTimeout(introduceMission,200)}
- else{announce('全破！城市是你的了');cleared=true;setTimeout(showReward,3600)}
-}
+ if(!m.u){cleared=true;save()}
+ // beat 1: let what just fell play out with no UI on top; beat 2: the reward; beat 3: the next mission
+ seqAfter(performance.now()-lastFinale<1500?2600:800,()=>{
+  punch=1;screenFlash(.5);shake=Math.min(3,shake+1.2);hitStop=Math.max(hitStop,.25);
+  ring(P.x,P.z,130,.7,0xffe27a,1);ring(P.x,P.z,80,1,0xffffff,.8,.1);ring(P.x,P.z,50,1.3,0xff9db3,.6,.2);
+  for(let i=0;i<40;i++)spawnIce(P.x+R2(-6,6),R2(10,40),P.z+R2(-6,6),R2(-40,40),R2(10,50),R2(-40,40),1.3,1.4,20);
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'square',.09),i*90));
+  if(m.u){announce('解鎖：'+m.u+'！');hint(m.how,3);seqAfter(2500,()=>introduceMission(m.how))}
+  else{announce('全破！城市是你的了');seqAfter(2000,()=>playCine(8,(u,c,L)=>{const a=u*2.2+.5;c.position.set(Math.sin(a)*600,310-70*u,-60+Math.cos(a)*600);L.set(0,20,-80)}));seqAfter(2600,showReward)}
+ })}
 function checkMissions(){
  if(!freeMode&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;save();unlockFx(m);updateLocks()}}
  if(!freeMode&&stage<6)MISSIONS[stage].parts.forEach((p,i)=>{const v=Math.floor(Math.min(p[2],p[1]()));
@@ -1581,7 +1606,7 @@ for(const k of ['main','sfx','music']){const el=$('v_'+k),lab=$('l_'+k);el.value
 let shakeOn=true;try{shakeOn=JSON.parse(localStorage.getItem('pgshake')??'true')}catch(_){}
 $('v_shake').checked=shakeOn;$('v_shake').onchange=e=>{shakeOn=e.target.checked;try{localStorage.setItem('pgshake',JSON.stringify(shakeOn))}catch(_){}};
 $('v_mute').onchange=e=>{muted=e.target.checked;if(muted)setHum(false);applyVol()};
-$('bR').onclick=()=>{if(!freeMode){stage=0;save()}clearEnemies();buildCity(Math.floor(MR()*1e9));startIntro();updateLocks();renderMission()};
+$('bR').onclick=()=>{seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineDoneQ.length=0;if(!freeMode){stage=0;save()}clearEnemies();buildCity(Math.floor(MR()*1e9));startIntro();updateLocks();renderMission()};
 const useSkin=k=>{setSkin(k);$('bK').textContent='造型：'+(skin==='adult'?'成年':'寶寶');ring(P.x,P.z,70,.5,0xffffff,.8);if(k==='chick')hint('寶寶造型：衝刺更快、滑得更遠',4)};
 $('bK').onclick=()=>useSkin(skin==='adult'?'chick':'adult');
 $('rewGo').onclick=()=>{$('rew').classList.remove('show');useSkin('chick')};$('rewNo').onclick=()=>{$('rew').classList.remove('show');hint('想換的時候，從選單的「造型」按鈕切換',5)};
@@ -1605,7 +1630,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   bloomQ.material.map=composer.readBuffer.texture;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(bloomS,bloomCam);renderer.autoClear=true}}
 requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='開始破壞';
-window.__game={intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
+window.__game={ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
 }
 }
 </script>
