@@ -6,6 +6,17 @@
 
 用瀏覽器開啟 `index.html` 即可，電腦和手機都能玩。
 
+線上版：https://penpen72.github.io/giant-penguin-city/
+
+### 安裝到手機（PWA）
+
+線上版可以像 App 一樣安裝到主畫面，全螢幕遊玩，第一次開啟後沒有網路也能玩。
+
+- iPhone／iPad：用 Safari 開啟線上版，點「分享」→「加入主畫面」
+- Android：用 Chrome 開啟線上版，點跳出的「安裝」提示，或從選單選「安裝應用程式」
+
+有網路時每次開啟都會抓最新版本。安裝版與瀏覽器版的存檔各自獨立。
+
 | 操作 | 鍵盤滑鼠 | 手機 |
 |---|---|---|
 | 移動 | W A S D | 畫面左半邊拖曳 |
@@ -31,3 +42,4 @@
 - 所有建築都是 InstancedMesh 方塊，依地圖區域分批繪製
 - 音效與配樂全部用 Web Audio 即時合成，沒有外部音檔
 - 進度與設定存在瀏覽器的 localStorage
+- PWA：`manifest.json` 與 `sw.js` 只在 GitHub Pages 上啟用；遊戲頁面有網路時一律抓新版，函式庫、字型與圖示走快取

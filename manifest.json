@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "巨企鵝大鬧城市",
+  "short_name": "巨企鵝",
+  "description": "操控巨大皇帝企鵝破壞方塊城市的 3D 遊戲。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#4fa6ee",
+  "theme_color": "#4fa6ee",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
