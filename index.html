@@ -961,7 +961,7 @@ function updatePenguin(dt){
   const m=Math.min(1,Math.hypot(mx,mz));spd=m*(P.bState==='jet'?6:P.bState==='idle'?30:10);
   if(m>.05){mx/=m;mz/=m;if((!beamOn||iso)&&!(beamOn&&stick.on))P.face=angLerp(P.face,Math.atan2(mx,mz),Math.min(1,dt*(beamOn?3:10)))}}
  if(beamOn&&iso&&stick.on)P.face=angLerp(P.face,stick.f,Math.min(1,dt*12));
- if(beamOn&&!iso)P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
+ if(aiming())P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
  {const tr=TIER(P.slide>0?2:0);let nx=clamp(P.x+(mx*spd+P.kx)*dt,-HALF-70,HALF+70),nz=clamp(P.z+(mz*spd+P.kz)*dt,-HALF-70,HALF+50);P.kx*=Math.exp(-4*dt);P.kz*=Math.exp(-4*dt);
   if(shieldOn){const ex=nx-SHX,ez=nz-SHZ,d=Math.hypot(ex,ez),lim=SHR+11;if(d<lim){nx=SHX+ex/d*lim;nz=SHZ+ez/d*lim;shieldPing(SHX+ex/d*SHR,18,SHZ+ez/d*SHR);hint('能量護盾擋住了——先摧毀能量塔')}}
   if(tr>=9||Math.abs(P.kx)+Math.abs(P.kz)>4||spd===0||blockedAt(P.x,P.z,tr)||!blockedAt(nx,nz,tr)){P.x=nx;P.z=nz}
@@ -1083,7 +1083,7 @@ function detonate(x,y,z){
 }
 function fireVolley(){
  P.bState='sweep';P.swT=0;P.swPts=[];P.swEl=null;P.bCd=.5;P.swF=P.face;
- const a=aimEl();P.swBase=-1.4;P.swTop=iso?1.05:Math.max(.5,a+.85);
+ P.swBase=-1.4;P.swTop=1.05;
  tone(380,2600,SWEEP,'sawtooth',.07);punch=Math.max(punch,.25);
 }
 function sweepRay(ox,oy,oz,el){const f=P.swF,ce=Math.cos(el),dx=Math.sin(f)*ce,dy=Math.sin(el),dz=Math.cos(f)*ce;
