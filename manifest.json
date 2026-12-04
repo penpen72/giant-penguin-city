@@ -6,7 +6,7 @@
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#4fa6ee",
   "theme_color": "#4fa6ee",

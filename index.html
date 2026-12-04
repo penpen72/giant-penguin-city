@@ -93,6 +93,16 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
 #btip[hidden]{display:none}
 #btip i{display:block;width:0;height:0;margin:4px auto 0;border-top:16px solid #7debff;border-left:11px solid transparent;border-right:11px solid transparent;filter:drop-shadow(0 0 3px #fff)}
 @keyframes btip{to{transform:translateY(8px)}}
+/* phones held sideways: short screens get the same compact HUD as portrait phones */
+@media(orientation:landscape) and (max-height:500px){
+ #bM{display:block}#sys{flex-direction:column;align-items:flex-end;max-width:none}#sys .sb:not(#bM){display:none}#sys.open .sb:not(#bM):not([hidden]){display:block}
+ #sys.open~#rot{display:none}
+ #mis{max-width:40vw!important;padding:6px 12px 7px}#misL div,#misT{font-size:12px}
+ #hud{pointer-events:auto;cursor:pointer;min-width:0;padding:7px 10px 8px}
+ #hud.mini .row:not(#pct){display:none}#hud.mini .bar{margin:0 0 4px;width:18vw}#hud.mini #pct{font-size:11px}
+ .sb{height:34px;padding:0 9px;font-size:12px}
+ #pad{transform:scale(.86);transform-origin:right bottom}
+}
 @media(prefers-reduced-motion:reduce){#bBeam.need,#btip{animation:none}#bBeam.need{box-shadow:0 0 0 6px rgba(125,235,255,.8)}}
 #alert{position:fixed;left:0;right:0;top:36%;padding:10px 16px;text-align:center;font:900 clamp(20px,5vw,32px) "Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(90deg,transparent,rgba(214,32,58,.88) 20%,rgba(214,32,58,.88) 80%,transparent);opacity:0;pointer-events:none;letter-spacing:.04em}
 #alert.show{animation:al 3.4s}
