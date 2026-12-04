@@ -967,7 +967,8 @@ const CHARGE_FULL=1,TAP=.2,JET_TIME=3;
 let prevBeam=false;
 function beakPos(){const f=P.face;return [P.x+Math.sin(f)*14,P.y+pg.beakY-7,P.z+Math.cos(f)*14]}
 let camTouch=0;const CAMF=new T.Vector3(0,0,-1),AIM={f:0,el:0};let aimPitch=.12,aimK=0,wasAim=false;
-const aiming=()=>!iso&&(P.bState==='charge'||P.bState==='wind'||P.bState==='jet');
+// a quick tap is a single laser shot: only switch to the over-shoulder aim view once the press is clearly a hold
+const AIM_DELAY=.25,aiming=()=>!iso&&((P.bState==='charge'&&P.bCharge>=AIM_DELAY)||P.bState==='wind'||P.bState==='jet');
 // 3D: shoot at whatever the crosshair is on. 2.5D: a fixed, slightly downward line so the beam rakes ordinary houses too
 function aim3D(){const c=camera.position;let t=camCur*.7,x=0,y=0,z=0;
  for(;t<430;t+=2.5){x=c.x+CAMF.x*t;y=c.y+CAMF.y*t;z=c.z+CAMF.z*t;if(y<.5||solidAt(x,y,z)||enemyAt(x,y,z))break}
@@ -983,7 +984,7 @@ function updateBreath(dt){
  const [ox,oy,oz]=beakPos();
  if(P.bState==='charge'){
   P.bCharge+=dt;const c=Math.min(1,P.bCharge/CHARGE_FULL);
-  if(!iso)P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
+  if(aiming())P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
   // charge visuals: growing orb, particles sucked into the beak, cyan body glow, pulses at the feet
   beakGlow.visible=true;beakGlow.position.set(ox,oy,oz);beakGlow.scale.setScalar(1.5+c*6+Math.sin(now*.04)*(.4+c));
   beakGlow.material.color.setHSL(.52,1,.75+c*.2);
