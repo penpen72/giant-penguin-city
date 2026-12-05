@@ -87,7 +87,7 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
  #hud{pointer-events:auto;cursor:pointer;min-width:0;padding:7px 10px 8px}
  #hud.mini .row:not(#pct){display:none}#hud.mini .bar{margin:0 0 4px;width:34vw}#hud.mini #pct{font-size:11px}
 }
-#bBeam.need{animation:need 1.1s ease-out infinite}
+#bBeam.need,#bView.need{animation:need 1.1s ease-out infinite}
 @keyframes need{0%{box-shadow:0 5px 0 rgba(16,36,58,.3),0 0 0 0 rgba(125,235,255,.95)}100%{box-shadow:0 5px 0 rgba(16,36,58,.3),0 0 0 22px rgba(125,235,255,0)}}
 #btip{position:absolute;right:76px;bottom:168px;width:112px;text-align:center;pointer-events:none;font:900 15px "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 2px 0 #0b6f86,0 0 6px rgba(16,36,58,.6);animation:btip .6s ease-in-out infinite alternate}
 #btip[hidden]{display:none}
@@ -104,7 +104,7 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
  .sb{height:34px;padding:0 9px;font-size:12px}
  #pad{transform:scale(.86);transform-origin:right bottom}
 }
-@media(prefers-reduced-motion:reduce){#bBeam.need,#btip{animation:none}#bBeam.need{box-shadow:0 0 0 6px rgba(125,235,255,.8)}}
+@media(prefers-reduced-motion:reduce){#bBeam.need,#bView.need,#btip{animation:none}#bBeam.need,#bView.need{box-shadow:0 0 0 6px rgba(125,235,255,.8)}}
 #alert{position:fixed;left:0;right:0;top:36%;padding:10px 16px;text-align:center;font:900 clamp(20px,5vw,32px) "Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(90deg,transparent,rgba(214,32,58,.88) 20%,rgba(214,32,58,.88) 80%,transparent);opacity:0;pointer-events:none;letter-spacing:.04em}
 #alert.show{animation:al 3.4s}
 @keyframes al{0%{opacity:0;transform:scaleY(.2)}8%{opacity:1;transform:none}20%{opacity:.55}32%{opacity:1}44%{opacity:.55}56%{opacity:1}85%{opacity:1}100%{opacity:0}}
@@ -141,6 +141,8 @@ html.touch #joy{display:block}
 #bJump{right:0;bottom:0;width:86px;height:86px;background:var(--coral);font-size:18px}
 #bSlap{right:98px;bottom:2px;background:#ff9f2e}
 #bSlide{right:6px;bottom:100px;background:#4f7fd9}
+#bView{position:absolute;right:15px;bottom:184px;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#5c6b80;color:#fff;font:900 13px/1.05 "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(16,36,58,.3);touch-action:manipulation;display:grid;place-content:center;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+#bView small{display:block;font:700 10px "Noto Sans TC",sans-serif;opacity:.9;margin-top:2px}
 #bBeam{right:96px;bottom:88px;background:#1fb2c8}
 #title{position:fixed;inset:0;z-index:5;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #title.hide{display:none}
@@ -192,7 +194,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <div class="bar"><i id="bar"></i></div>
  <div class="row" id="pct">城市破壞率 0%</div>
 </div>
-<div id="sys"><button class="sb tile" id="bM" aria-label="開啟選單">選單</button><button class="sb tile" id="bV">視角：2.5D 斜視</button><button class="sb tile" id="bQ">畫質：高</button><button class="sb tile" id="bS">設定</button><button class="sb tile" id="bK" hidden>造型：成年</button><button class="sb tile" id="bR">重新開始</button><button class="sb tile" id="bH">說明</button></div>
+<div id="sys"><button class="sb tile" id="bM" aria-label="開啟選單">選單</button><button class="sb tile" id="bQ">畫質：高</button><button class="sb tile" id="bS">設定</button><button class="sb tile" id="bK" hidden>造型：成年</button><button class="sb tile" id="bR">重新開始</button><button class="sb tile" id="bH">說明</button></div>
 <div id="rot"><button class="sb tile" id="rl" aria-label="視角向左轉 90 度">⟲<span> 左轉</span></button><button class="sb tile" id="rr" aria-label="視角向右轉 90 度"><span>右轉 </span>⟳</button></div>
 <div id="flash"></div>
 <div id="arrow" hidden><i id="arrowI"></i><span id="arrowT"></span></div>
@@ -215,6 +217,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <div id="combo"></div><div id="msg"></div>
 <div id="joy"><i></i></div>
 <div id="pad">
+ <button id="bView" aria-label="切換視角">視角<small>2.5D</small></button>
  <button class="ab" id="bSlide" data-a="slide">衝刺<small>K</small></button>
  <div id="btip" hidden><span></span><i></i></div>
  <button class="ab" id="bBeam" data-a="beam">冰息<small>點／按住 L</small></button>
@@ -244,7 +247,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <script>
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.1.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.1.1';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -695,7 +698,7 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false){
  const i0=ci(cx-r),i1=ci(cx+r),j0=ci(cz-r),j1=ci(cz+r),r2=(r+.9)*(r+.9);
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const bi of blocks[i*N+j]){
   const b=B[bi];if(b.dead||b.alive<=0||(debris&&b.hp>0))continue;
-  if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放',4);if(tier>0)btipT=4}continue}
+  if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放'+(iso?(isTouch?'；切到 3D 視角（右下「視角」鍵）更好瞄準':'；按 V 切到 3D 視角更好瞄準'):''),5);if(tier>0)btipT=4}continue}
   if(shieldOn&&b.sh){shieldPing(cx,cy,cz);continue}
   if(b.lm==='tv'&&tvLocked){towerPing(cx,cy,cz);continue}
   if(b.lm==='gold'&&!freeMode&&stage===5&&!robotDead){if(!robot)triggerRobot();else hint('守護機器人擋著金塔——先打爆它');continue}
@@ -1455,7 +1458,7 @@ const MISSIONS=[
  {tip:'任何建築都算，想拆哪裡就拆哪裡。',u:'肚子衝刺',how:'按 K 或「衝刺」：能撞穿摩天大樓',parts:[['城市破壞率',pctNow,6,null,'%'],['推倒建築',()=>toppled,60],['彈飛車輛',()=>carsFlung,30]]},
  {tip:'跟著箭頭找到摩天輪和發電廠。發電廠供電給能量塔的防護罩，把它打垮才動得了能量塔。',u:'冰息雷射',how:'點一下 L 或「冰息」：雷射掃過後引爆',parts:[['推倒遊樂園的摩天輪',()=>lmDone('ferris'),1,'ferris'],['摧毀工業區的發電廠',()=>lmDone('power'),1,'power']]},
  {tip:'市中心的高樓區被能量護盾罩住，進不去也打不壞。護盾的能量來自地圖另一頭的能量塔——跟著箭頭跑過去，用任何招式把它打垮。',u:'蓄力冰光束',how:'按住 L 或「冰息」蓄力：連金色地標塔都擋不住',parts:[['城市破壞率',pctNow,12,null,'%'],['摧毀能量塔，解除高樓區的護盾',()=>lmDone('tv'),1,'tv']]},
- {get tip(){return robotUp?'守護機器人擋在金塔前面，會把你推開但傷不了你。任何招式都打得動它，先把它打爆。':'護盾消失了。跟著箭頭到高樓區，推倒金色地標塔。只有蓄力冰光束打得動它：按住「冰息」蓄滿，瞄準後放開。'},u:null,
+ {get tip(){return robotUp?'守護機器人擋在金塔前面，會把你推開但傷不了你。任何招式都打得動它，先把它打爆。建議切到 3D 視角（'+(isTouch?'右下「視角」鍵':'按 V')+'），接下來瞄準金塔也更容易。':'護盾消失了。跟著箭頭到高樓區，推倒金色地標塔。只有蓄力冰光束打得動它：按住「冰息」蓄滿會自動發射，發射前拖曳瞄準。建議切到 3D 視角（'+(isTouch?'右下「視角」鍵':'按 V')+'），瞄準更容易。'},u:null,
   get parts(){const g=['用蓄力冰光束推倒金色地標塔',()=>lmDone('gold'),1,'gold'];return robot||robotDead?[['擊敗守護機器人',()=>robotDead?1:0,1],g]:[g]}},
 ];
 const misT=$('misT'),misL=$('misL'),cardEl=$('card');let cardT=0,cardAt=0,tut=false,tutX=0,tutZ=0;const prevV=[];
@@ -1491,7 +1494,7 @@ function checkMissions(){
  // final tower: the breath button glows while the tower can be hit, and an arrow says to hold it when the player needs telling
  {const g=LM.gold,near=!!g&&!g.dead&&!freeMode&&stage===5&&!robotUp&&(robotDead||!robot)&&Math.hypot(P.x-g.cx,P.z-g.cz)<300;
   if(near&&!goldNear)btipT=4;goldNear=near;if(P.bState!=='idle')btipT=0;btipT=Math.max(0,btipT-.15);
-  $('bBeam').classList.toggle('need',near);$('btip').hidden=!(near&&btipT>0)}
+  $('bBeam').classList.toggle('need',near);$('bView').classList.toggle('need',iso&&!freeMode&&stage===5&&(robotUp||robotDead)&&!!LM.gold&&!LM.gold.dead);$('btip').hidden=!(near&&btipT>0)}
  if(tut){if(Math.hypot(P.x-tutX,P.z-tutZ)>30)tut=false;else if(cardT<=0)hint(isTouch?'在畫面左半邊拖曳來移動，走向紅色標記':'按 W A S D 移動，走向紅色標記',1)}
  renderMission()}
 /* guide: light pillars on mission landmarks, plus an arrow at the screen edge */
@@ -1600,7 +1603,8 @@ function jetPass(){if(ev.jetN>=3)return;ev.jetN=(ev.jetN||0)+1;const a=MR()*6.28
 function triggerRobot(){if(robot||robotDead||freeMode||stage!==5||!LM.gold||LM.gold.dead)return;
  const gd=LM.gold;let dx=P.x-gd.cx,dz=P.z-gd.cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
  robotUp=true;alertMsg('緊急任務：守護機器人啟動！');rumble(1);robot=spawnEnemy('robot',(PLZ.x0+PLZ.x1)/2,(PLZ.z0+PLZ.z1)/2,{rise:3.2,sh:0});robot.g.rotation.y=Math.atan2(dx,dz);
- playCine(3.8,(u,c,T3)=>{const r=robot;if(!r)return;c.position.set(r.x+76-14*u,5+11*u,r.z+38);T3.set(r.x,22+40*u+r.y*.4,r.z-6)})}   // camera stays inside the open park
+ playCine(3.8,(u,c,T3)=>{const r=robot;if(!r)return;c.position.set(r.x+76-14*u,5+11*u,r.z+38);T3.set(r.x,22+40*u+r.y*.4,r.z-6)});
+ whenCineDone(()=>{if(iso)hint('建議切到 3D 視角（'+(isTouch?'右下「視角」鍵':'按 V')+'）：打機器人和瞄準金塔都更容易',6)})}   // camera stays inside the open park
 function updateEvents(dt,now){
  if(!started||P.intro>0)return;
  ev.t=(ev.t||0)-dt;
@@ -1645,7 +1649,7 @@ function updateEvents(dt,now){
     if(MR()<dt*9)boom(e.x+R2(-20,20),R2(10,70),e.z+R2(-12,12),R2(.5,1));
     if(e.dying<=0){for(let i=0;i<5;i++)boom(e.x+R2(-18,18),15+i*14,e.z+R2(-10,10),2.4);for(let i=0;i<10;i++)after(.1+i*.07,()=>firework(e.x+R2(-50,50),R2(40,110),e.z+R2(-50,50)));
      for(let i=0;i<40;i++)spawnRock(e.x+R2(-15,15),R2(5,70),e.z+R2(-10,10),R2(-55,55),R2(20,80),R2(-55,55),i%4?'#6b7686':'#ffcf4a');
-     screenFlash(.7);hitStop=.35;shake=3.5;punch=1;destroySphere(e.x,10,e.z,42,80,0,0,9,true);rumble(1);robotUp=false;robotDead=true;removeEnemy(e);announce('守護機器人爆炸了！');setTimeout(()=>hint('金塔沒人守了——用蓄力冰光束轟倒它',6),1800);continue}}
+     screenFlash(.7);hitStop=.35;shake=3.5;punch=1;destroySphere(e.x,10,e.z,42,80,0,0,9,true);rumble(1);robotUp=false;robotDead=true;removeEnemy(e);announce('守護機器人爆炸了！');setTimeout(()=>hint('金塔沒人守了——用蓄力冰光束轟倒它'+(iso?(isTouch?'；切到 3D 視角（右下「視角」鍵）更好瞄準':'；按 V 切到 3D 視角更好瞄準'):''),6),1800);continue}}
    else{const gd=LM.gold,px=P.x-gd.cx,pz=P.z-gd.cz,pl=Math.hypot(px,pz)||1,gr=clamp(pl-42,48,170),tx=gd.cx+px/pl*gr,tz=gd.cz+pz/pl*gr,ex=tx-e.x,ez=tz-e.z,L=Math.hypot(ex,ez);
     if(L>2){e.x+=ex/L*27*dt;e.z+=ez/L*27*dt}g.rotation.y=angLerp(g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*3));
     const w=Math.sin(now*.006);g.position.y=Math.abs(w)*1.5;e.aL.rotation.x=w*.5-e.sh*1.6;e.aR.rotation.x=-w*.5-e.sh*1.6;e.sh=Math.max(0,e.sh-dt*2.5);
@@ -1706,8 +1710,8 @@ try{if(T.EffectComposer&&T.RenderPass&&T.UnrealBloomPass){composer=new T.EffectC
 const glowLayer=()=>scene.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&(m.blending===T.AdditiveBlending||o===ice))o.layers.enable(1)});
 {const el=$('v_bloom');el.checked=bloomOn&&!!composer;el.disabled=!composer;if(!composer)$('l_bloom').textContent='泛光特效（這個裝置無法載入）';el.onchange=()=>{bloomOn=el.checked;try{localStorage.setItem('pgbloom',JSON.stringify(bloomOn))}catch(_){}}}
 function resize(){requestAnimationFrame(()=>document.documentElement.style.setProperty('--mb',Math.ceil($('mis').getBoundingClientRect().bottom)+'px'));renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth>>1,innerHeight>>1);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();setOrtho()}
-function setView(v){iso=v;P.swEl=null;AIM.el=0;if(P.bState==='sweep'||P.bState==='wind'){P.bState='idle';hideJet()}if(iso){camYaw=yawT=Math.PI/4;isoPitch=.62;isoZoom=isTouch?150:190;scene.fog.near=1150;scene.fog.far=1900}else{camPitch=.82;camDist=170;camCur=camDist;effPitch=camPitch;aimK=0;scene.fog.near=320;scene.fog.far=1250}
- for(const c of clouds)c.visible=!iso;$('bV').textContent='視角：'+(iso?'2.5D 斜視':'3D 跟隨');$('rot').hidden=!iso}
+function setView(v){iso=v;P.swEl=null;AIM.el=0;if(P.bState==='sweep'||P.bState==='wind'){P.bState='idle';hideJet()}if(iso){camYaw=yawT=Math.PI/4;isoPitch=.62;isoZoom=isTouch?150:190;scene.fog.near=1150;scene.fog.far=1900}else{camYaw=P.face+Math.PI;camPitch=.82;camDist=170;camCur=camDist;effPitch=camPitch;aimK=0;scene.fog.near=320;scene.fog.far=1250}
+ for(const c of clouds)c.visible=!iso;$('bView').innerHTML='視角<small>'+(iso?'2.5D':'3D')+(isTouch?'':'・V')+'</small>';$('rot').hidden=!iso}
 function applyQ(){renderer.setPixelRatio(Math.min(devicePixelRatio,hiQ?2:1.25));if(composer)composer.setPixelRatio(1);renderer.shadowMap.enabled=hiQ;sun.castShadow=hiQ;
  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});
  $('bQ').textContent='畫質：'+(hiQ?'高':'省電');resize()}
@@ -1716,7 +1720,7 @@ $('bQ').onclick=()=>{hiQ=!hiQ;applyQ()};
 $('btip').firstElementChild.textContent=isTouch?'按住蓄力':'按住 L 蓄力';
 $('bM').onclick=()=>$('sys').classList.toggle('open');
 $('hud').classList.add('mini');$('hud').onclick=()=>$('hud').classList.toggle('mini');
-$('bV').onclick=()=>setView(!iso);
+$('bView').onclick=()=>setView(!iso);
 $('rl').onclick=()=>{yawT-=Math.PI/2};$('rr').onclick=()=>{yawT+=Math.PI/2};
 const setEl=$('set');
 $('bS').onclick=()=>{initAudio();setEl.hidden=!setEl.hidden};$('setX').onclick=()=>{setEl.hidden=true};
@@ -1734,7 +1738,7 @@ $('free').checked=freeMode;$('free').onchange=e=>{freeMode=e.target.checked;save
 $('bH').onclick=()=>{started=false;setHum(false);beamKey=beamBtn=false;$('help').classList.remove('hide');startBtn.textContent='繼續破壞';startBtn.focus()};
 function beginPlay(){initAudio();if(ac&&ac.state==='suspended')ac.resume();
  $('help').classList.add('hide');$('title').classList.add('hide');titleOn=false;document.body.classList.remove('title');setEl.hidden=true;started=true;MUS.on=true;if(everStarted)setTimeout(()=>showCard(),300);
- if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=Math.PI;camPitch=.82;camDist=170}}}
+ if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.82;camDist=170}}}
 // help page button: back to the title before the first start, back to the game after
 startBtn.onclick=()=>{if(!everStarted){$('help').classList.add('hide');return}beginPlay()};
 $('title').onclick=e=>{if(!titleReady||e.target.closest('#tbtn'))return;if(!setEl.hidden){setEl.hidden=true;return}beginPlay()};
@@ -1759,7 +1763,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   bloomQ.material.map=composer.readBuffer.texture;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(bloomS,bloomCam);renderer.autoClear=true}}
 requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').classList.remove('wait');$('tap').textContent=isTouch?'點一下開始':'點擊畫面或按 Enter 開始';
-window.__game={setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
+window.__game={get camera(){return camera},get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
 }
 }
 </script>
