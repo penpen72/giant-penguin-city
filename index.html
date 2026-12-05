@@ -141,7 +141,7 @@ html.touch #joy{display:block}
 #bJump{right:0;bottom:0;width:86px;height:86px;background:var(--coral);font-size:18px}
 #bSlap{right:98px;bottom:2px;background:#ff9f2e}
 #bSlide{right:6px;bottom:100px;background:#4f7fd9}
-#bView{position:absolute;right:15px;bottom:184px;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#5c6b80;color:#fff;font:900 13px/1.05 "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(16,36,58,.3);touch-action:manipulation;display:grid;place-content:center;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+#bView{position:absolute;right:15px;bottom:184px;-webkit-user-select:none;user-select:none;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#5c6b80;color:#fff;font:900 13px/1.05 "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(16,36,58,.3);touch-action:manipulation;display:grid;place-content:center;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 #bView small{display:block;font:700 10px "Noto Sans TC",sans-serif;opacity:.9;margin-top:2px}
 #bBeam{right:96px;bottom:88px;background:#1fb2c8}
 #title{position:fixed;inset:0;z-index:5;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -247,7 +247,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <script>
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.1.1';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.2.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -324,8 +324,8 @@ const roofs=['#e0544f','#4f7fd9','#3e9a72','#8d5b45','#e8963c','#7a5fc0','#e46aa
 const leaves=['#4fae4a','#5bbd52','#3f9a48','#7cc657','#e58fb0'];
 
 const SHX=0,SHZ=-384,SHR=146;let shieldOn=false;
-const LMHP={light:3,ferris:4,power:5,tv:6,gold:10,stadium:4,aqua:3,ship:4,clock:3};
-const LMB={light:[2,16],ferris:[16,6],power:[2,10],tv:[17,15],stadium:[5,5],aqua:[12,17],ship:[4,19],clock:[1,2]},LOTS=[[7,14],[13,13],[16,11],[9,9]],PLZ={x0:-HALF+8*BS+ROAD/2,x1:-HALF+12*BS-ROAD/2,z0:-HALF+4*BS+ROAD/2,z1:-HALF+6*BS-ROAD/2};
+const LMHP={light:3,ferris:4,power:5,tv:6,gold:10,stadium:4,aqua:3,ship:4,clock:3,hq:4,coaster:3,mall:4};
+const LMB={light:[2,16],ferris:[16,6],power:[2,10],tv:[17,15],stadium:[5,5],aqua:[12,17],ship:[4,19],clock:[1,2],hq:[18,1],coaster:[18,5],mall:[12,8]},LOTS=[[7,14],[13,13],[16,11],[9,9]],PLZ={x0:-HALF+8*BS+ROAD/2,x1:-HALF+12*BS-ROAD/2,z0:-HALF+4*BS+ROAD/2,z1:-HALF+6*BS-ROAD/2};
 function typeOf(i,j){
  for(const k in LMB)if(LMB[k][0]===i&&LMB[k][1]===j)return k;
  for(const l of LOTS)if(l[0]===i&&l[1]===j)return 'lot';
@@ -387,6 +387,39 @@ const F={
    if(!corner&&u>=1&&u<=4&&y>=25&&y<=28&&!((u===1||u===4)&&(y===25||y===28))){if((u===2&&(y===27||y===28))||(u===3&&y===27))return '#2a2e38';return '#fffaf0'}return y===24||y===29?'#d9d4c7':'#efe6d2'}
   if(y<33){if(corner)return '#d9d4c7';if(y<=31&&x>=2&&x<=3&&z>=2&&z<=3)return '#e0b040';return y===32?'#d9d4c7':null}
   const k=y-33;if(x<k||x>5-k||z<k||z>5-k)return null;return '#4e8f7a'},
+ // tech headquarters: glass curtain wall between two stone cores, recessed glass top floor under a dark roof frame,
+ // an orange plaque high on the right core, a white podium with slit windows and a rounded glass annex in front
+ hq:()=>(x,y,z)=>{
+  if(z>=2&&z<=7&&x>=1&&x<=16){
+   if(x<=2){if(y>19)return null;if(x===2&&z>2&&z<7)return null;return y%3===2?'#c3c8cd':'#e3e6e9'}
+   if(x>=13){if(y>22)return null;if(x>13&&x<16&&z>2&&z<7)return null;return y%3===2?'#c3c8cd':'#e3e6e9'}
+   if(y<16){if(z>2&&z<7&&y>0)return null;if(x%3===0||y%2===1)return '#dbe6ec';return (x+y)%5===0?'#a9d8ee':'#5fa9d2'}
+   if(y<19){if(z>2&&z<7)return null;return x%3===0?'#2a2e38':(y===17?'#8fb0c4':'#6d8aa0')}
+   if(y<21){if(x<5||x>11||z<3||z>6)return null;if(x>5&&x<11&&z>3&&z<6)return null;return x%2?'#4a5868':'#6d8295'}
+   if(y===21)return (x>=3&&x<=13)&&(x===3||x===13||z===2||z===7||x===8)?'#2a2e38':null;return null}
+  if(z===8&&x>=13&&x<=15&&(y===19||y===20))return (y===20&&x===13)||(y===19&&x===15)?'#e3e6e9':'#f39a1e';
+  if(z>=10&&z<=16&&x<=11&&y<=5){if(y===5)return z===16||x===0?'#c9cdd1':'#dfe2e5';if(z===16&&x%2===0&&y>=1&&y<=4)return '#4a5868';if(x>0&&x<11&&z>10&&z<16&&y>0)return null;return '#eceff1'}
+  if(z>=9&&z<=16&&x>=12&&x<=17&&y<=9){const rx=Math.max(0,x-13),rz=Math.max(0,z-12);if(rx*rx+rz*rz>17)return null;
+   if(rx*rx+rz*rz<9&&x>12&&z>9&&y>0&&y<9)return null;return y===9?'#c9d3da':y%2===0?'#8fb3c9':'#dfe7ec'}
+  if(y<=1&&z===9&&x>=2&&x<=10&&x%2===0)return y===0?'#a07a55':'#4f8a3a';
+  return null},
+ // roller coaster: a circuit round the block with a big hill on the north side, a vertical loop and a car parked on the hill
+ coaster:()=>{const hAt=(x,z)=>z===2?4+Math.round(10*Math.sin(Math.PI*(x-1)/15)):z===15?4+Math.round(3*Math.sin(Math.PI*(x-1)/15)):4;
+  return (x,y,z)=>{
+   const lp=Math.hypot(x-10,y-9);if((z===8||z===9)&&Math.abs(lp-5)<.75)return (x+y)&1?'#e0544f':'#c9403b';
+   if((z===8||z===9)&&x===10&&y<4)return '#d9dde2';
+   const onT=(x>=1&&x<=16&&(z===2||z===15))||((x===1||x===16)&&z>=2&&z<=15);if(!onT)return null;const h=hAt(x,z);
+   if(y===h)return '#e0544f';if(y===h+1&&(x===1||x===16||z===2||z===15)&&(x+z)%2===0)return '#f1f1f1';
+   if(z===2&&y===h+1&&x>=7&&x<=9)return '#ffd166';if(z===2&&y===h+2&&x===8)return '#ff9f43';
+   if(y<h&&(x+z)%3===0)return '#d9dde2';return null}},
+ // shopping mall: a long glass-fronted box with a red band, a glass dome on the roof and a giant yellow shopping-bag sign
+ mall:()=>(x,y,z)=>{
+  if(z===16&&x>=5&&x<=12&&y>=9&&y<=13){if(x===5||x===12||y===9||y===13)return '#e0544f';if(x>=7&&x<=10&&y>=10&&y<=11)return '#ffffff';if((x===7||x===10)&&y===12)return '#ffffff';return '#ffd166'}
+  if(x>=1&&x<=16&&z>=2&&z<=15&&y<=8){if(x>1&&x<16&&z>2&&z<15&&y>0&&y<8)return null;
+   if(y===8)return (x===4||x===13)&&(z===5||z===12)?'#9aa0a8':'#d9d4c7';if(y>=6)return (z===15||z===2)?'#e0544f':'#f3e6d2';
+   if(y>=1&&y<=3&&(z===15||z===2)&&!(x%4===0))return (z===15&&x>=7&&x<=10&&y<=2)?'#2a2e38':'#7fc4e3';return '#f3e6d2'}
+  if(y>8){const d=Math.hypot(x-8.5,(y-8)*1.1,z-8.5);if(d>5.6||d<4.4)return null;return (x+z)%3===0?'#ffffff':'#9fe3ff'}
+  return null},
  stadium:()=>(x,y,z)=>{const e=((x-8.5)/9)**2+((z-6.5)/7)**2;if(e>1||e<.42)return null;const h=1+Math.floor((e-.42)/.58*4.99);if(y>=h)return null;return y===h-1?((x+z)&1?'#4f7fd9':'#e9edf0'):'#b9bcc2'},
  crane:()=>(x,y,z)=>{if(x===1&&z===1)return '#f2b632';if(y===12&&x===1)return '#f2b632';if(y===11&&x===1&&z===8)return '#333a44';if(y<1&&z<=2)return '#6b7078';return null},
 };
@@ -410,6 +443,9 @@ function genSpecs(){
   if(t==='stadium'){fn(0,1,'stadium',18,16,12,F.stadium2(),1,{lm:'stadium'});continue}
   if(t==='aqua'){fn(2,2,'aqua',14,14,13,F.aqua(),1,{lm:'aqua'});continue}
   if(t==='ship'){fn(0,11,'ship',18,7,10,F.ship(),1,{lm:'ship'});umb(4,2);umb(12,4);palm(8,1);continue}
+  if(t==='coaster'){fn(0,0,'coaster',18,18,16,F.coaster(),1,{lm:'coaster'});continue}
+  if(t==='mall'){fn(0,0,'mall',18,17,15,F.mall(),1,{lm:'mall'});continue}
+  if(t==='hq'){fn(0,0,'hq',18,18,23,F.hq(),1,{lm:'hq'});continue}
   if(t==='clock'){fn(6,6,'clock',6,6,38,F.clock(),1,{lm:'clock'});tree(2,3);tree(14,4);tree(3,14);tree(15,13);continue}
   if(t==='plaza'){if(i===8)for(let k=1;k<18;k+=4)tree(0,k);if(i===11)for(let k=1;k<18;k+=4)tree(17,k);if(j===5)for(let k=3;k<18;k+=4)tree(k,17);continue}
   if(t==='lot'){std(15,7,'house',3,3,2,'#f2f4f7','#4f7fd9',0,null,0);tree(0,8);tree(0,9);tree(17,8);tree(17,9);continue}
@@ -503,7 +539,7 @@ function makeGround(){
  const cv=document.createElement('canvas');cv.width=cv.height=SZ;const g=cv.getContext('2d');
  g.fillStyle='#8acb6c';g.fillRect(0,0,SZ,SZ);
  g.fillStyle='#d6d0c4';g.fillRect(X(-HALF-6),X(-HALF-6),(2*HALF+12)*sc,(2*HALF+12)*sc);
- const GC={plaza:'#8fd07a',lot:'#6a7080',down:'#c9c3b8',mid:'#d3cdc1',res:'#a6d784',park:'#86cc6a',beach:'#e0c880',harbor:'#b9bcc2',ind:'#aaa89f',amuse:'#f3d9b8',light:'#b9bcc2',ferris:'#f3d9b8',power:'#aaa89f',tv:'#d3cdc1',stadium:'#d3cdc1',aqua:'#a6d784',ship:'#e0c880',clock:'#a6d784'};
+ const GC={plaza:'#8fd07a',lot:'#6a7080',down:'#c9c3b8',mid:'#d3cdc1',res:'#a6d784',park:'#86cc6a',beach:'#e0c880',harbor:'#b9bcc2',ind:'#aaa89f',amuse:'#f3d9b8',light:'#b9bcc2',ferris:'#f3d9b8',power:'#aaa89f',tv:'#d3cdc1',stadium:'#d3cdc1',aqua:'#a6d784',ship:'#e0c880',clock:'#a6d784',hq:'#d3cdc1',coaster:'#f3d9b8',mall:'#d3cdc1'};
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,t=blockType[i*N+j];
   g.fillStyle=GC[t];g.fillRect(X(bx),X(bz),LOT*sc,LOT*sc);
@@ -727,7 +763,7 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false){
  if(killed)crashSnd(Math.min(.5,.08+killed*.01),1400,.4);
  return killed;
 }
-const LMN={light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓'};
+const LMN={light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓',hq:'科技總部大樓',coaster:'雲霄飛車',mall:'購物中心'};
 const ring8=(y,z)=>Math.abs(Math.hypot(z-8.5,y-10.5)-8)<.75;
 const LMS={
  light:[{r:.67,msg:'燈塔的屋頂飛了！',sel:(x,y,z)=>y>=24},{r:.34,msg:'燈塔的燈熄了！',sel:(x,y,z)=>y>=20}],
@@ -737,6 +773,9 @@ const LMS={
  stadium:[{r:.75,msg:'照明燈架倒了！',sel:(x,y,z)=>(x<=1||x>=16)&&(z<=1||z>=12)&&y>=4},{r:.5,msg:'大螢幕掉下來了！',sel:(x,y,z)=>z===15&&y>=3},{r:.25,msg:'看台塌了！',sel:(x,y,z)=>y>=3&&y<5}],
  aqua:[{r:.67,msg:'玻璃圓頂碎了！',sel:(x,y,z)=>y>=9&&z<13},{r:.34,msg:'大魚招牌掉下來了！',sel:(x,y,z)=>z===13&&y>=5}],
  ship:[{r:.75,msg:'貨櫃飛出去了！',sel:(x,y,z)=>x>=3&&y>=6},{r:.5,sel:(x,y,z)=>x>=3&&x<=12&&y>=4},{r:.25,msg:'船橋倒了！',sel:(x,y,z)=>x<=2&&y>=4}],
+ coaster:[{r:.67,msg:'環形軌道斷了！',sel:(x,y,z)=>(z===8||z===9)},{r:.34,msg:'雲霄飛車的車廂飛出去了！',sel:(x,y,z)=>z===2&&y>=8}],
+ mall:[{r:.75,msg:'玻璃圓頂碎了！',sel:(x,y,z)=>y>8&&z<16},{r:.5,msg:'巨型招牌掉下來了！',sel:(x,y,z)=>z===16},{r:.25,msg:'商場塌了一半！',sel:(x,y,z)=>y>=4}],
+ hq:[{r:.75,msg:'頂樓框架掉下來了！',sel:(x,y,z)=>y>=19&&x<=12},{r:.5,msg:'橘色招牌掉下來了！',sel:(x,y,z)=>x>=13&&y>=18},{r:.25,msg:'玻璃帷幕碎了一地！',sel:(x,y,z)=>x>=3&&x<=12&&z<=7&&y>=8}],
  clock:[{r:.67,msg:'鐘樓的屋頂掉了！',sel:(x,y,z)=>y>=33},{r:.34,msg:'大鐘落地了！',sel:(x,y,z)=>y>=24}],
  gold:[{r:.8,msg:'塔頂的大魚被打下來了！',sel:(x,y,z)=>y>=56},{r:.6,msg:'金塔又矮了一截！',sel:(x,y,z)=>y>=43},{r:.3,msg:'金塔攔腰折斷！',sel:(x,y,z)=>y>=30}],
 };
@@ -1398,6 +1437,9 @@ function seqAfter(ms,f){const t=seqTok;setTimeout(()=>{if(t===seqTok)f()},ms)}
 function whenCineDone(f){if(cine||cineQ.length)cineDoneQ.push(f);else f()}
 function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
  if(b.lm==='aqua')for(let i=0;i<70;i++)spawnIce(x+R2(-10,10),R2(8,24),z+R2(-10,10),R2(-45,45),R2(30,80),R2(-45,45),1.6,1.8,40,MR()<.7?'#ff9f43':'#ffd166');
+ if(b.lm==='mall')for(let i=0;i<60;i++)spawnIce(x+R2(-14,14),R2(14,30),z+R2(-14,14),R2(-10,10),R2(10,30),R2(-10,10),2.2,4,-12,['#e0544f','#ffd166','#4f9fd9','#ff6f91','#3bb273'][i%5]);
+ if(b.lm==='coaster'){for(let k=0;k<3;k++)setTimeout(()=>firework(x+R2(-20,20),R2(60,90),z+R2(-20,20)),250+k*300);for(let i=0;i<40;i++)spawnIce(x+R2(-12,12),R2(10,30),z+R2(-12,12),R2(-40,40),R2(30,70),R2(-40,40),1.4,1.6,40,MR()<.5?'#e0544f':'#ffd166')}
+ if(b.lm==='hq')for(let i=0;i<80;i++)spawnIce(x+R2(-12,12),R2(10,40),z+R2(-12,12),R2(-50,50),R2(30,90),R2(-50,50),1.5,1.8,40,MR()<.6?'#d4a72c':'#3a8f5c');
  if(b.lm==='clock'){tone(196,196,3,'sine',.2);tone(392,392,2.2,'sine',.08)}
  if(b.lm==='stadium')for(let k=0;k<5;k++)setTimeout(()=>firework(x+R2(-30,30),R2(70,110),z+R2(-30,30)),300+k*260);
  if(b.lm==='ship')for(let k=0;k<4;k++)ring(x+R2(-16,16),z+R2(-6,6),70,.9,0xffffff,.8,k*.15);
@@ -1710,7 +1752,7 @@ try{if(T.EffectComposer&&T.RenderPass&&T.UnrealBloomPass){composer=new T.EffectC
 const glowLayer=()=>scene.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.isMeshBasicMaterial&&(m.blending===T.AdditiveBlending||o===ice))o.layers.enable(1)});
 {const el=$('v_bloom');el.checked=bloomOn&&!!composer;el.disabled=!composer;if(!composer)$('l_bloom').textContent='泛光特效（這個裝置無法載入）';el.onchange=()=>{bloomOn=el.checked;try{localStorage.setItem('pgbloom',JSON.stringify(bloomOn))}catch(_){}}}
 function resize(){requestAnimationFrame(()=>document.documentElement.style.setProperty('--mb',Math.ceil($('mis').getBoundingClientRect().bottom)+'px'));renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth>>1,innerHeight>>1);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();setOrtho()}
-function setView(v){iso=v;P.swEl=null;AIM.el=0;if(P.bState==='sweep'||P.bState==='wind'){P.bState='idle';hideJet()}if(iso){camYaw=yawT=Math.PI/4;isoPitch=.62;isoZoom=isTouch?150:190;scene.fog.near=1150;scene.fog.far=1900}else{camYaw=P.face+Math.PI;camPitch=.82;camDist=170;camCur=camDist;effPitch=camPitch;aimK=0;scene.fog.near=320;scene.fog.far=1250}
+function setView(v){iso=v;P.swEl=null;AIM.el=0;if(P.bState==='sweep'||P.bState==='wind'){P.bState='idle';hideJet()}if(iso){camYaw=yawT=Math.PI/4;isoPitch=.62;isoZoom=isTouch?150:190;scene.fog.near=1150;scene.fog.far=1900}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150;camCur=camDist;effPitch=camPitch;aimK=0;scene.fog.near=320;scene.fog.far=1250}
  for(const c of clouds)c.visible=!iso;$('bView').innerHTML='視角<small>'+(iso?'2.5D':'3D')+(isTouch?'':'・V')+'</small>';$('rot').hidden=!iso}
 function applyQ(){renderer.setPixelRatio(Math.min(devicePixelRatio,hiQ?2:1.25));if(composer)composer.setPixelRatio(1);renderer.shadowMap.enabled=hiQ;sun.castShadow=hiQ;
  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)});
@@ -1720,7 +1762,7 @@ $('bQ').onclick=()=>{hiQ=!hiQ;applyQ()};
 $('btip').firstElementChild.textContent=isTouch?'按住蓄力':'按住 L 蓄力';
 $('bM').onclick=()=>$('sys').classList.toggle('open');
 $('hud').classList.add('mini');$('hud').onclick=()=>$('hud').classList.toggle('mini');
-$('bView').onclick=()=>setView(!iso);
+$('bView').addEventListener('pointerdown',e=>{e.preventDefault();setView(!iso)});
 $('rl').onclick=()=>{yawT-=Math.PI/2};$('rr').onclick=()=>{yawT+=Math.PI/2};
 const setEl=$('set');
 $('bS').onclick=()=>{initAudio();setEl.hidden=!setEl.hidden};$('setX').onclick=()=>{setEl.hidden=true};
@@ -1738,7 +1780,7 @@ $('free').checked=freeMode;$('free').onchange=e=>{freeMode=e.target.checked;save
 $('bH').onclick=()=>{started=false;setHum(false);beamKey=beamBtn=false;$('help').classList.remove('hide');startBtn.textContent='繼續破壞';startBtn.focus()};
 function beginPlay(){initAudio();if(ac&&ac.state==='suspended')ac.resume();
  $('help').classList.add('hide');$('title').classList.add('hide');titleOn=false;document.body.classList.remove('title');setEl.hidden=true;started=true;MUS.on=true;if(everStarted)setTimeout(()=>showCard(),300);
- if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.82;camDist=170}}}
+ if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150}}}
 // help page button: back to the title before the first start, back to the game after
 startBtn.onclick=()=>{if(!everStarted){$('help').classList.add('hide');return}beginPlay()};
 $('title').onclick=e=>{if(!titleReady||e.target.closest('#tbtn'))return;if(!setEl.hidden){setEl.hidden=true;return}beginPlay()};
