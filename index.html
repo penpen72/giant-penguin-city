@@ -144,6 +144,23 @@ html.touch #joy{display:block}
 #bView{position:absolute;right:15px;bottom:184px;-webkit-user-select:none;user-select:none;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#5c6b80;color:#fff;font:900 13px/1.05 "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(16,36,58,.3);touch-action:manipulation;display:grid;place-content:center;text-shadow:0 1px 0 rgba(0,0,0,.2)}
 #bView small{display:block;font:700 10px "Noto Sans TC",sans-serif;opacity:.9;margin-top:2px}
 #bBeam{right:96px;bottom:88px;background:#1fb2c8}
+#res{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(124,196,242,.1),rgba(16,36,58,.4));z-index:6}
+#res.hide{display:none}
+.rcard{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:20px 22px 18px;border-radius:20px}
+.rcard h1{margin:0;font-size:clamp(24px,6vw,32px);font-weight:900;text-align:center}
+.rsub{margin:2px 0 12px;text-align:center;font-weight:700;color:var(--coral)}
+.rcard h2{margin:14px 0 8px;font-size:15px;font-weight:900}
+.rrow{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:1px dashed rgba(16,36,58,.15)}
+.rrow span{flex:1;font-weight:700;font-size:14px}.rrow b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.rrow small{display:block;text-align:right;font-size:11px;font-weight:700;opacity:.55}
+.rrow .rec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:var(--coral);color:#fff;font-size:11px;font-weight:900;vertical-align:middle}
+#resLm{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+#resLm i{font-style:normal;font-size:12px;font-weight:900;text-align:center;padding:7px 4px;border-radius:10px;background:#e9eef2;color:rgba(16,36,58,.35)}
+#resLm i.on{background:#d6f2fd;color:var(--ink);box-shadow:inset 0 0 0 2px #7cc6ea}
+#resLm i.ms.on{background:#ffe1e7;box-shadow:inset 0 0 0 2px var(--coral)}
+.rbtns{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.rbtns button{font:inherit;font-weight:900;font-size:15px;padding:10px 18px;border-radius:12px;border:2px solid var(--coral);background:#fff;color:inherit;cursor:pointer}
+.rbtns button.go{background:var(--coral);color:#fff}
 #title{position:fixed;inset:0;z-index:5;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #title.hide{display:none}
 #logo{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 9vh);text-align:center;pointer-events:none;font:900 clamp(40px,min(13vw,13vh),92px)/1.04 "Noto Sans TC",sans-serif;color:#fff;letter-spacing:.03em;text-shadow:0 5px 0 var(--coral),0 9px 0 var(--ink),0 0 3px var(--ink),0 16px 28px rgba(16,36,58,.35)}
@@ -194,7 +211,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <div class="bar"><i id="bar"></i></div>
  <div class="row" id="pct">城市破壞率 0%</div>
 </div>
-<div id="sys"><button class="sb tile" id="bM" aria-label="開啟選單">選單</button><button class="sb tile" id="bQ">畫質：高</button><button class="sb tile" id="bS">設定</button><button class="sb tile" id="bK" hidden>造型：成年</button><button class="sb tile" id="bR">重新開始</button><button class="sb tile" id="bH">說明</button></div>
+<div id="sys"><button class="sb tile" id="bM" aria-label="開啟選單">選單</button><button class="sb tile" id="bQ">畫質：高</button><button class="sb tile" id="bS">設定</button><button class="sb tile" id="bK" hidden>造型：成年</button><button class="sb tile" id="bE" hidden>結算</button><button class="sb tile" id="bR">重新開始</button><button class="sb tile" id="bH">說明</button></div>
 <div id="rot"><button class="sb tile" id="rl" aria-label="視角向左轉 90 度">⟲<span> 左轉</span></button><button class="sb tile" id="rr" aria-label="視角向右轉 90 度"><span>右轉 </span>⟳</button></div>
 <div id="flash"></div>
 <div id="arrow" hidden><i id="arrowI"></i><span id="arrowT"></span></div>
@@ -225,6 +242,12 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <button class="ab" id="bJump" data-a="jump">跳躍<small>Space</small></button>
 </div>
 <div id="title"><div id="logo">巨企鵝<br>大鬧城市<small>GIANT PENGUIN CITY</small></div><div id="tap" class="wait">城市建造中…</div><div id="tbtn"><button id="tHelp" aria-label="說明">?</button><button id="tSet" aria-label="設定">⚙</button></div><div id="tver"></div></div>
+<div id="res" class="hide"><div class="rcard tile">
+ <h1>結算</h1><p class="rsub" id="resSub"></p>
+ <div id="resStats"></div>
+ <h2>地標</h2><div id="resLm"></div>
+ <div class="rbtns"><button id="resNew">重新開始</button><button id="resGo" class="go">繼續破壞</button></div>
+</div></div>
 <div id="help" class="hide"><div class="card tile">
  <h1>遊戲說明</h1>
  <p class="lead">一隻巨大的皇帝企鵝從海邊上岸了。一開始只能用走的踩爛小屋；完成左上角的任務、摧毀指定地標，就能一招一招解鎖更強的招式，最後推倒市中心的金色地標塔。</p>
@@ -247,7 +270,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <script>
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.2.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.3.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -316,6 +339,8 @@ const clouds=[];
 let B=[],blocks=[],blockType=[],bMesh=[],groundMesh=null,LM={},hutsDown=0;
 let chAlive,chB,chM,chI,chLy,chPos,chCol,totalChunks=0,totalBld=0;
 let destroyed=0,toppled=0,carsFlung=0,milestone=0;
+// this run's results: play time, time to clear, best combo, enemies beaten by type
+let runT=0,clearT=-1,maxCombo=0,killsBy={},resShown=false,resOpen=false,frostTotal=1;
 const dirty=Array.from({length:RG*RG*2},()=>[1e9,-1]);
 const towerCols=['#8fd3e8','#a9c7e6','#cfd8e3','#86bfcf','#b8e2da','#e6e9ee','#f0d6b4','#9fb4d8','#c3b8e6'];
 const midCols=['#eab6a2','#f4dba6','#cfe6c8','#f7c6cc','#d9ccf2','#f2e8d6','#e6a98d','#bfe0ef','#f6e3a1'];
@@ -680,8 +705,8 @@ function addCells(b,bi,blk){b.cells=[];
  const i=blk/N|0,j=blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,x1=b.x0+b.w*C,z1=b.z0+b.d*C;
  for(let qx=0;qx<2;qx++)for(let qz=0;qz<2;qz++){const cx0=bx+qx*QS,cz0=bz+qz*QS;
   if(b.x0<cx0+QS-.5&&x1>cx0+.5&&b.z0<cz0+QS-.5&&z1>cz0+.5){const k=blk*4+qx*2+qz;const c=cells[k]||(cells[k]={x:cx0+QS/2,z:cz0+QS/2,bis:[],ice:false});c.bis.push(bi);b.cells.push(c)}}}
-function checkFrost(b){for(const c of b.cells)if(!c.ice&&c.bis.every(k=>B[k].alive===0))freezeCell(c)}
-function freezeCell(c){c.ice=true;const i=frostN++;frostIM.count=frostN;frostIM.setColorAt(i,COL.set('#ffffff'));frostIM.instanceColor.needsUpdate=true;frosting.push({c,i,t:0});
+function checkFrost(b){if(frostTotal<=1)frostTotal=cells.filter(Boolean).length;for(const c of b.cells)if(!c.ice&&c.bis.every(k=>B[k].alive===0))freezeCell(c)}
+function freezeCell(c){c.ice=true;const i=frostN++;if(frostN>=frostTotal&&frostTotal>1&&(cleared||freeMode)&&!resShown){resShown=true;setTimeout(()=>{if(started)showResults(true)},2500)}frostIM.count=frostN;frostIM.setColorAt(i,COL.set('#ffffff'));frostIM.instanceColor.needsUpdate=true;frosting.push({c,i,t:0});
  ring(c.x,c.z,45,.45,0xbff8ff,.7);for(let k=0;k<10;k++)spawnIce(c.x+R2(-7,7),R2(1,4),c.z+R2(-7,7),R2(-14,14),R2(8,24),R2(-14,14),.8,.6);
  const now=performance.now();if(now-frostSnd>120){frostSnd=now;tone(1900,2900,.1,'triangle',.05);setTimeout(()=>tone(2600,3600,.12,'sine',.04),70)}}
 function updateFrost(dt){for(let k=frosting.length-1;k>=0;k--){const f=frosting[k];f.t=Math.min(1,f.t+dt/.55);const e=1-(1-f.t)**3;
@@ -700,7 +725,7 @@ function buildCity(newSeed){
  bMesh=cnt.map((n,k)=>{const geo=boxG.clone(),r=k>>1,ri=r/RG|0,rj=r%RG,span=RB*BS;
   geo.boundingSphere=new T.Sphere(new T.Vector3(-HALF+(ri+.5)*span,50,-HALF+(rj+.5)*span),span*.75+60);
   const m=new T.InstancedMesh(geo,(k&1)?matPlain:MATS,Math.max(1,n));m.setMatrixAt(0,ZERO);m.setColorAt(0,COL.set('#fff'));m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=m.receiveShadow=true;scene.add(m);return m});
- const mi=new Array(NM).fill(0);let id=0;B=[];LM={};blocks=Array.from({length:N*N},()=>[]);totalBld=0;cells=[];frostN=0;frostIM.count=0;frosting.length=0;
+ const mi=new Array(NM).fill(0);let id=0;B=[];LM={};blocks=Array.from({length:N*N},()=>[]);totalBld=0;cells=[];frostN=0;frostTotal=1;frostIM.count=0;frosting.length=0;
  for(const s of specs){
   const b={sh:Math.hypot(s.x0+s.w-SHX,s.z0+s.d-SHZ)<SHR,hp:s.lm?LMHP[s.lm]:0,hp0:s.lm?LMHP[s.lm]:0,stg:0,lastHit:-9,kind:s.kind,land:!!s.land,lm:s.lm,prop:!!s.prop,tough:s.tough||0,x0:s.x0,z0:s.z0,w:s.w,d:s.d,h:s.h,grid:new Int32Array(s.w*s.d*s.h).fill(-1),id0:id,total:s.L.length/3,alive:0,ground:0,groundAlive:0,dead:false,counted:false,cx:s.x0+s.w*C/2,cz:s.z0+s.d*C/2};
   const bi=B.length,m=s.mi;if(s.lm)LM[s.lm]=b;
@@ -713,7 +738,7 @@ function buildCity(newSeed){
   B.push(b);blocks[s.blk].push(bi);if(!s.prop)totalBld++;addCells(b,bi,s.blk);
  }
  for(const m of bMesh){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
- destroyed=toppled=carsFlung=milestone=hutsDown=0;bodies=[];if(typeof later!=='undefined')later.length=0;
+ destroyed=toppled=carsFlung=milestone=hutsDown=0;runT=0;clearT=-1;maxCombo=0;killsBy={};resShown=false;bodies=[];if(typeof later!=='undefined')later.length=0;
  for(let i=0;i<PMAX;i++){pState[i]=0;pieces.setMatrixAt(i,ZERO)}
  for(let c=0;c<NC;c++)placeCar(c);parkCars();
  $('sBldT').textContent=totalBld;
@@ -724,7 +749,7 @@ function buildCity(newSeed){
 let combo=0,comboT=0,shake=0;
 function killChunk(id){chAlive[id]=0;const m=chM[id],i=chI[id];bMesh[m].setMatrixAt(i,ZERO);
  const d=dirty[m];if(i<d[0])d[0]=i;if(i>d[1])d[1]=i;
- const b=B[chB[id]];b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;comboT=1.6;if(b.alive===0)checkFrost(b)}
+ const b=B[chB[id]];b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;if(combo>maxCombo)maxCombo=combo;comboT=1.6;if(b.alive===0)checkFrost(b)}
 function flushDirty(){for(let m=0;m<bMesh.length;m++){const d=dirty[m];if(d[1]<0)continue;const a=bMesh[m].instanceMatrix;
  a.updateRange.offset=d[0]*16;a.updateRange.count=(d[1]-d[0]+1)*16;a.needsUpdate=true;d[0]=1e9;d[1]=-1}}
 
@@ -1342,7 +1367,9 @@ function animPenguin(dt,now){
 const tgt=new T.Vector3(0,23,144);let camCur=200,effPitch=.5;
 // title screen: a helicopter-style shot circling the penguin (one lap every 40 s), looking down about 20°
 let titleA=0,titleR=108,titleH=40;const titleL=new T.Vector3();const TR=108,TH=40,TLY=15,TFOV=40;
+let resA=.6;
 function updateCamera(dt){
+ if(resOpen&&!cine){resA+=dt*.07;camera.position.set(Math.sin(resA)*760,600,-60+Math.cos(resA)*760);camera.lookAt(0,0,-60);scene.fog.near=1300;scene.fog.far=2600;if(camera.fov!==50){camera.fov=50;camera.updateProjectionMatrix()}return}
  if(titleOn&&!cine){tgt.set(P.x,10,P.z);titleA+=dt*Math.PI*2/40;const k=Math.max(1,.9/camera.aspect);titleR=TR*k;titleH=TH*k;camera.position.set(P.x+Math.sin(titleA)*titleR,titleH,P.z+Math.cos(titleA)*titleR);
   {const wide=camera.aspect>1.3,hw=titleR*Math.tan(Math.atan(Math.tan(TFOV*Math.PI/360)*camera.aspect)),off=wide?hw*.42:0;titleL.set(P.x-Math.cos(titleA)*off,TLY,P.z+Math.sin(titleA)*off)}
   camera.lookAt(titleL);if(camera.fov!==TFOV){camera.fov=TFOV;camera.updateProjectionMatrix()}return}
@@ -1421,7 +1448,7 @@ function updateShield(dt,now){
 }
 /* ---------- cinematic camera ---------- */
 let cine=null,cineAt=0;const cineQ=[],CL=new T.Vector3();
-const curCam=()=>cine||titleOn?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const curCam=()=>cine||titleOn||resOpen?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 function playCine(dur,upd,slow,onBegin){if(noMotion)return;const c={dur,upd,slow:slow||(()=>1),t:0,onBegin};if(cine)cineQ.push(c);else beginCine(c)}
 function beginCine(c){cine=c;cineAt=performance.now();if(c.onBegin)c.onBegin();document.body.classList.add('cine');for(const k of clouds)k.visible=true}
 let cineFov=0;
@@ -1514,9 +1541,35 @@ function renderMission(){requestAnimationFrame(()=>document.documentElement.styl
  const m=MISSIONS[stage];misT.textContent=(stage===5&&robotUp?'緊急任務':'任務 '+(stage+1)+' / 6')+(m.u?'　獎勵：'+m.u:'');
  misL.innerHTML=m.parts.map(p=>{const v=Math.min(p[2],p[1]()),ok=v>=p[2];
   return '<div class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'・')+p[0]+(p[2]>1||p[4]?'　'+(p[4]?v.toFixed(1):Math.floor(v))+' / '+p[2]+(p[4]||''):'')+'</div>'}).join('')}
+const LMLIST=[['light',1],['power',1],['ferris',1],['tv',1],['gold',1],['stadium',0],['aqua',0],['ship',0],['clock',0],['hq',0],['coaster',0],['mall',0]];
+const fmtT=t=>{if(t<0)return '—';t=Math.round(t);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+function showResults(auto){if(resOpen)return;resOpen=true;started=false;document.body.classList.add('title');setEl.hidden=true;$('sys').classList.remove('open');
+ const lmDown=LMLIST.filter(([k])=>LM[k]&&LM[k].counted).length,pct=+pctNow().toFixed(1);
+ let best={};try{best=JSON.parse(localStorage.getItem('pgbest')||'{}')}catch(e){}
+ const rec={},better=(k,v,low)=>{if(v<0)return;const o=best[k];if(o===undefined||(low?v<o:v>o)){rec[k]=o!==undefined;best[k]=v}};
+ better('clear',clearT,true);better('pct',pct);better('destroyed',destroyed);better('frost',frostN);better('combo',maxCombo);better('lm',lmDown);
+ try{localStorage.setItem('pgbest',JSON.stringify(best))}catch(e){}
+ $('resSub').textContent=auto?'整座城市都冰封了！':(cleared?'目前的破壞成果':'自由模式的破壞成果');
+ const kb=killsBy,foes=[['police','警車'],['tank','坦克'],['heli','直升機'],['jet','戰機'],['robot','機器人']].filter(([k])=>kb[k]).map(([k,n])=>n+' '+kb[k]).join('・')||'—';
+ const rows=[['全破時間',clearT,fmtT,'clear',fmtT],['遊玩時間',runT,fmtT],['城市破壞率',pct,v=>v.toFixed(1)+'%','pct',v=>v.toFixed(1)+'%'],['擊碎方塊',destroyed,v=>Math.round(v).toLocaleString(),'destroyed',v=>v.toLocaleString()],
+  ['推倒建築',toppled,v=>Math.round(v).toLocaleString()],['冰封地塊',frostN,v=>Math.round(v).toLocaleString()+' / '+frostTotal,'frost',v=>v.toLocaleString()],['最高連擊',maxCombo,v=>Math.round(v).toLocaleString(),'combo',v=>v.toLocaleString()],
+  ['擊飛車輛',carsFlung,v=>Math.round(v).toLocaleString()],['打倒地標',lmDown,v=>Math.round(v)+' / '+LMLIST.length,'lm',v=>v+' 個'],['擊退敵人',null,()=>foes]];
+ const box=$('resStats');box.innerHTML='';
+ rows.forEach(([label,val,fmt,key,bf],i)=>{const r=document.createElement('div');r.className='rrow';const sp=document.createElement('span');sp.textContent=label;const right=document.createElement('div');const b=document.createElement('b');right.appendChild(b);
+  if(key&&best[key]!==undefined){const sm=document.createElement('small');sm.textContent='最佳 '+bf(best[key]);right.appendChild(sm)}
+  r.append(sp,right);box.appendChild(r);
+  const isTime=fmt===fmtT;if(val===null||val<0||isTime&&val<0){b.textContent=fmt(val)}else{b.textContent=fmt(0);
+   setTimeout(()=>{const t0=performance.now(),dur=700;const step=now=>{const k=Math.min(1,(now-t0)/dur);b.textContent=fmt(val*(k<1?1-(1-k)**3:1));if(k<1)requestAnimationFrame(step);else{tone(880+i*60,1200+i*60,.06,'square',.04);
+     if(key&&rec[key]===true){const t=document.createElement('em');t.className='rec';t.textContent='新紀錄！';b.appendChild(t)}}};requestAnimationFrame(step)},250+i*170)}});
+ const lm=$('resLm');lm.innerHTML='';for(const [k,ms] of LMLIST){const i=document.createElement('i');i.textContent=LMN[k];if(ms)i.classList.add('ms');if(LM[k]&&LM[k].counted)i.classList.add('on');lm.appendChild(i)}
+ $('res').classList.remove('hide');[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,f,.18,'triangle',.08),i*110))}
+function closeResults(){$('res').classList.add('hide');resOpen=false;document.body.classList.remove('title');started=true;setView(iso)}
+$('resGo').onclick=closeResults;
+$('resNew').onclick=()=>{closeResults();$('bR').click()};
+$('bE').onclick=()=>{$('sys').classList.remove('open');showResults(false)};
 function updateLocks(){document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a,ok=can(a==='beam'?'laser':a),sm=b.querySelector('small');
  if(!b.dataset.k)b.dataset.k=sm.textContent;b.classList.toggle('lock',!ok);sm.textContent=!ok?'未解鎖':a==='beam'?(can('jet')?'點／按住 L':'點一下 L'):b.dataset.k});
- $('bK').hidden=!cleared}
+ $('bK').hidden=!cleared;$('bE').hidden=!(cleared||freeMode)}
 function showReward(){if(cine){setTimeout(showReward,500);return}$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
 function unlockFx(m){
  if(!m.u){cleared=true;save()}
@@ -1530,7 +1583,7 @@ function unlockFx(m){
   else{announce('全破！城市是你的了');seqAfter(2000,()=>playCine(8,(u,c,L)=>{const a=u*2.2+.5;c.position.set(Math.sin(a)*600,310-70*u,-60+Math.cos(a)*600);L.set(0,20,-80)}));seqAfter(2600,showReward)}
  })}
 function checkMissions(){
- if(!freeMode&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;save();unlockFx(m);updateLocks()}}
+ if(!freeMode&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;if(stage===6)clearT=runT;save();unlockFx(m);updateLocks()}}
  if(!freeMode&&stage<6)MISSIONS[stage].parts.forEach((p,i)=>{const v=Math.floor(Math.min(p[2],p[1]()));
   if(prevV[i]!==undefined&&v>prevV[i]){$('mis').classList.remove('pulse');void $('mis').offsetWidth;$('mis').classList.add('pulse');if(!p[4]&&p[2]>1)hint(p[0]+'　'+v+' / '+p[2],1.6)}prevV[i]=v});
  // final tower: the breath button glows while the tower can be hit, and an arrow says to hold it when the player needs telling
@@ -1630,7 +1683,7 @@ function hitEnemies(cx,cy,cz,r){const now=performance.now();
     if(e.hp<=8&&e.aL.visible){e.aL.visible=false;boom(e.x-19,50,e.z,1.2);for(let i=0;i<14;i++)spawnRock(e.x-19,R2(30,58),e.z,R2(-30,30),R2(10,40),R2(-30,30),'#6b7686');announce('機器人的手臂掉了！')}
     if(e.hp<=4&&e.aR.visible){e.aR.visible=false;boom(e.x+19,50,e.z,1.2);for(let i=0;i<14;i++)spawnRock(e.x+19,R2(30,58),e.z,R2(-30,30),R2(10,40),R2(-30,30),'#6b7686');announce('另一隻手也掉了！')}}
    continue}
-  kills++;
+  kills++;killsBy[e.type]=(killsBy[e.type]||0)+1;
   if(e.type==='robot'){e.dying=2.8;announce('機器人失控了！');const rx=e.x,rz=e.z;
    playCine(4.6,(u,c,L)=>{const k=Math.min(2,Math.floor(u*3.3)),a=[.6,2.6,4.6][k]+u*.5,rad=[120,95,155][k];c.position.set(rx+Math.sin(a)*rad,[18,78,42][k],rz+Math.cos(a)*rad);L.set(rx,42,rz)});continue}
   if(e.type==='heli'||e.type==='jet'){e.fall=true;e.vy=8;boom(e.x,e.y,e.z,.8);continue}
@@ -1795,6 +1848,7 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;
  if(!shakeOn)shake=0;punch*=Math.exp(-7*rdt);let dt=rdt;if(hitStop>0){hitStop-=rdt;dt=rdt*.08}if(cine)dt*=cine.slow(Math.min(1,cine.t/cine.dur));if(slowT>0){slowT-=rdt;dt*=.3}
  if(titleOn){P.x=0;P.z=HALF+190;P.y=-12+Math.sin(now*.004)*1.2;P.face=angLerp(P.face,Math.atan2(camera.position.x-P.x,camera.position.z-P.z),Math.min(1,dt*1.2));P.swim=false;P.speed=0;P.spl=(P.spl||0)-dt;if(P.spl<=0){P.spl=1.3;ring(P.x,P.z+4,30,.9,0xffffff,.45)}}
+ if(started&&!titleOn)runT+=rdt;
  if(started){if(P.intro>0)updateIntro(dt,now);else updatePenguin(dt)}else{P.speed=0;camYaw+=dt*.1;setHum(false);beamVis(false);marker.visible=false;if(P.bState&&P.bState!=='idle'){P.bState='idle'}chargeEl.hidden=true}
  {const sv=!titleOn&&!(P.intro>0);skins.adult.silMat.visible=skins.chick.silMat.visible=sv}
  animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);updateIce(dt);updateFrost(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);updateShield(rdt,now);updateEvents(dt,now);updateBolts(dt);updateFancy(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);flushDirty();updateHud(rdt);updateGuide(now,rdt);
@@ -1805,7 +1859,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   bloomQ.material.map=composer.readBuffer.texture;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(bloomS,bloomCam);renderer.autoClear=true}}
 requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').classList.remove('wait');$('tap').textContent=isTouch?'點一下開始':'點擊畫面或按 Enter 開始';
-window.__game={get camera(){return camera},get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
+window.__game={showRes:a=>showResults(a),get camera(){return camera},get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v};
 }
 }
 </script>
