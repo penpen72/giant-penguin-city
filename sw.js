@@ -1,7 +1,7 @@
 // 巨企鵝大鬧城市 — offline cache.
 // The game page is fetched fresh whenever there is a connection (so a new version shows up on the next open)
 // and falls back to the saved copy when offline. Libraries, fonts and icons are served from the cache first.
-const CACHE = 'gpc-v2';
+const CACHE = 'gpc-v3';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',

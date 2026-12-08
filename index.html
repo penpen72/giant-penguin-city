@@ -128,6 +128,10 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #combo,#msg{position:fixed;left:50%;transform:translateX(-50%);font-weight:900;color:#fff;pointer-events:none;white-space:nowrap;text-shadow:0 3px 0 var(--coral),0 0 2px var(--ink),0 8px 18px rgba(16,36,58,.35)}
 #combo{top:17%;left:auto;right:max(16px,env(safe-area-inset-right));transform:none;text-align:right;font-size:clamp(22px,5vw,36px);opacity:0;transition:opacity .25s}
+#wpop{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#wpop span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font-weight:900;font-size:clamp(15px,3.6vw,20px);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 0 var(--coral),0 0 3px #10243a,0 0 1px #10243a;will-change:transform,opacity}
+#wpop span.big{font-size:clamp(21px,5vw,30px);color:#ffd84a;text-shadow:0 3px 0 #c0571f,0 0 4px #10243a,0 0 1px #10243a}
+#wpop span.frost{font-size:clamp(18px,4.4vw,25px);color:#e8f8ff;text-shadow:0 2px 0 #3d8fd1,0 0 4px #10243a,0 0 1px #10243a}
 #msg{top:28%;font-size:clamp(28px,7vw,54px);opacity:0}
 #msg.show{animation:pop 2.2s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(1.6)}10%{opacity:1;transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
@@ -523,10 +527,12 @@ FU_ICONS.btn_slap='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff"
 FU_ICONS.radar='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#10243a"/><circle cx="16" cy="16" r="9" fill="none" stroke="#3b6f8f" stroke-width="2"/><path fill="#5fd0f0" fill-opacity=".75" d="M16 16V1a15 15 0 0 1 13 7.5z"/><path fill="#5fd0f0" d="M15 15h2v2h-2z"/><path fill="#ff4d6d" d="M8 19h5v5H8z"/><path fill="#fff" d="M9 20h2v2H9z"/></svg>';
 FU_ICONS.btn_laser='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="24" r="6" fill="#fff"/><path fill="#fff" d="M11 18L24 5l5 5-13 13z"/><path fill="#fff" fill-opacity=".5" d="M26 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM23 16l5 5-2 2-5-5z"/></svg>';
 /* ---------- free mode UI: number format (window.fmtFish) ---------- */
-// fish amounts in Chinese units: 9,999 / 1.5 萬 / 12.5 萬 / 180 萬 / 1.7 億 / 23 億 / 兆. One decimal below 100 of a unit, none from 100 up; never rounds up
+// fish amounts: every digit below a million (999,999), then 4 significant digits in Chinese units:
+// 123.4 萬 / 1,234 萬 / 1.234 億 / 12.34 億 / 1,234 億 / 1.234 兆. Never rounds up
 window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
- if(n<1e4)s=n.toLocaleString('en-US');
- else{var U=[[1e12,'兆'],[1e8,'億'],[1e4,'萬']];for(var i=0;i<3;i++)if(n>=U[i][0]){var v=n/U[i][0];s=(v>=100?Math.floor(v+1e-9):Math.floor(v*10+1e-9)/10)+' '+U[i][1];break}}
+ if(n<1e6)s=n.toLocaleString('en-US');
+ else{var U=[[1e12,'兆'],[1e8,'億'],[1e4,'萬']];for(var i=0;i<3;i++)if(n>=U[i][0]){var v=n/U[i][0],d=v>=1000?0:v>=100?1:v>=10?2:3,q=Math.pow(10,d),t=Math.floor(v*q+1e-9)/q;
+  s=(d?t.toFixed(d):Math.floor(t).toLocaleString('en-US'))+' '+U[i][1];break}}
  return (neg?'-':'')+s};
 /* ---------- free mode UI: window.FREEUI ---------- */
 /* Free mode UI: window.FREEUI. Plain JS, no deps. All DOM is created here (free_ui.html is empty). */
@@ -854,11 +860,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
   function flushPop() {
     popT = 0; var now = Date.now();
     floatVal = (now - floatAt < 700) ? floatVal + popSum : popSum; popSum = 0; floatAt = now;
-    setText(D.float, '+' + fmt(floatVal));
-    D.float.style.left = (D.fishN.offsetLeft + (wideHud() ? 0 : D.fishN.offsetWidth + 10)) + 'px';
-    if (reduce || !D.float.animate) { D.float.style.opacity = '1'; clearTimeout(flushPop.h); flushPop.h = setTimeout(function () { D.float.style.opacity = '0'; }, 700); return; }
-    if (floatAnim) floatAnim.cancel();
-    floatAnim = D.float.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .2 }, { transform: 'translateY(-12px)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    if (reduce || !D.fishN.animate) return;
     if (pulseAnim) pulseAnim.cancel();
     pulseAnim = D.fishN.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: .35 }, { transform: 'scale(1)' }], { duration: 240 });
   }
@@ -908,7 +910,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.4.1';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.5.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2915,18 +2917,38 @@ function fishFor(b,inc=FS.income){return b.prop?0:b.total*fmPer(b.tough,inc)}
 // No DOM and no allocation here: the fish go into FM.acc and are banked by fmFlush at most every flushMs.
 const fmHot=[];
 function fmVox(b){if(b.prop||b.total-b.alive<=(b.skip|0))return;const v=fmPer(b.tough);if(v<=0)return;FM.acc+=v;if(!b.fp){b.fp=0;fmHot.push(b)}b.fp+=v}
-function fmTopple(b){if(b.prop)return;FREE.stage.left=Math.max(0,FREE.stage.left-1);FM.dirty=true;
+function fmTopple(b){if(b.prop)return;b.popBig=performance.now();FREE.stage.left=Math.max(0,FREE.stage.left-1);FM.dirty=true;
  if(FREE.stage.left===0&&!FM.clearing){FM.clearing=true;FM.clearT=2.5}}
-function fmFrost(c){if(!FS.frostBonus)return;const f=Math.round(FREE_CFG.frostBonus*FS.frostBonus*FM.n*FREE_CFG.fishMul);if(f<=0)return;FM.acc+=f;fishBurst(c.x,4,c.z,f)}
+function fmFrost(c){if(!FS.frostBonus)return;const f=Math.round(FREE_CFG.frostBonus*FS.frostBonus*FM.n*FREE_CFG.fishMul);if(f<=0)return;FM.acc+=f;fishBurst(c.x,4,c.z,f);wPop(c,c.x,6,c.z,f,'frost')}
 // bank pending fish: one FREE.fish update, one listener round, one "+n" pop and one fish burst per damaged building
 function fmFlush(force){if(!FM.acc&&!FM.dirty&&!fmHot.length)return;const now=performance.now();if(!force&&now-FM.flAt<FREE_CFG.flushMs)return;FM.flAt=now;
  const f=Math.floor(FM.acc);FM.acc-=f;if(f>0){FREE.fish+=f;FM.earned+=f;fuPop(f)}
- for(let k=0;k<fmHot.length;k++){const b=fmHot[k];if(k<8&&b.fp>0)fishBurst(b.cx,Math.min(b.h*C,30)*.6+4,b.cz,b.fp);b.fp=0}fmHot.length=0;
+ for(let k=0;k<fmHot.length;k++){const b=fmHot[k];if(b.fp>0){if(k<8)fishBurst(b.cx,Math.min(b.h*C,30)*.6+4,b.cz,b.fp);
+  const v=Math.floor(b.fp);if(v>0)wPop(b,b.cx,Math.min(b.h*C,40)+6,b.cz,v,b.popBig&&now-b.popBig<1500?'big':'')}b.fp=0}fmHot.length=0;
  FM.dirty=false;fmNudge();emit()}
 // first-move nudge: no move unlocked yet but the cheapest one is affordable -> one hint (the UI makes the 技能 button glow)
 const fmNoMove=()=>MOVES.every(a=>!FS[a]);
 const fmMoveMin=()=>Math.min(...MOVES.filter(a=>!SKD[a].req).map(a=>SKD[a].cost(0)));
 function fmNudge(){if(FM.nudged||!FREE.active||!fmNoMove()||FREE.fish<fmMoveMin())return;FM.nudged=true;hint(isTouch?'魚夠了——點「技能」解鎖第一個招式':'魚夠了——按「技能」（B）解鎖第一個招式',6)}
+// "+n" over the building that paid it: a pool of 10 DOM labels projected every frame. One label per building,
+// merged while it is still young, so steady hitting shows one growing number instead of a stream
+const WP=[],wpV=new T.Vector3();
+{const L=document.createElement('div');L.id='wpop';L.setAttribute('aria-hidden','true');const st=$('stage');st.parentNode.insertBefore(L,st.nextSibling);
+ for(let i=0;i<10;i++){const e=document.createElement('span');L.appendChild(e);WP.push({e,key:null,v:0,t:9,x:0,y:0,z:0,cls:'',oy:0,sx:-1e4,sy:-1e4})}}
+function wPop(key,x,y,z,n,cls){let p=null;for(const q of WP)if(q.key===key&&q.t<.45){p=q;break}
+ if(p){p.v+=n;p.t=Math.min(p.t,.12);if(cls)p.cls=cls}
+ else{p=WP[0];for(const q of WP)if(q.t>p.t)p=q;p.key=key;p.v=n;p.t=0;p.x=x;p.y=y;p.z=z;p.cls=cls||'';p.oy=0;
+  // neighbours hit together: stack this label above the ones already showing there
+  wpV.set(x,y,z).project(curCam());const sx=(wpV.x*.5+.5)*innerWidth,sy=(-wpV.y*.5+.5)*innerHeight;
+  for(let r=0;r<4;r++){let hit=false;for(const q of WP)if(q!==p&&q.t<9&&Math.abs(q.sx-sx)<70&&Math.abs(q.sy-(sy+p.oy))<24){hit=true;break}if(!hit)break;p.oy-=26}
+  p.sx=sx;p.sy=sy+p.oy}
+ p.e.className=p.cls;p.e.textContent='+'+fmtF(p.v)}
+function updWPop(rdt){const on=FREE.active&&started&&!titleOn&&!cine&&!FM.paused,cam=curCam(),W=innerWidth,H=innerHeight;
+ for(const p of WP){if(p.t>=9)continue;p.t+=rdt;const D=p.cls==='big'?1.4:.95;
+  if(!on||p.t>D){p.t=9;p.key=null;p.sx=-1e4;p.e.style.opacity=0;continue}
+  wpV.set(p.x,p.y,p.z).project(cam);if(wpV.z>1||Math.abs(wpV.x)>1.15||Math.abs(wpV.y)>1.15){p.e.style.opacity=0;continue}
+  const k=p.t/D,sx=(wpV.x*.5+.5)*W,sy=(-wpV.y*.5+.5)*H+p.oy-46*k,sc=k<.1?.55+k*4.5:1;
+  p.sx=sx;p.sy=sy;p.e.style.opacity=k<.6?1:(1-k)/.4;p.e.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) translate(-50%,-100%) scale('+sc.toFixed(2)+')'}}
 // fish fly from a damaged building to the penguin: a pooled InstancedMesh (no DOM per fish); purely visual (fmFlush does the "+n" pop)
 const FBN=40,FISHC=['#ff9f43','#ffd166','#cfe8ff'];
 const fishIM=new T.InstancedMesh(new T.BoxGeometry(1.2,1.2,2.8),new T.MeshBasicMaterial({fog:false}),FBN);
@@ -3027,7 +3049,7 @@ function fmStageClear(){if(!FREE.active)return;fmFlush(true);const n=FM.n,tok=FM
  setTimeout(()=>{if(!FREE.active||FM.tok!==tok)return;
   if(window.FREEUI&&typeof FREEUI.stageClear==='function'){FREE.pause(true);FU('stageClear',info,()=>{FREE.pause(false);FREE.exitToMap()})}
   else{announce('第 '+n+' 關完成！');setTimeout(()=>{if(FREE.active&&FM.tok===tok)FREE.exitToMap()},3500)}},2000)}
-function fmUpdate(rdt,dt){updFish(rdt);if(!FREE.active)return;fmWade(dt);fmFlush(false);
+function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);if(!FREE.active)return;fmWade(dt);fmFlush(false);
  if(started&&!FM.paused&&P.intro<=0)FM.time+=rdt;   // play time counts only while actually playing
  if(FS.aura>0&&started&&P.intro<=0&&!cine){FM.auraT-=dt;if(FM.auraT<=0){FM.auraT=FREE_CFG.auraEvery;fmAura()}}
  if(FM.clearT>0&&started){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
