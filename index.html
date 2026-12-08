@@ -73,6 +73,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;color:var(--in
 .sr input[type=range]{width:100%;height:28px;accent-color:var(--coral)}
 .sr.ck{grid-template-columns:24px 1fr;cursor:pointer}.sr.ck input{width:20px;height:20px;accent-color:var(--coral)}
 #set p{margin:4px 0 0;font-size:12px;opacity:.65}
+.sreset{display:flex;gap:8px;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid rgba(16,36,58,.12);font-size:14px;font-weight:700}.sreset span{flex:1}.sreset .sb{color:#a03246;min-height:40px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,14,30,.3) 100%)}
 .lb{position:fixed;left:0;right:0;height:0;background:#05070c;transition:height .35s;z-index:2;pointer-events:none}#lb1{top:0}#lb2{bottom:0}
 body.cine .lb{height:11vh}
@@ -423,6 +424,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  <label class="sr ck"><input type="checkbox" id="v_mute"><span>全部靜音</span></label>
  <label class="sr ck"><input type="checkbox" id="v_shake"><span>畫面晃動</span></label>
  <label class="sr ck"><input type="checkbox" id="v_bloom"><span id="l_bloom">泛光特效（雷射與爆炸的光暈）</span></label>
+ <div class="sreset"><span>重置進度</span><button class="sb" id="rsStory">故事模式</button><button class="sb" id="rsFree">自由模式</button></div>
 </div>
 <div id="alert"></div>
 <div id="cross" hidden></div>
@@ -462,8 +464,8 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
     <circle cx="112" cy="50" r="15" fill="#8d97a6" stroke="#fff" stroke-width="3"/><text x="112" y="56" font-size="17" fill="#fff">3</text></g>
   </svg>
   <div class="twlist">
-   <div class="twrow"><b>第 3 關　北部</b><span>新竹・桃園・台北</span><em>摩天樓群，終點是 101 大樓</em><i class="lock">通過第 2 關後開放</i></div>
-   <div class="twrow"><b>第 2 關　中部</b><span>嘉義・雲林・彰化・台中</span><em>公寓與商業大樓</em><i class="lock">通過第 1 關後開放</i></div>
+   <div class="twrow"><b>第 3 關　北部</b><span>新竹・桃園・台北</span><em>摩天樓群，終點是 101 大樓</em><i class="lock">未來開放</i></div>
+   <div class="twrow"><b>第 2 關　中部</b><span>嘉義・雲林・彰化・台中</span><em>公寓與商業大樓</em><i class="lock">未來開放</i></div>
    <div class="twrow on"><b>第 1 關　南部</b><span>屏東・高雄・台南</span><em>漁村、透天厝與港口</em><button class="twgo" id="twGo1">進入</button></div>
   </div>
  </div>
@@ -910,7 +912,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.5.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.6.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2770,6 +2772,13 @@ function storyAsk(o){$('sys').classList.remove('open');if(!(window.FREEUI&&FREEU
  FREEUI.confirm(Object.assign({},o,{onOk:()=>{started=was;o.onOk()},onCancel:()=>{started=was}}))}
 $('bT').onclick=()=>{if(FREE.active){$('sys').classList.remove('open');if(!(window.FREEUI&&FREEUI.confirm)){fmExit(false);return}FREE.pause(true);
   FREEUI.confirm({title:'回到主選單？',text:'進度會自動保留。',ok:'回到主選單',onOk:()=>fmExit(false),onCancel:()=>FREE.pause(false)});return}storyAsk({title:'回到主選單？',text:'任務進度會自動保留，城市會重新建造。',ok:'回到主選單',onOk:storyToTitle})};
+// 設定 → 重置進度. Story: missions, clear flag, best records, skin. Free: leaves the stage first, then wipes pgfree1
+function resetStory(){stage=0;cleared=false;save();try{localStorage.removeItem('pgbest')}catch(_){}if(skin!=='adult')setSkin('adult');
+ if(FREE.active||titleOn){updateLocks();renderMission();return}storyToTitle()}
+function resetAsk(o){setEl.hidden=true;if(!FREE.active){storyAsk(o);return}if(!(window.FREEUI&&FREEUI.confirm)){o.onOk();return}
+ FREE.pause(true);FREEUI.confirm(Object.assign({},o,{onOk:()=>{FREE.pause(false);o.onOk()},onCancel:()=>FREE.pause(false)}))}
+$('rsStory').onclick=()=>resetAsk({title:'重置故事模式？',text:'任務進度、通關紀錄和最佳紀錄都會清除，無法復原。',ok:'重置',danger:true,onOk:resetStory});
+$('rsFree').onclick=()=>resetAsk({title:'重置自由模式？',text:'魚、技能和關卡進度都會清除，無法復原。',ok:'重置',danger:true,onOk:()=>{if(FREE.active)fmExit(false);fmReset()}});
 function storyToTitle(){started=false;seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();clearEnemies();
  Object.assign(P,{intro:0,air:false,vy:0,slide:0,slap:0,bState:'idle',kx:0,kz:0,sliding:false});beamKey=beamBtn=false;for(const k in keys)keys[k]=false;
  beamVis(false);chargeEl.hidden=true;setHum(false);pg.mat.emissive.copy(BASE_EM);arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show');
@@ -3054,12 +3063,14 @@ function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);if(!FREE.active)return;fmWad
  if(FS.aura>0&&started&&P.intro<=0&&!cine){FM.auraT-=dt;if(FM.auraT<=0){FM.auraT=FREE_CFG.auraEvery;fmAura()}}
  if(FM.clearT>0&&started){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
 // Taiwan map rows (top to bottom: stage 3, 2, 1); a stage past the highest unlocked one stays locked
+const FM_READY=1;
 function renderTW(){const rows=document.querySelectorAll('#tw .twrow'),cs=document.querySelectorAll('#tw svg circle'),u=FM.unlocked,rec=FM.stages[1];
  $('twGo1').textContent=rec&&rec.cleared?'再次進入':rec&&rec.time>0?'繼續':'進入';
  const r1=rows[2];let sm=r1.querySelector('small');if(!sm){sm=document.createElement('small');r1.appendChild(sm)}
  sm.textContent=rec&&rec.cleared?'已制霸':rec&&rec.time>0?'已玩 '+fmtT(rec.time):'';
- [[1,2],[0,3]].forEach(([ri,n])=>{const r=rows[ri],i=r.querySelector('i'),on=u>=n;r.classList.toggle('on',on);i.classList.toggle('lock',!on);
-  i.textContent=on?'建造中，敬請期待':'通過第 '+(n-1)+' 關後開放';cs[n-1].setAttribute('fill',on?'#ff4d6d':'#8d97a6')})}
+ // only stage 1 is built: the others read 未來開放 whatever FM.unlocked says (FM_READY = stages that exist)
+ [[1,2],[0,3]].forEach(([ri,n])=>{const r=rows[ri],i=r.querySelector('i'),on=n<=FM_READY&&u>=n;r.classList.toggle('on',on);i.classList.toggle('lock',!on);
+  i.textContent=n>FM_READY?'未來開放':on?'可進入':'通過第 '+(n-1)+' 關後開放';cs[n-1].setAttribute('fill',on?'#ff4d6d':'#8d97a6')})}
 $('twGo1').onclick=()=>fmEnter(1);
 fmLoad();renderTW();
 /* ---------- go ---------- */
