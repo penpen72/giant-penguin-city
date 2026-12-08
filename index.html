@@ -478,7 +478,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
   <div><h3>鍵盤滑鼠</h3><p><kbd>W A S D</kbd> 移動<br><kbd>Space</kbd> 跳起砸地<br><kbd>J</kbd> 衝擊拍（近距離震波）　<kbd>K</kbd> 肚子衝刺<br><kbd>L</kbd> 點一下：雷射由下往上掃過再引爆<br>按住 <kbd>L</kbd> 不放：蓄力後自動發射 3 秒冰光束（發射前放開可取消）<br>拖曳轉視角・滾輪縮放<br><kbd>V</kbd> 切換 2.5D／3D　<kbd>Q</kbd><kbd>E</kbd> 旋轉 90°</p></div>
   <div><h3>手機觸控</h3><p>左半邊拖曳：搖桿移動<br>右半邊拖曳：轉動視角<br>雙指捏合：縮放<br>右上「視角」切換 2.5D／3D<br>右下按鈕：衝擊拍、跳躍、衝刺、冰息（點＝雷射掃射；按住不放會蓄力並自動發射，按住時拖曳瞄準，發射前放開可取消）</p></div>
  </div>
- <ul class="tip hfree"><li>建築越堅固，打碎時給的魚越多；破壞力不夠時也打得動，只是比較慢。</li><li>技能買不完，挑你喜歡的路線升級。</li><li>山會擋路；河和海可以直接涉水走過去。</li><li>打開「地圖」可以看還有哪裡沒拆完。</li><li>進度會自動存檔；選單的「回到地圖」隨時可以離開，進度不會消失。</li><li>鍵盤：<kbd>B</kbd> 技能商店　<kbd>M</kbd> 地圖</li></ul>
+ <ul class="tip hfree"><li>建築越堅固，打碎時給的魚越多；破壞力不夠時也打得動，只是比較慢。</li><li>技能買不完，挑你喜歡的路線升級。</li><li>山會擋路；河和海可以直接涉水走過去。</li><li>打開「地圖」可以看還有哪裡沒拆完。</li><li>進度會自動存檔；選單的「回到主選單」隨時可以離開，進度不會消失。</li><li>鍵盤：<kbd>B</kbd> 技能商店　<kbd>M</kbd> 地圖</li></ul>
  <p class="tip hstory">預設是 2.5D 斜視角：上下拖曳調整俯角，左右拖曳旋轉，放開會對齊 45°。企鵝被大樓擋住時會顯示粉紅色透視輪廓。冰息點一下會射出一道雷射由下往上快速掃過，留下發光的切割線，接著沿線依序爆炸；按住則會蓄力，放開或蓄滿後噴出持續 3 秒、可貫穿多棟大樓的直線冰光束（3D 視角用鏡頭高低瞄準）。</p>
  <label class="free hstory"><input type="checkbox" id="free">練習模式：一開始就解鎖全部招式（故事模式用）</label>
  <button id="start" disabled>城市建造中…</button>
@@ -884,7 +884,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var r1 = el('div', 'fuStat'); r1.appendChild(el('span', null, '遊玩時間')); r1.appendChild(el('b', null, fmtTime(info.timeSec)));
     var r2 = el('div', 'fuStat'); r2.appendChild(el('span', null, '獲得的魚')); var b2 = el('b'); b2.appendChild(fishSvg()); b2.appendChild(el('span', null, fmt(info.fishEarned))); r2.appendChild(b2);
     win.appendChild(r1); win.appendChild(r2);
-    var go = btn('fuGo', null, '回到地圖'); var done = false;
+    var go = btn('fuGo', null, '關卡選擇'); var done = false;
     go.addEventListener('click', function () {
       if (done) return; done = true; clearOpen = false; cl.classList.remove('fuOpen'); cl.textContent = '';
       var back = lastFocus; lastFocus = null; if (back && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
@@ -908,7 +908,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.4.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.4.1';let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2766,7 +2766,8 @@ $('v_mute').onchange=e=>{muted=e.target.checked;if(muted)setHum(false);applyVol(
 function storyAsk(o){$('sys').classList.remove('open');if(!(window.FREEUI&&FREEUI.confirm)){o.onOk();return}
  const was=started;started=false;for(const k in keys)keys[k]=false;
  FREEUI.confirm(Object.assign({},o,{onOk:()=>{started=was;o.onOk()},onCancel:()=>{started=was}}))}
-$('bT').onclick=()=>{if(FREE.active)return;storyAsk({title:'回到主選單？',text:'任務進度會自動保留，城市會重新建造。',ok:'回到主選單',onOk:storyToTitle})};
+$('bT').onclick=()=>{if(FREE.active){$('sys').classList.remove('open');if(!(window.FREEUI&&FREEUI.confirm)){fmExit(false);return}FREE.pause(true);
+  FREEUI.confirm({title:'回到主選單？',text:'進度會自動保留。',ok:'回到主選單',onOk:()=>fmExit(false),onCancel:()=>FREE.pause(false)});return}storyAsk({title:'回到主選單？',text:'任務進度會自動保留，城市會重新建造。',ok:'回到主選單',onOk:storyToTitle})};
 function storyToTitle(){started=false;seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();clearEnemies();
  Object.assign(P,{intro:0,air:false,vy:0,slide:0,slap:0,bState:'idle',kx:0,kz:0,sliding:false});beamKey=beamBtn=false;for(const k in keys)keys[k]=false;
  beamVis(false);chargeEl.hidden=true;setHum(false);pg.mat.emissive.copy(BASE_EM);arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show');
@@ -3007,17 +3008,17 @@ function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.acti
  FREE.active=true;FM.n=n;FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;FM.hardT=0;
  cityMode=cfg.mode;fmWadeY=0;FMK.x=NaN;buildCity(cfg.seed);fmApply();fmRestore(n);FREE.stage.n=n;FREE.stage.name=cfg.name;if(FREE.stage.left===0&&!FM.cleared)FM.clearT=3;
  FM.pool=0;for(const b of B)FM.pool+=fishFor(b,0);FM.acc=0;FM.dirty=false;fmHot.length=0;
- mood=0;$('bR').textContent='回到地圖';$('bT').hidden=true;updateLocks();
+ mood=0;$('bR').hidden=true;$('bT').hidden=false;updateLocks();
  started=true;MUS.on=true;everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150}
  FU('show');emit()}
-function fmExit(){if(!FREE.active)return;FU('closeAsk');if(FREE.stage.left===0&&!FM.cleared){fmFlush(true);FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,FM.n+1))}fmSave();FREE.active=false;FM.tok++;FM.paused=false;FM.clearT=0;started=false;
+function fmExit(toMap=true){if(!FREE.active)return;FU('closeAsk');if(FREE.stage.left===0&&!FM.cleared){fmFlush(true);FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,FM.n+1))}fmSave();FREE.active=false;FM.tok++;FM.paused=false;FM.clearT=0;started=false;
  cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();seqTok++;clearEnemies();
  Object.assign(P,{intro:0,air:false,vy:0,slide:0,slap:0,bState:'idle',kx:0,kz:0,sliding:false});beamKey=beamBtn=false;for(const k in keys)keys[k]=false;
  beamVis(false);chargeEl.hidden=true;marker.visible=false;setHum(false);pg.mat.emissive.copy(BASE_EM);
  cityMode=0;fmApply();buildCity(STORY_SEED);everStarted=false;mood=0;
  radarM.visible=false;arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show');
- document.body.classList.remove('fm');document.body.classList.add('title');titleOn=true;$('title').classList.remove('hide');$('bR').textContent='重新開始';$('bT').hidden=false;
- updateLocks();renderMission();FU('hide');renderTW();$('tw').classList.remove('hide');emit()}
+ document.body.classList.remove('fm');document.body.classList.add('title');titleOn=true;$('title').classList.remove('hide');$('bR').hidden=false;$('bT').hidden=false;
+ updateLocks();renderMission();FU('hide');renderTW();if(toMap)$('tw').classList.remove('hide');emit()}
 function fmStageClear(){if(!FREE.active)return;fmFlush(true);const n=FM.n,tok=FM.tok,name=FREE.stage.name;
  FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,n+1));fmSave();emit();
  announce(name+' 制霸！');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'square',.09),i*90));
@@ -3025,7 +3026,7 @@ function fmStageClear(){if(!FREE.active)return;fmFlush(true);const n=FM.n,tok=FM
  const info={stage:n,name,timeSec:Math.round(FM.time),fishEarned:FM.earned};
  setTimeout(()=>{if(!FREE.active||FM.tok!==tok)return;
   if(window.FREEUI&&typeof FREEUI.stageClear==='function'){FREE.pause(true);FU('stageClear',info,()=>{FREE.pause(false);FREE.exitToMap()})}
-  else{announce('第 '+n+' 關完成！回到地圖…');setTimeout(()=>{if(FREE.active&&FM.tok===tok)FREE.exitToMap()},3500)}},2000)}
+  else{announce('第 '+n+' 關完成！');setTimeout(()=>{if(FREE.active&&FM.tok===tok)FREE.exitToMap()},3500)}},2000)}
 function fmUpdate(rdt,dt){updFish(rdt);if(!FREE.active)return;fmWade(dt);fmFlush(false);
  if(started&&!FM.paused&&P.intro<=0)FM.time+=rdt;   // play time counts only while actually playing
  if(FS.aura>0&&started&&P.intro<=0&&!cine){FM.auraT-=dt;if(FM.auraT<=0){FM.auraT=FREE_CFG.auraEvery;fmAura()}}
