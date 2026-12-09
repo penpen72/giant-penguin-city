@@ -59,4 +59,7 @@
 - 音效與配樂全部用 Web Audio 即時合成，沒有外部音檔
 - 進度與設定存在瀏覽器的 localStorage（故事模式 `pgcity1`、自由模式 `pgfree1`）
 - 自由模式的數值都集中在 `FREE_CFG`；網址加 `?fishmul=10` 可以讓魚變 10 倍，方便測試
-- PWA：`manifest.json` 與 `sw.js` 只在 GitHub Pages 上啟用；遊戲頁面有網路時一律抓新版，函式庫、字型與圖示走快取
+- PWA：`manifest.json` 與 `sw.js` 只在 GitHub Pages 上啟用；遊戲頁面有網路時抓新版（3 秒沒回應先開快取、背景更新），函式庫、字型與圖示走快取
+- 模式規則：故事與自由模式的規則各是一組 `MODE`（`STORY` / `FREE_RULES`，鉤子清單寫在 `MODE_BASE` 上方註解），地圖資料是 `CITIES[...]`；共用的核心程式只問 `MODE` / `CITY`，不判斷現在是哪個模式。新增自由模式關卡 = 一筆 `CITIES` + 一筆 `FREE_CFG.stages`
+- 自由模式存檔格式 v3（每關帶地圖簽章）；舊版存檔會直接清空重來
+- 執行中的錯誤會在畫面上方跳出提示（含版本號，可複製），最後一筆存在 localStorage `pgerr`

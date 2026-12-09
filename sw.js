@@ -1,6 +1,7 @@
 // 巨企鵝大鬧城市 — offline cache.
 // The game page is fetched fresh whenever there is a connection (so a new version shows up on the next open)
-// and falls back to the saved copy when offline. Libraries, fonts and icons are served from the cache first.
+// and falls back to the saved copy when offline, or when the network has not answered within 3 s (slow phone
+// connection: show the saved copy now, let the fetch finish in the background and refresh the cache). Libraries, fonts and icons are served from the cache first.
 const CACHE = 'gpc-v4';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const LIBS = [
@@ -32,10 +33,18 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (isPage(req)) {
-    e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+    const saved = () => caches.match('./index.html');
+    let written = Promise.resolve();
+    const net = fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); written = caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {}); }
       return res;
-    }).catch(() => caches.match('./index.html')));
+    });
+    // keep the worker alive until the network answer (even a late one) has been written to the cache
+    e.waitUntil(net.then(() => written, () => {}));
+    let timer;
+    const slow = new Promise(r => { timer = setTimeout(r, 3000); })
+      .then(saved).then(hit => hit || net);   // no saved copy: keep waiting for the network
+    e.respondWith(Promise.race([net.catch(saved), slow]).then(r => { clearTimeout(timer); return r; }));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {

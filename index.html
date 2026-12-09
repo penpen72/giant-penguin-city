@@ -258,7 +258,6 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 .fuFish{position:relative;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;line-height:1.2}
 .fuFish .fuFishI{font-size:22px}
 #fuFishN{display:inline-block;min-width:3.2em;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;transform-origin:left center;white-space:nowrap}
-#fuFloat{position:absolute;left:34px;top:3px;font-size:17px;font-weight:900;color:var(--fuCoral);text-shadow:0 2px 0 #fff,0 0 6px #fff;opacity:0;pointer-events:none;white-space:nowrap;will-change:transform,opacity}
 .fuStage{min-width:0}
 #fuStageT{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;font-variant-numeric:tabular-nums}
 .fuBar{height:8px;border-radius:5px;background:#d6e6f1;overflow:hidden;margin:4px 0 0}
@@ -280,7 +279,6 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  #fuStageT{font-size:12px}
  .fuBar{margin-top:3px;height:7px}
  .fuBtn{width:auto;min-width:68px;height:40px;margin:0;padding:0 14px;font-size:14px}
- #fuFloat{top:calc(100% + 6px)}
 }
 
 /* ---------- shop ---------- */
@@ -398,6 +396,12 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 .fuEm{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px}.fuEm svg{width:18px;height:18px;display:block}
 .ab .abi{display:block;width:26px;height:26px;margin:0 auto 1px}.ab .abi svg{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
 .ab.hasi{font-size:13px}.ab.hasi small{margin-top:1px;font-size:9px}
+/* runtime error toast: errors on phones are otherwise invisible */
+#errT{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px);z-index:99999;display:none;align-items:center;gap:8px;box-sizing:border-box;max-width:min(92vw,520px);padding:8px 10px 8px 12px;background:#10243a;color:#fff;font:13px/1.4 system-ui,-apple-system,"Noto Sans TC",sans-serif;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:auto}
+#errT.on{display:flex}
+#errT .errTm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#errT button{flex:0 0 auto;font:inherit;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+#errT button.errTx{background:none;padding:4px 6px;font-size:16px;line-height:1}
 </style>
 </head>
 <body>
@@ -498,6 +502,50 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
+// runtime errors → a toast with the version + 複製, last one kept in localStorage 'pgerr' (window.__lastErr)
+(function(){
+  var KEY='pgerr',seen={},el=null,tmr=0,last=null;
+  function ver(){return window.__VER||''} // VERSION is a block-scoped const further down; it publishes itself as __VER
+  try{last=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}
+  Object.defineProperty(window,'__lastErr',{configurable:true,get:function(){
+    try{return JSON.parse(localStorage.getItem(KEY)||'null')||last;}catch(_){return last;}}});
+  function hide(){if(el)el.className='';clearTimeout(tmr);}
+  function copyText(t,msgEl){
+    function fallback(){try{var r=document.createRange();r.selectNodeContents(msgEl);var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand&&document.execCommand('copy');}catch(_){}}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fallback);}else fallback();}catch(_){fallback();}
+  }
+  function build(){
+    el=document.createElement('div');el.id='errT';el.setAttribute('role','alert');
+    el.innerHTML='<span class="errTm"></span><button type="button" class="errTc">複製</button><button type="button" class="errTx" aria-label="關閉">×</button>';
+    el.querySelector('.errTx').onclick=hide;
+    el.querySelector('.errTc').onclick=function(){
+      var e=last||{};copyText((e.v||'')+' '+(e.msg||'')+'\n'+String(e.stack||'').split('\n').slice(0,3).join('\n'),el.querySelector('.errTm'));
+      this.textContent='已複製';var b=this;setTimeout(function(){b.textContent='複製';},1500);};
+    (document.body||document.documentElement).appendChild(el);
+  }
+  function report(msg,stack){
+    msg=String(msg==null?'':msg);
+    if(msg.indexOf('ResizeObserver')>=0)return;
+    var now=Date.now();
+    if(seen[msg]&&now-seen[msg]<10000)return;
+    seen[msg]=now;
+    last={v:ver(),msg:msg,stack:String(stack||'').slice(0,1500),t:now};
+    try{localStorage.setItem(KEY,JSON.stringify(last));}catch(_){}
+    try{
+      if(!el||!el.isConnected)build();
+      el.querySelector('.errTm').textContent='發生錯誤：'+msg.slice(0,80)+'（'+ver()+'）';
+      el.className='on';clearTimeout(tmr);tmr=setTimeout(hide,12000);
+    }catch(_){}
+  }
+  window.addEventListener('error',function(ev){
+    if(!ev||!ev.message||(ev.target&&ev.target!==window&&ev.target.nodeType))return;
+    report(ev.error&&ev.error.message||ev.message,ev.error&&ev.error.stack);
+  });
+  window.addEventListener('unhandledrejection',function(ev){
+    var r=ev&&ev.reason;
+    report(r&&r.message?r.message:String(r),r&&r.stack);
+  });
+})();
 /* ---------- free mode UI: icon set (window.FU_ICONS) ---------- */
 /* Free-mode icon set. 32x32 viewBox inline SVG strings; size via CSS. */
 window.FU_ICONS={
@@ -549,7 +597,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
   var D = {}; // dom refs
   var rows = [];
   var lastFocus = null, onContinue = null, buyTimer = 0;
-  var popSum = 0, popT = 0, floatVal = 0, floatAt = 0, floatAnim = null, pulseAnim = null;
+  var popT = 0, pulseAnim = null;
   var shown = 0, cntRaf = 0, cntAt = 0, askOpen = false;
 
   function el(tag, cls, txt) {
@@ -604,7 +652,6 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var r1 = el('div', 'fuHudRow');
     var fish = el('div', 'fuFish'); fish.appendChild(fishSvg());
     D.fishN = el('b', null, '0'); D.fishN.id = 'fuFishN'; fish.appendChild(D.fishN);
-    D.float = el('span'); D.float.id = 'fuFloat'; D.float.setAttribute('aria-hidden', 'true'); fish.appendChild(D.float);
     var st = el('div', 'fuStage'); D.stageT = el('div'); D.stageT.id = 'fuStageT';
     var bar = el('div', 'fuBar'); D.barI = el('i'); bar.appendChild(D.barI);
     st.appendChild(D.stageT); st.appendChild(bar);
@@ -635,7 +682,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var at = el('h2', null, '要回到地圖嗎？'); at.id = 'fuAskT'; aw.appendChild(at); var ap = el('p', null, '進度會自動保留。'); aw.appendChild(ap); D.askT = at; D.askP = ap;
     var ab = el('div', 'fuAskB'); D.askNo = btn('fuAskNo', null, '取消'); D.askGo = btn('fuGo', null, '回到地圖');
     D.askNo.addEventListener('click', function () { closeAsk(true); });
-    D.askGo.addEventListener('click', function () { var m = askMode; closeAsk(false); if (m) { m.onOk && m.onOk(); return } var f = bind(); if (f && f.exitToMap) f.exitToMap(); });
+    D.askGo.addEventListener('click', function () { var m = askMode; closeAsk(false); if (m && m.onOk) m.onOk(); });
     ab.appendChild(D.askNo); ab.appendChild(D.askGo); aw.appendChild(ab); ask.appendChild(aw);
     ask.addEventListener('click', function (e) { if (e.target === ask) closeAsk(true); });
     isolate(ask); b.appendChild(ask); D.ask = ask; D.askW = aw;
@@ -823,16 +870,6 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 
   /* ---------- leave the stage? ---------- */
   var askMode = null;
-  function askExit() {
-    if (!built) init();
-    if (askOpen || clearOpen || !bind()) return;
-    if (shopOpen) closeShop();
-    askMode = null; D.askT.textContent = '要回到地圖嗎？'; D.askP.textContent = '進度會自動保留。'; D.askGo.textContent = '回到地圖'; D.askW.classList.remove('fuDanger');
-    askOpen = true; lastFocus = document.activeElement;
-    D.ask.classList.add('fuOpen');
-    if (F.pause) F.pause(true);
-    D.askNo.focus({ preventScroll: true });
-  }
   // any yes/no question (story menu, map reset): o = {title, text, ok, danger, onOk, onCancel}
   function confirmBox(o) {
     if (!built) init();
@@ -856,12 +893,10 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
   function fishPop(n) {
     if (!built || !hudOn) return;
     n = Math.floor(+n) || 0; if (n <= 0) return;
-    popSum += n;
     if (!popT) popT = setTimeout(flushPop, 140); // merge bursts: at most ~7 visual updates per second
   }
   function flushPop() {
-    popT = 0; var now = Date.now();
-    floatVal = (now - floatAt < 700) ? floatVal + popSum : popSum; popSum = 0; floatAt = now;
+    popT = 0;
     if (reduce || !D.fishN.animate) return;
     if (pulseAnim) pulseAnim.cancel();
     pulseAnim = D.fishN.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: .35 }, { transform: 'scale(1)' }], { duration: 240 });
@@ -908,11 +943,11 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
   function show() { if (!built) init(); bind(); if (F && !D.rowsBuilt) buildRows(); hudOn = true; D.hud.classList.add('fuOn'); shown = F ? +F.fish || 0 : 0; refreshHud(); }
   function hide() { if (!built) return; closeShop(); closeAsk(false); hudOn = false; D.hud.classList.remove('fuOn'); }
 
-  var FREEUI = window.FREEUI = { init: init, show: show, hide: hide, openShop: openShop, closeShop: closeShop, refresh: refresh, fishPop: fishPop, stageClear: stageClear, askExit: askExit, confirm: confirmBox, closeAsk: function () { closeAsk(false); } };
+  var FREEUI = window.FREEUI = { init: init, show: show, hide: hide, openShop: openShop, closeShop: closeShop, refresh: refresh, fishPop: fishPop, stageClear: stageClear, confirm: confirmBox, closeAsk: function () { closeAsk(false); } };
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.6.0';let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.7.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -992,13 +1027,13 @@ const roofs=['#e0544f','#4f7fd9','#3e9a72','#8d5b45','#e8963c','#7a5fc0','#e46aa
 const leaves=['#4fae4a','#5bbd52','#3f9a48','#7cc657','#e58fb0'];
 
 const SHX=0,SHZ=-384,SHR=146;let shieldOn=false;
-// free mode (自由模式): cityMode 0 = story city, 1 = free stage 1 (南部). PS = penguin size scale, SPD = walk speed scale (both 1 outside free mode);
+// cityMode = which CITIES entry buildCity loads (CITIES / CITY: see above genSpecs): CITY_STORY = the story city, CITY_F1 = free stage 1 (南部);
+// free stages 2/3 add CITY_F2 / CITY_F3. PS = penguin size scale, SPD = walk speed scale (both 1 outside free mode);
 // fmCap > -9 temporarily overrides the free-mode toughness cap (the ice aura uses it)
-let cityMode=0,PS=1,SPD=1,fmCap=-99;const STORY_SEED=20261202;
+const CITY_STORY=0,CITY_F1=1;let cityMode=CITY_STORY,PS=1,SPD=1,fmCap=-99;const STORY_SEED=20261202;
 const LMHP={eluan:3,light:3,ferris:4,power:5,tv:6,gold:10,stadium:4,aqua:3,ship:4,clock:3,hq:4,coaster:3,mall:4};
 const LMB={light:[2,16],ferris:[16,6],power:[2,10],tv:[17,15],stadium:[5,5],aqua:[12,17],ship:[4,19],clock:[1,2],hq:[18,1],coaster:[18,5],mall:[12,8]},LOTS=[[7,14],[13,13],[16,11],[9,9]],PLZ={x0:-HALF+8*BS+ROAD/2,x1:-HALF+12*BS-ROAD/2,z0:-HALF+4*BS+ROAD/2,z1:-HALF+6*BS-ROAD/2};
-function typeOf(i,j){
- if(cityMode===1)return typeOfF1(i,j);
+function storyTypeOf(i,j){
  for(const k in LMB)if(LMB[k][0]===i&&LMB[k][1]===j)return k;
  for(const l of LOTS)if(l[0]===i&&l[1]===j)return 'lot';
  if(j>=JB)return 'beach';
@@ -1015,7 +1050,7 @@ function typeOf(i,j){
 // TG: 4-unit grid over ±TGH, cls 0 land / 1 sea / 2 river / 3 mountain or mound.  MG: 8-unit mountain height grid (0 = none).
 // The walk plane stays flat at y=0: mountains and mounds only block, water is the ground texture cut away over a water plane.
 const TGS=4,TGH=640,TGN=320,MGS=8,MGN=160;
-let TER=null,fmWadeY=0;
+let TER=null,wadeY=0;   // wadeY: how far the penguin has sunk wading (free stage 1 water; reset by resetSession)
 const sstep=t=>t<=0?0:t>=1?1:t*t*(3-2*t),bump=u=>Math.abs(u)>=1?0:(Math.cos(u*Math.PI)+1)/2;
 function hsh(ix,iz,s){let h=(Math.imul(ix,374761393)+Math.imul(iz,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
 function vnoise(x,z,sc,s){const fx=x/sc,fz=z/sc,ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,a=hsh(ix,iz,s),b=hsh(ix+1,iz,s),c=hsh(ix,iz+1,s),d=hsh(ix+1,iz+1,s),su=u*u*(3-2*u),sv=v*v*(3-2*v);
@@ -1044,9 +1079,9 @@ function fmChamfer(src,n){const D=new Float32Array(n*n);for(let i=0;i<n*n;i++)D[
 const tgI=(x,z)=>{const ix=Math.floor((x+TGH)/TGS),iz=Math.floor((z+TGH)/TGS);return ix<0||iz<0||ix>=TGN||iz>=TGN?-1:iz*TGN+ix};
 const fmTer=(x,z)=>{if(!TER)return 0;const i=tgI(x,z);return i<0?1:TER.cls[i]};
 const fmFd=(F,x,z)=>{const i=tgI(x,z);return i<0?999:F[i]};
-const fmMtnH=(x,z)=>{if(!TER||cityMode!==1)return 0;const ix=Math.floor((x+TGH)/MGS),iz=Math.floor((z+TGH)/MGS);return ix<0||iz<0||ix>=MGN||iz>=MGN?0:TER.mh[iz*MGN+ix]};
+const fmMtnH=(x,z)=>{if(!TER||!CITY.ter)return 0;const ix=Math.floor((x+TGH)/MGS),iz=Math.floor((z+TGH)/MGS);return ix<0||iz<0||ix>=MGN||iz>=MGN?0:TER.mh[iz*MGN+ix]};
 // wading: sea or river, but not on a bridge deck
-const fmWet=(x,z)=>{if(!TER||cityMode!==1)return false;const i=tgI(x,z);if(i<0)return true;const c=TER.cls[i];return (c===1||c===2)&&!TER.brg[i]};
+const fmWet=(x,z)=>{if(!TER||!CITY.ter)return false;const i=tgI(x,z);if(i<0)return true;const c=TER.cls[i];return (c===1||c===2)&&!TER.brg[i]};
 function fmTerrain(){if(TER)return TER;
  const n=TGN,cls=new Uint8Array(n*n),riv=new Uint8Array(n*n),brg=new Uint8Array(n*n),mh=new Float32Array(MGN*MGN),cx=i=>-TGH+(i+.5)*TGS;
  // 1. rivers: stamp discs along the splines
@@ -1153,7 +1188,7 @@ function fmSpecOK(s){const i=s.blk/N|0,j=s.blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j
 // penguin vs mountains: blocked if any column is under the body; walking into one slides along it
 function fmMtnBlock(x,z){const r=9*PS;if(fmMtnH(x,z)>0)return true;for(let k=0;k<8;k++){const a=k*.785;if(fmMtnH(x+Math.sin(a)*r,z+Math.cos(a)*r)>0)return true}return false}
 const FMK={x:NaN,z:NaN,splT:0};
-function fmKeepOut(){if(cityMode!==1||!TER)return;if(!fmMtnBlock(P.x,P.z)){FMK.x=P.x;FMK.z=P.z;return}if(isNaN(FMK.x))return;
+function fmKeepOut(){if(!CITY.ter||!TER)return;if(!fmMtnBlock(P.x,P.z)){FMK.x=P.x;FMK.z=P.z;return}if(isNaN(FMK.x))return;
  if(!fmMtnBlock(P.x,FMK.z))P.z=FMK.z;else if(!fmMtnBlock(FMK.x,P.z))P.x=FMK.x;else{P.x=FMK.x;P.z=FMK.z}}
 // wading through the sea or a river: the penguin sinks a little (further, swimming, out in open water) and splashes as it moves
 function fmWade(dt){let tg=0,sw=false;
@@ -1161,7 +1196,7 @@ function fmWade(dt){let tg=0,sw=false;
   if(P.speed>8&&(FMK.splT-=dt)<=0){FMK.splT=.09;const fx=Math.sin(P.face),fz=Math.cos(P.face);
    for(let i=0;i<2;i++)spawnIce(P.x+(fx*10+R2(-6,6))*PS,.5,P.z+(fz*10+R2(-6,6))*PS,fx*10+R2(-8,8),R2(10,22),fz*10+R2(-8,8),1,.6,45,0xe9fbff);
    if(MR()<.25)ring(P.x,P.z,26*PS,.6,0xffffff,.45)}}
- if(P.intro<=0)P.swim=sw;fmWadeY+=(tg-fmWadeY)*Math.min(1,dt*6)}
+ if(P.intro<=0)P.swim=sw;wadeY+=(tg-wadeY)*Math.min(1,dt*6)}
 // cars in free mode drive back and forth along unbroken stretches of road (U-turn at a dead end by the coast or the hills)
 function fmPlaceCar(c){const Tr=TER;cFly[c]=0;cSp[c]=R2(10,19);if(!Tr||!Tr.runs.length){cAxis[c]=0;cRoad[c]=0;cS[c]=0;cLo[c]=cHi[c]=0;return}
  let r=MR()*Tr.runLen,k=0;for(;k<Tr.runs.length-1;k++){r-=Tr.runs[k].hi-Tr.runs[k].lo;if(r<0)break}const R=Tr.runs[k];
@@ -1280,8 +1315,20 @@ const F={
 };
 const THC=['#f2efe6','#e8d9c0','#d9e4e8','#f0d8c8','#cfd8c4','#e6e0f0','#f3e3b5','#d7c9b8'],BOATC=['#3f7fd0','#e0544f','#3e9a72','#f2b632'];
 const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
+/* ---------- cities: one CITIES entry per map (the story city, each free stage). buildCity loads CITY = CITIES[cityMode] ---------- */
+// typeOf(i,j) district of block i,j; prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
+// ground() ground texture; ter = has the stage terrain (TER: mountains, water, bridges); placeCar(c); lots = parking lots (null = none);
+// plaza = car-free park rect (null = none); carBounce = cars U-turn at road ends (else wrap); wet(x,z) water under a flung car (null = none);
+// mtnH(x,z) solid mountain height (null = flat); keepOut() keep the penguin out of the mountains (null = none);
+// mapR = half-size of the map overlay; mapTer(g,R,k) paints the map background
+const CITIES=[];
+CITIES[CITY_STORY]={id:'s',typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
+ placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:HALF+40,mapTer:storyMapTer};
+CITIES[CITY_F1]={id:'f1',typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
+ placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:TGH,mapTer:fmMapTer};
+let CITY=CITIES[CITY_STORY];
 function genSpecs(){
- let S=[];if(cityMode===1)fmTerrain();blockType=new Array(N*N);
+ const typeOf=CITY.typeOf;let S=[];if(CITY.prep)CITY.prep();blockType=new Array(N*N);
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const x0=-HALF+i*BS+ROAD/2,z0=-HALF+j*BS+ROAD/2,blk=i*N+j,t=typeOf(i,j);
   const d=Math.max(Math.abs(i-9.5),Math.abs(j-1.5));
@@ -1381,10 +1428,10 @@ function genSpecs(){
    for(let k=0;k<60&&used.size<16;k++){const cx=RI(0,17),cz=RI(0,17);if(Math.hypot(cx-8.5,cz-8.5)<6)continue;
     const key=cx+','+cz;if(used.has(key))continue;used.add(key);tree(cx,cz)}}
  }
- if(cityMode===1)S=S.filter(fmSpecOK);   // free mode: drop anything standing in the sea, a river or the hills
+ if(CITY.specOK)S=S.filter(CITY.specOK);   // e.g. free stage 1: drop anything standing in the sea, a river or the hills
  // every quarter-block plot gets at least one object, so every plot can be cleared and turn to ice:
  // the great park gets flower beds or a bench with a lamp, kept to the corner away from the guardian's fountain
- {const occ=new Set();
+ {const occ=new Set(),plot=CITY.plot&&CITY.plot();
   for(const s of S){const i=s.blk/N|0,j=s.blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,x1=s.x0+s.w*C,z1=s.z0+s.d*C;
    for(let a=0;a<2;a++)for(let b=0;b<2;b++){const cx0=bx+a*LOT/2,cz0=bz+b*LOT/2;if(s.x0<cx0+LOT/2-.5&&x1>cx0+.5&&s.z0<cz0+LOT/2-.5&&z1>cz0+.5)occ.add(s.blk*4+a*2+b)}}
   const FL=['#ff6f91','#ffd166','#ffffff','#c77dff','#ff9f43'];
@@ -1392,7 +1439,7 @@ function genSpecs(){
   const bench=(x,y,z)=>y===0?((x===0||x===2)?'#4a4f5c':null):y===1?(z===1?'#c08a4e':'#a8743f'):(z===0?'#a8743f':null);
   const lamp=(x,y,z)=>y<4?'#3d4452':'#ffe9a3';
   const pcx=(PLZ.x0+PLZ.x1)/2,pcz=(PLZ.z0+PLZ.z1)/2;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const blk=i*N+j,k=blk*4+a*2+b;if(occ.has(k)||(cityMode===1&&!TER.plot[k]))continue;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const blk=i*N+j,k=blk*4+a*2+b;if(occ.has(k)||(plot&&!plot[k]))continue;
    const t=blockType[blk],qx0=-HALF+i*BS+ROAD/2+a*LOT/2,qz0=-HALF+j*BS+ROAD/2+b*LOT/2;
    let best=[1,1],bd=-1;for(const [ox,oz] of [[1,1],[5,1],[1,5],[5,5]]){const d=Math.hypot(qx0+(ox+1.5)*C-pcx,qz0+(oz+1.5)*C-pcz);if(d>bd){bd=d;best=[ox,oz]}}
    const P0=(ox,oz,o)=>S.push(Object.assign({blk,mesh:1,tough:0,prop:true,x0:qx0+ox*C,z0:qz0+oz*C},o));
@@ -1427,13 +1474,13 @@ function colorOf(s,x,y,z){
  return COL.multiplyScalar(.93+rnd()*.1);
 }
 
-function makeGround(){fmTerrVis(cityMode===1);if(cityMode===1)return makeGroundF1();
+function makeGround(){fmTerrVis(CITY.ter);CITY.ground()}
+function makeGroundStory(){
  const SZ=2048,sc=2,off=512,X=v=>(v+off)*sc;
  const cv=document.createElement('canvas');cv.width=cv.height=SZ;const g=cv.getContext('2d');
  g.fillStyle='#8acb6c';g.fillRect(0,0,SZ,SZ);
  g.fillStyle='#d6d0c4';g.fillRect(X(-HALF-6),X(-HALF-6),(2*HALF+12)*sc,(2*HALF+12)*sc);
- const GC={plaza:'#8fd07a',lot:'#6a7080',down:'#c9c3b8',mid:'#d3cdc1',res:'#a6d784',park:'#86cc6a',beach:'#e0c880',harbor:'#b9bcc2',ind:'#aaa89f',amuse:'#f3d9b8',light:'#b9bcc2',ferris:'#f3d9b8',power:'#aaa89f',tv:'#d3cdc1',stadium:'#d3cdc1',aqua:'#a6d784',ship:'#e0c880',clock:'#a6d784',hq:'#d3cdc1',coaster:'#f3d9b8',mall:'#d3cdc1',
-  eluan:'#a6d784',fbeach:'#e0c880',fvil:'#e3d3a5',fharb:'#b9bcc2',ftown:'#d3cdc1',fapt:'#cfc9bd',fpond:'#8f9a6e',ffarm:'#9fd36a'};
+ const GC={plaza:'#8fd07a',lot:'#6a7080',down:'#c9c3b8',mid:'#d3cdc1',res:'#a6d784',park:'#86cc6a',beach:'#e0c880',harbor:'#b9bcc2',ind:'#aaa89f',amuse:'#f3d9b8',light:'#b9bcc2',ferris:'#f3d9b8',power:'#aaa89f',tv:'#d3cdc1',stadium:'#d3cdc1',aqua:'#a6d784',ship:'#e0c880',clock:'#a6d784',hq:'#d3cdc1',coaster:'#f3d9b8',mall:'#d3cdc1'};
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2,t=blockType[i*N+j];
   g.fillStyle=GC[t];g.fillRect(X(bx),X(bz),LOT*sc,LOT*sc);
@@ -1446,9 +1493,7 @@ function makeGround(){fmTerrVis(cityMode===1);if(cityMode===1)return makeGroundF
   if(t==='lot'){g.fillStyle='#eef0f2';for(const rz of [8,26]){g.fillRect(X(bx+1.6),X(bz+rz-3.4),33*sc,1);g.fillRect(X(bx+1.6),X(bz+rz+3.4),33*sc,1);for(let k=0;k<=10;k++)g.fillRect(X(bx+1.8+k*3.2),X(bz+rz-3.4),1,6.8*sc)}
    g.fillStyle='#3f7fd0';g.fillRect(X(bx+2),X(bz+15),8*sc,6*sc);g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('P',X(bx+4.6),X(bz+20))}
   if(t==='stadium'){g.fillStyle='#5db85a';g.beginPath();g.ellipse(X(bx+18),X(bz+18),22,16,0,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(X(bx+18)-16,X(bz+18)-10,32,20)}
-  if(t==='fpond'){g.fillStyle='#5aa9c9';for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(a||b)g.fillRect(X(bx+a*18+1.5),X(bz+b*18+1.5),15*sc,15*sc)}
-  if(t==='ffarm'){g.fillStyle='rgba(60,120,40,.25)';for(let k=1;k<LOT;k+=3)g.fillRect(X(bx),X(bz+k),LOT*sc,1)}
-  if(t==='harbor'||t==='light'||t==='fharb'){g.fillStyle='rgba(244,211,94,.8)';for(let k=4;k<LOT;k+=10)g.fillRect(X(bx+k),X(bz),1,LOT*sc)}
+  if(t==='harbor'||t==='light'){g.fillStyle='rgba(244,211,94,.8)';for(let k=4;k<LOT;k+=10)g.fillRect(X(bx+k),X(bz),1,LOT*sc)}
   if(t==='ind'||t==='power'){g.fillStyle='rgba(0,0,0,.08)';for(let k=0;k<LOT;k+=6)g.fillRect(X(bx),X(bz+k),LOT*sc,2)}
   if(t==='amuse'||t==='ferris'){g.fillStyle='rgba(255,255,255,.45)';for(let k=0;k<LOT;k+=6)for(let l=(k/6&1)*6;l<LOT;l+=12)g.fillRect(X(bx+k),X(bz+l),12,12)}
  }
@@ -1466,7 +1511,7 @@ function makeGround(){fmTerrVis(cityMode===1);if(cityMode===1)return makeGroundF
    const p=X(cz-5+t*2.2);g.fillRect(X(cx-6)-11,p,9,3);g.fillRect(X(cx+6)+2,p,9,3)}
  }
  // the great park in front of downtown: one lawn (no streets), cross paths, a fountain — the guardian rises here
- if(cityMode===0){const x=X(PLZ.x0),z=X(PLZ.z0),w=(PLZ.x1-PLZ.x0)*sc,h=(PLZ.z1-PLZ.z0)*sc,cx=x+w/2,cz=z+h/2;
+ {const x=X(PLZ.x0),z=X(PLZ.z0),w=(PLZ.x1-PLZ.x0)*sc,h=(PLZ.z1-PLZ.z0)*sc,cx=x+w/2,cz=z+h/2;
   g.fillStyle='#8fd07a';g.fillRect(x,z,w,h);g.fillStyle='#7cc468';for(let k=0;k<260;k++)g.fillRect(x+Math.random()*w,z+Math.random()*h,4,3);
   g.fillStyle='#e9dcb8';g.fillRect(cx-5,z,10,h);g.fillRect(x,cz-5,w,10);g.beginPath();g.ellipse(cx,cz,46,46,0,0,7);g.fill();
   g.fillStyle='#bfe8f5';g.beginPath();g.ellipse(cx,cz,30,30,0,0,7);g.fill();g.fillStyle='#5fbde6';g.beginPath();g.ellipse(cx,cz,22,22,0,0,7);g.fill()}
@@ -1581,26 +1626,26 @@ for(const m of [carB,carC]){m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frus
 const carCols=['#ff5e5b','#ffd23f','#3bceac','#4f7fd9','#ffffff','#ff9f1c','#9b5de5','#f15bb5'];
 const cAxis=new Uint8Array(NC),cRoad=new Uint8Array(NC),cLane=new Int8Array(NC),cS=new Float32Array(NC),cSp=new Float32Array(NC),cFly=new Uint8Array(NC),cP=new Float32Array(NC*3),cV=new Float32Array(NC*3),cR=new Float32Array(NC*3),cA=new Float32Array(NC*3),cT=new Float32Array(NC),cYaw=new Float32Array(NC);
 const cLo=new Float32Array(NC),cHi=new Float32Array(NC);
-function placeCar(c){if(cityMode===1)return fmPlaceCar(c);cAxis[c]=MR()<.5?0:1;cRoad[c]=Math.floor(MR()*((cAxis[c]?N:JB)+1));cLane[c]=MR()<.5?1:-1;cS[c]=cAxis[c]?R2(-HALF,ZC):R2(-HALF,HALF);cSp[c]=R2(10,19);cFly[c]=0}
-for(let c=0;c<NC;c++){placeCar(c);carB.setColorAt(c,COL.set(carCols[c%carCols.length]));carC.setColorAt(c,COL.set('#d4ecf7'))}
+function storyPlaceCar(c){cAxis[c]=MR()<.5?0:1;cRoad[c]=Math.floor(MR()*((cAxis[c]?N:JB)+1));cLane[c]=MR()<.5?1:-1;cS[c]=cAxis[c]?R2(-HALF,ZC):R2(-HALF,HALF);cSp[c]=R2(10,19);cFly[c]=0}
+for(let c=0;c<NC;c++){CITY.placeCar(c);carB.setColorAt(c,COL.set(carCols[c%carCols.length]));carC.setColorAt(c,COL.set('#d4ecf7'))}
 // a parking lot near the landing beach: parked cars sit still until something sends them flying
 let lotObjs=[];const cLot=new Int8Array(NC).fill(-1);
-function parkCars(){let c=NC-NPARK;cLot.fill(-1);lotObjs=[];if(cityMode)return;
- LOTS.forEach((l,li)=>{const bx=-HALF+l[0]*BS+ROAD/2,bz=-HALF+l[1]*BS+ROAD/2,bays=Array.from({length:20},(_,k)=>k).sort(()=>MR()-.5).slice(0,NPARK/LOTS.length);
+function parkCars(){let c=NC-NPARK;cLot.fill(-1);lotObjs=[];const lots=CITY.lots;if(!lots)return;
+ lots.forEach((l,li)=>{const bx=-HALF+l[0]*BS+ROAD/2,bz=-HALF+l[1]*BS+ROAD/2,bays=Array.from({length:20},(_,k)=>k).sort(()=>MR()-.5).slice(0,NPARK/lots.length);
   lotObjs.push({cx:bx+LOT/2,cz:bz+LOT/2,h:1,w:18,d:18,counted:false,dead:false,name:'停車場'});
   for(const k of bays){const r=k/10|0;cAxis[c]=2;cLot[c]=li;cFly[c]=0;cP[c*3]=bx+3.4+(k%10)*3.2;cP[c*3+1]=0;cP[c*3+2]=bz+(r?26:8);cYaw[c]=r?Math.PI/2:-Math.PI/2;c++}})}
-function updateCars(dt){
+function updateCars(dt){const PZ=CITY.plaza,bounce=CITY.carBounce,wet=CITY.wet;
  for(let c=0;c<NC;c++){const k=c*3;
   if(!cFly[c]&&cAxis[c]===2){EUL.set(0,cYaw[c],0)}
-  else if(!cFly[c]&&cityMode===0&&cP[k]>PLZ.x0-4&&cP[k]<PLZ.x1+4&&cP[k+2]>PLZ.z0-4&&cP[k+2]<PLZ.z1+4&&cAxis[c]<2&&(cS[c]+=cLane[c]*cSp[c]*dt*6,true)){cP[k]=cAxis[c]?cP[k]:cS[c];cP[k+2]=cAxis[c]?cS[c]:cP[k+2];carB.setMatrixAt(c,ZERO);carC.setMatrixAt(c,ZERO);continue}
-  else if(!cFly[c]){cS[c]+=cLane[c]*cSp[c]*dt;if(cityMode===1){if(cS[c]>cHi[c]){cS[c]=cHi[c];cLane[c]=-1}else if(cS[c]<cLo[c]){cS[c]=cLo[c];cLane[c]=1}}else{const hi=cAxis[c]?ZC:HALF,span=hi+HALF;if(cS[c]>hi)cS[c]-=span;if(cS[c]<-HALF)cS[c]+=span}
+  else if(!cFly[c]&&PZ&&cP[k]>PZ.x0-4&&cP[k]<PZ.x1+4&&cP[k+2]>PZ.z0-4&&cP[k+2]<PZ.z1+4&&cAxis[c]<2&&(cS[c]+=cLane[c]*cSp[c]*dt*6,true)){cP[k]=cAxis[c]?cP[k]:cS[c];cP[k+2]=cAxis[c]?cS[c]:cP[k+2];carB.setMatrixAt(c,ZERO);carC.setMatrixAt(c,ZERO);continue}
+  else if(!cFly[c]){cS[c]+=cLane[c]*cSp[c]*dt;if(bounce){if(cS[c]>cHi[c]){cS[c]=cHi[c];cLane[c]=-1}else if(cS[c]<cLo[c]){cS[c]=cLo[c];cLane[c]=1}}else{const hi=cAxis[c]?ZC:HALF,span=hi+HALF;if(cS[c]>hi)cS[c]-=span;if(cS[c]<-HALF)cS[c]+=span}
    const rc=-HALF+cRoad[c]*BS;let x,z,yaw;
    if(cAxis[c]===0){x=cS[c];z=rc+cLane[c]*3.2;yaw=cLane[c]>0?0:Math.PI}else{z=cS[c];x=rc-cLane[c]*3.2;yaw=cLane[c]>0?-Math.PI/2:Math.PI/2}
    cP[k]=x;cP[k+1]=0;cP[k+2]=z;cYaw[c]=yaw;EUL.set(0,yaw,0)}
-  else{cT[c]+=dt;if(cT[c]>6.5){placeCar(c);continue}
+  else{cT[c]+=dt;if(cT[c]>6.5){CITY.placeCar(c);continue}
    cV[k+1]-=G*dt;cP[k]+=cV[k]*dt;cP[k+1]+=cV[k+1]*dt;cP[k+2]+=cV[k+2]*dt;
    cR[k]+=cA[k]*dt;cR[k+1]+=cA[k+1]*dt;cR[k+2]+=cA[k+2]*dt;
-   const gy=cityMode===1&&fmWet(cP[k],cP[k+2])?-2.4:0;if(cP[k+1]<gy){cP[k+1]=gy;if(cV[k+1]<0)cV[k+1]*=-.3;cV[k]*=.6;cV[k+2]*=.6;cA[k]*=.6;cA[k+1]*=.6;cA[k+2]*=.6}
+   const gy=wet&&wet(cP[k],cP[k+2])?-2.4:0;if(cP[k+1]<gy){cP[k+1]=gy;if(cV[k+1]<0)cV[k+1]*=-.3;cV[k]*=.6;cV[k+2]*=.6;cA[k]*=.6;cA[k+1]*=.6;cA[k+2]*=.6}
    EUL.set(cR[k],cR[k+1],cR[k+2])}
   Q.setFromEuler(EUL);V.set(cP[k],cP[k+1],cP[k+2]);M4.compose(V,Q,ONE);carB.setMatrixAt(c,M4);carC.setMatrixAt(c,M4)}
  carB.instanceMatrix.needsUpdate=carC.instanceMatrix.needsUpdate=true}
@@ -1627,13 +1672,14 @@ function addCells(b,bi,blk){b.cells=[];
  for(let qx=0;qx<2;qx++)for(let qz=0;qz<2;qz++){const cx0=bx+qx*QS,cz0=bz+qz*QS;
   if(b.x0<cx0+QS-.5&&x1>cx0+.5&&b.z0<cz0+QS-.5&&z1>cz0+.5){const k=blk*4+qx*2+qz;const c=cells[k]||(cells[k]={x:cx0+QS/2,z:cz0+QS/2,bis:[],ice:false});c.bis.push(bi);b.cells.push(c)}}}
 function checkFrost(b){if(frostTotal<=1)frostTotal=cells.filter(Boolean).length;for(const c of b.cells)if(!c.ice&&c.bis.every(k=>B[k].alive===0))freezeCell(c)}
-function freezeCell(c){c.ice=true;const i=frostN++;if(FREE.active)fmFrost(c);else if(frostN>=frostTotal&&frostTotal>1&&(cleared||freeMode)&&!resShown){resShown=true;setTimeout(()=>{if(started)showResults(true)},2500)}frostIM.count=frostN;frostIM.setColorAt(i,COL.set('#ffffff'));frostIM.instanceColor.needsUpdate=true;frosting.push({c,i,t:0});
+function freezeCell(c){c.ice=true;const i=frostN++;MODE.onFreeze(c);frostIM.count=frostN;frostIM.setColorAt(i,COL.set('#ffffff'));frostIM.instanceColor.needsUpdate=true;frosting.push({c,i,t:0});
  ring(c.x,c.z,45,.45,0xbff8ff,.7);for(let k=0;k<10;k++)spawnIce(c.x+R2(-7,7),R2(1,4),c.z+R2(-7,7),R2(-14,14),R2(8,24),R2(-14,14),.8,.6);
  const now=performance.now();if(now-frostSnd>120){frostSnd=now;tone(1900,2900,.1,'triangle',.05);setTimeout(()=>tone(2600,3600,.12,'sine',.04),70)}}
 function updateFrost(dt){for(let k=frosting.length-1;k>=0;k--){const f=frosting[k];f.t=Math.min(1,f.t+dt/.55);const e=1-(1-f.t)**3;
   M4.makeScale(Math.max(.001,e),1,Math.max(.001,e)).setPosition(f.c.x,.12,f.c.z);frostIM.setMatrixAt(f.i,M4);frostIM.instanceMatrix.needsUpdate=true;if(f.t>=1)frosting.splice(k,1)}}
 function buildCity(newSeed){
  if(newSeed!==undefined)seed=newSeed;
+ CITY=CITIES[cityMode];
  for(const m of bMesh){scene.remove(m);m.geometry.dispose();if(m.dispose)m.dispose()}
  const specs=genSpecs();makeGround();
  const NM=RG*RG*2,cnt=new Array(NM).fill(0);
@@ -1661,7 +1707,7 @@ function buildCity(newSeed){
  for(const m of bMesh){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  destroyed=toppled=carsFlung=milestone=hutsDown=0;runT=0;clearT=-1;maxCombo=0;killsBy={};resShown=false;bodies=[];if(typeof later!=='undefined')later.length=0;
  for(let i=0;i<PMAX;i++){pState[i]=0;pieces.setMatrixAt(i,ZERO)}
- for(let c=0;c<NC;c++)placeCar(c);parkCars();
+ for(let c=0;c<NC;c++)CITY.placeCar(c);parkCars();
  $('sBldT').textContent=totalBld;
  if(applyQ)applyQ();
 }
@@ -1670,27 +1716,19 @@ function buildCity(newSeed){
 let combo=0,comboT=0,shake=0;
 function killChunk(id){chAlive[id]=0;const m=chM[id],i=chI[id];bMesh[m].setMatrixAt(i,ZERO);
  const d=dirty[m];if(i<d[0])d[0]=i;if(i>d[1])d[1]=i;
- const b=B[chB[id]];b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;if(combo>maxCombo)maxCombo=combo;comboT=1.6;if(FREE.active)fmVox(b);if(b.alive===0){if(FREE.active&&!b.counted)countTopple(b);checkFrost(b)}}
+ const b=B[chB[id]],f=MODE.onVox;b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;if(combo>maxCombo)maxCombo=combo;comboT=1.6;if(f)f(b);if(b.alive===0){if(MODE.stubFalls&&!b.counted)countTopple(b);checkFrost(b)}}
 function flushDirty(){for(let m=0;m<bMesh.length;m++){const d=dirty[m];if(d[1]<0)continue;const a=bMesh[m].instanceMatrix;
  a.updateRange.offset=d[0]*16;a.updateRange.count=(d[1]-d[0]+1)*16;a.needsUpdate=true;d[0]=1e9;d[1]=-1}}
 
 function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false){
- let killed=0;const touched=[];if(!debris)hitEnemies(cx,cy,cz,r);
+ let killed=0;const touched=[],skip=MODE.skip,hard=MODE.hard;if(!debris)hitEnemies(cx,cy,cz,r);
  const ci=v=>clamp(Math.floor((v+HALF)/BS),0,N-1);
  const i0=ci(cx-r),i1=ci(cx+r),j0=ci(cz-r),j1=ci(cz+r),r2=(r+.9)*(r+.9);
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const bi of blocks[i*N+j]){
   const b=B[bi];if(b.dead||b.alive<=0||(debris&&b.hp>0))continue;
-  if(!FREE.active&&b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放'+(iso?(isTouch?'；切到 3D 視角（右下「視角」鍵）更好瞄準':'；按 V 切到 3D 視角更好瞄準'):''),5);if(tier>0)btipT=4}continue}
-  if(shieldOn&&b.sh){shieldPing(cx,cy,cz);continue}
-  if(b.lm==='tv'&&tvLocked){towerPing(cx,cy,cz);continue}
-  if(b.lm==='gold'&&!freeMode&&stage===5&&!robotDead){if(!robot)triggerRobot();else hint('守護機器人擋著金塔——先打爆它');continue}
+  if(skip&&skip(b,tier,debris,cx,cy,cz))continue;   // mode gate before the bounding box (story: toughness tier, shield, locks)
   if(cx+r<b.x0||cx-r>b.x0+b.w*C||cz+r<b.z0||cz-r>b.z0+b.d*C||cy-r>b.h*C||cy+r<0)continue;
-  // free mode: a building tougher than 破壞力 is not immune, just sturdier: it can be hit at most once per hardGap x (toughness gap)
-  // seconds and each hit removes only hardFrac^(gap) of the voxels it reaches (the ice aura still skips them entirely)
-  let hf=1;
-  if(FREE.active&&!b.prop&&b.tough>(fmCap>-9?fmCap:FS.power)){if(fmCap>-9)continue;
-   const gap=b.tough-FS.power,t=performance.now()/1000;if(t-(b.hardAt||0)<FREE_CFG.hardGap*gap)continue;
-   b.hardAt=t;hf=Math.pow(FREE_CFG.hardFrac,gap)}
+  let hf=1;if(hard){hf=hard(b);if(!hf)continue}   // mode gate after the bounding box: share of reached voxels this hit removes (0 = none)
   const lx0=Math.max(0,Math.floor((cx-r-b.x0)/C)),lx1=Math.min(b.w-1,Math.floor((cx+r-b.x0)/C));
   const ly0=Math.max(0,Math.floor((cy-r)/C)),ly1=Math.min(b.h-1,Math.floor((cy+r)/C));
   const lz0=Math.max(0,Math.floor((cz-r-b.z0)/C)),lz1=Math.min(b.d-1,Math.floor((cz+r-b.z0)/C));
@@ -1763,7 +1801,7 @@ function updateLandmarks(dt){
   hpEl.innerHTML='<span>'+LMN[best.lm]+(best.lm==='gold'?'（按住冰息蓄力才打得動）':'')+'</span><div>'+Array.from({length:best.hp0},(_,i)=>'<i class="'+(i<best.hp?'on':'')+'"></i>').join('')+'</div>'}
 }
 const TOPPLE_MSG=['大樓倒塌！','轟隆——！','摩天大樓倒下了！','整棟倒了！'];
-function countTopple(b){if(b.counted||b.prop)return;b.counted=true;toppled++;if(FREE.active)fmTopple(b);if(b.lm)lmFinale(b);if(b.kind==='hut')hutsDown++;if(b.lm&&!b.land)announce(LMN[b.lm]+'倒了！');
+function countTopple(b){if(b.counted||b.prop)return;b.counted=true;toppled++;MODE.onTopple(b);if(b.lm)lmFinale(b);if(b.kind==='hut')hutsDown++;if(b.lm&&!b.land)announce(LMN[b.lm]+'倒了！');
  else if(b.land)announce('地標金塔倒了！！');else if(b.h>=16)announce(TOPPLE_MSG[Math.floor(MR()*TOPPLE_MSG.length)])}
 function checkStructure(b,cx,cz){
  if(b.dead)return;
@@ -1780,8 +1818,8 @@ function checkStructure(b,cx,cz){
  const free=[];for(let id=b.id0;id<b.id0+b.total;id++){if(!chAlive[id])continue;const p=chPos;
   const lx=Math.round((p[id*3]-C/2-b.x0)/C),ly=chLy[id],lz=Math.round((p[id*3+2]-C/2-b.z0)/C);if(!vis[(ly*D+lz)*W+lx])free.push(id)}
  if(free.length)makeBody(free,'drop',dx,dz,b);
- if(b.alive<b.total*.35){if(FREE.active&&!b.prop&&!b.counted){const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);
-  b.dead=true;countTopple(b);if(ids.length)makeBody(ids,'drop',dx,dz,b)}   // free mode: the stub collapses too (its voxels pay), so toppled == fully paid
+ if(b.alive<b.total*.35){if(MODE.stubFalls&&!b.prop&&!b.counted){const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);
+  b.dead=true;countTopple(b);if(ids.length)makeBody(ids,'drop',dx,dz,b)}   // stubFalls (free mode): the stub collapses too (its voxels pay), so toppled == fully paid
   else countTopple(b)}
 }
 function makeBody(ids,mode,dx,dz,b){
@@ -1833,7 +1871,7 @@ function toughAt(x,y,z){
   const lx=Math.floor((x-b.x0)/C),ly=Math.floor(y/C),lz=Math.floor((z-b.z0)/C);
   if(lx<0||lz<0||lx>=b.w||lz>=b.d||ly>=b.h)continue;const id=b.grid[(ly*b.d+lz)*b.w+lx];if(id>=0&&chAlive[id])return b.tough}
  return -1}
-function solidAt(x,y,z){if(cityMode===1&&y<fmMtnH(x,z))return true;   // free mode: the mountains are solid
+function solidAt(x,y,z){const mh=CITY.mtnH;if(mh&&y<mh(x,z))return true;   // e.g. free stage 1: the mountains are solid
  const i=Math.floor((x+HALF)/BS),j=Math.floor((z+HALF)/BS);if(i<0||j<0||i>=N||j>=N||y<0)return false;
  for(const bi of blocks[i*N+j]){const b=B[bi];if(b.dead)continue;
   const lx=Math.floor((x-b.x0)/C),ly=Math.floor(y/C),lz=Math.floor((z-b.z0)/C);
@@ -1966,13 +2004,52 @@ function setHum(on,fr=180,gn=.07){if(!ac)return;
  else if(!on&&hum){const t=ac.currentTime;hum.g.gain.setTargetAtTime(0,t,.03);hum.o.stop(t+.2);hum.o2.stop(t+.2);hum=null}}
 
 /* ---------- progression ---------- */
-let stage=0,freeMode=false,cleared=false;
-try{const sv=JSON.parse(localStorage.getItem('pgcity1')||'{}');stage=Math.min(6,sv.stage|0);freeMode=!!sv.free;cleared=!!sv.cleared}catch(_){}
-const save=()=>{try{localStorage.setItem('pgcity1',JSON.stringify({stage,free:freeMode,cleared}))}catch(_){}};
+let stage=0,practice=false,cleared=false;
+try{const sv=JSON.parse(localStorage.getItem('pgcity1')||'{}');stage=Math.min(6,sv.stage|0);practice=!!sv.free;cleared=!!sv.cleared}catch(_){}
+const save=()=>{try{localStorage.setItem('pgcity1',JSON.stringify({stage,free:practice,cleared}))}catch(_){}};
 const REQ={slap:1,jump:2,slide:3,laser:4,jet:5};
-const can=a=>FREE.active?fmCan(a):freeMode||stage>=REQ[a];
-const lockMsg=()=>FREE.active?'這一招還沒解鎖——按「技能」用魚解鎖':'這一招還沒解鎖——完成左上角的任務';
-const TIER=t=>(freeMode||stage>=6)?9:t;
+/* ---------- mode rules ----------
+ MODE = the rules of the mode being played: STORY (below) or FREE_RULES (free module), both MODE_BASE plus overrides (same keys, same order).
+ setMode(m) is the only writer of MODE and FREE.active (fmEnter / fmExit); it calls the old mode's leave() first. Shared code asks MODE, never
+ FREE.active; what the loaded map is (layout, terrain, cars, map overlay) is city data: CITY (see CITIES). Hooks:
+  can(a) move unlocked? · lockMsg hint when not · ready(a) off cooldown? · used(a) move fired ('land' = jump landed) · slideCd() slide cooldown (s)
+  tier(t) toughness a move of story tier t breaks · lv(a) / base(a) move level multiplier / Lv1 size · slideW() slide width · blockHint ('' = none)
+  skip(b,tier,debris,cx,cy,cz) true = destroySphere leaves b alone (before the bounding box; null = never)
+  hard(b) after the bounding box: share of the reached voxels removed (0 = none; null = all) · onVox(b) every destroyed voxel (null = nothing)
+  stubFalls emptied buildings and stubs topple and count · onTopple(b) a building counted as toppled · onFreeze(c) a plot froze
+  onLand() the landing intro ended · onResume() play resumed (help page / title) · leave() another mode takes over
+  tick(dt,rdt,now) per-frame mode logic · guide(now,dt) on-screen guide · hudTick() every .15 s · hud() redraw the mode HUD
+  mood() sky target 0..1 · musLv() music layers · musWin() win theme · resBtn() results button · mapStat(left,tot) map line · mapHard map legend
+ Hot paths read a MODE field once per call (destroySphere: skip / hard per building; killChunk: onVox per voxel): no getters, no per-call closures. */
+const NOP=()=>{},ONE1=()=>1;
+const MODE_BASE={
+ can:a=>true,lockMsg:'',ready:a=>true,used:NOP,slideCd:()=>1.4,tier:t=>t,lv:ONE1,base:ONE1,slideW:ONE1,blockHint:'',
+ skip:null,hard:null,onVox:null,stubFalls:false,onTopple:NOP,onFreeze:NOP,
+ onLand:NOP,onResume:NOP,leave:NOP,tick:NOP,guide:NOP,hudTick:NOP,hud:NOP,
+ mood:()=>0,musLv:()=>0,musWin:()=>false,resBtn:()=>false,mapStat:(left,tot)=>'',mapHard:false};
+const STORY=Object.assign({},MODE_BASE,{
+ can:a=>practice||stage>=REQ[a],lockMsg:'這一招還沒解鎖——完成左上角的任務',
+ tier:t=>(practice||stage>=6)?9:t,blockHint:'這棟太堅固了——需要更強的招式',
+ skip(b,tier,debris,cx,cy,cz){   // too tough for the moves unlocked so far, behind the shield, the power-locked tower, the guarded gold tower
+  if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放'+(iso?(isTouch?'；切到 3D 視角（右下「視角」鍵）更好瞄準':'；按 V 切到 3D 視角更好瞄準'):''),5);if(tier>0)btipT=4}return true}
+  if(shieldOn&&b.sh){shieldPing(cx,cy,cz);return true}
+  if(b.lm==='tv'&&tvLocked){towerPing(cx,cy,cz);return true}
+  if(b.lm==='gold'&&!practice&&stage===5&&!robotDead){if(!robot)triggerRobot();else hint('守護機器人擋著金塔——先打爆它');return true}
+  return false},
+ onTopple(b){if(practice)return;   // mission scripts: the tower's mini-shield holds for the next fly-around; the fallen tower starts the shield flight
+  if(b.lm==='power'&&stage===3&&LM.ferris&&LM.ferris.counted)tdHold=true;
+  if(b.lm==='tv'&&stage<5){shHold=true;if(!(stage===4&&MISSIONS[4].parts.every(p=>p[1]()>=p[2]))){const f=flight={card:false};seqAfter(2600,()=>shieldFlight(f))}}},
+ onFreeze(c){if(frostN>=frostTotal&&frostTotal>1&&(cleared||practice)&&!resShown){resShown=true;setTimeout(()=>{if(started)showResults(true)},2500)}},
+ onLand(){seqAfter(900,introduceMission);tut=true;tutX=P.x;tutZ=P.z},onResume:()=>seqAfter(300,showCard),
+ leave(){shieldOn=tvLocked=false;tDomeFade=domeFade=0;   // the shield and the tower dome only exist in story mode: drop them before another mode runs
+  dome.visible=domeW.visible=domeR.visible=eOrb.visible=eBeam.visible=tDome.visible=tDomeW.visible=false;for(const m of ePulse)m.visible=false},
+ tick(dt,rdt,now){updateShield(rdt,now);updateEvents(dt,now)},guide:updateGuide,hudTick:checkMissions,hud:renderMission,
+ mood:()=>practice?Math.min(1,pctNow()/25):clamp(stage*.14+pctNow()*.012,0,1),musLv:()=>practice?6:stage,musWin:()=>!practice&&stage>=6,
+ resBtn:()=>cleared||practice,mapStat:(left,tot)=>'城市破壞率 '+pctNow().toFixed(1)+'%　剩 '+left.toLocaleString()+' 棟'});
+let MODE=STORY;
+function setMode(m){if(m!==MODE)MODE.leave();MODE=m;FREE.active=m===FREE_RULES}
+const mvL=a=>MODE.lv(a),mvB=a=>MODE.base(a);   // per-move level multiplier and Lv1 size (identity in story mode)
+const mvR=a=>PS*mvB(a)*mvL(a);                 // ... times body size
 function blockedAt(x,z,tr){if(toughAt(x,3,z)>tr)return true;
  for(let k=0;k<8;k++){const a=k*.785,px=x+Math.sin(a)*10*PS,pz=z+Math.cos(a)*10*PS;if(toughAt(px,3,pz)>tr||toughAt(px,15,pz)>tr)return true}return false}
 /* ---------- input ---------- */
@@ -2019,13 +2096,13 @@ document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a;
  b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 
 const SLAP=.6,WIND=.14,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FCD={slap:0,jump:0,any:0};   // free mode only: extra cooldowns (FREE_CFG.cd / gcd); never set outside free mode
-function act(a){if(!started||P.intro>0)return;if(!can(a)){hint(lockMsg());return}
- if(FREE.active&&(FCD[a]>0||FCD.any>0))return;
- if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;if(FREE.active)FCD.any=FREE_CFG.gcd;P.vy=58;P.squash=-.7;tone(220,520,.25,'square',.08);
+const FCD={slap:0,jump:0,any:0};   // free mode only: extra cooldowns (FREE_CFG.cd / gcd), set by FREE_RULES.used; never set outside free mode
+function act(a){if(!started||P.intro>0)return;if(!MODE.can(a)){hint(MODE.lockMsg);return}
+ if(!MODE.ready(a))return;
+ if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;MODE.used('jump');P.vy=58;P.squash=-.7;tone(220,520,.25,'square',.08);
   ring(P.x,P.z,45,.45,0xffffff,.6);for(let i=0;i<14;i++){const g=i/14*6.28,j=spawnDust(P.x+Math.sin(g)*10,1.5,P.z+Math.cos(g)*10,1.3);dV[j*3]=Math.sin(g)*30;dV[j*3+1]=R2(1,5);dV[j*3+2]=Math.cos(g)*30}}
- if(a==='slap'&&P.slap<=0&&P.slide<=0){P.slap=SLAP;if(FREE.active){FCD.slap=FREE_CFG.cd.slap;FCD.any=FREE_CFG.gcd}P.slapSide*=-1;P.slapHit=false;tone(140,420,.13,'sawtooth',.07)}
- if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=(skin==='chick'?.96:.85)*mvL('slide');P.slideCd=FREE.active?FREE_CFG.cd.slide:1.4;if(FREE.active)FCD.any=FREE_CFG.gcd;P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
+ if(a==='slap'&&P.slap<=0&&P.slide<=0){P.slap=SLAP;MODE.used('slap');P.slapSide*=-1;P.slapHit=false;tone(140,420,.13,'sawtooth',.07)}
+ if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=(skin==='chick'?.96:.85)*mvL('slide');P.slideCd=MODE.slideCd();MODE.used('slide');P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
   const fx=Math.sin(P.face),fz=Math.cos(P.face);punch=Math.max(punch,.6);shake=Math.min(3,shake+.6);ring(P.x,P.z,60,.45,0xbff4ff,.7);
   for(let i=0;i<18;i++){const j=spawnDust(P.x-fx*8+R2(-6,6),R2(1,8),P.z-fz*8+R2(-6,6),1.6);dV[j*3]=-fx*R2(20,50)+R2(-10,10);dV[j*3+2]=-fz*R2(20,50)+R2(-10,10)}}}
 
@@ -2054,11 +2131,11 @@ function updatePenguin(dt){
   if(m>.05){mx/=m;mz/=m;if((!beamOn||iso)&&!(beamOn&&stick.on))P.face=angLerp(P.face,Math.atan2(mx,mz),Math.min(1,dt*(beamOn?3:10)))}}
  if(beamOn&&iso&&stick.on)P.face=angLerp(P.face,stick.f,Math.min(1,dt*12));
  if(aiming())P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
- {const tr=FREE.active?FS.power:TIER(P.slide>0?2:0);let nx=clamp(P.x+(mx*spd+P.kx)*dt,-HALF-70,HALF+70),nz=clamp(P.z+(mz*spd+P.kz)*dt,-HALF-70,HALF+50);P.kx*=Math.exp(-4*dt);P.kz*=Math.exp(-4*dt);
+ {const tr=MODE.tier(P.slide>0?2:0);let nx=clamp(P.x+(mx*spd+P.kx)*dt,-HALF-70,HALF+70),nz=clamp(P.z+(mz*spd+P.kz)*dt,-HALF-70,HALF+50);P.kx*=Math.exp(-4*dt);P.kz*=Math.exp(-4*dt);
   if(shieldOn){const ex=nx-SHX,ez=nz-SHZ,d=Math.hypot(ex,ez),lim=SHR+11;if(d<lim){nx=SHX+ex/d*lim;nz=SHZ+ez/d*lim;shieldPing(SHX+ex/d*SHR,18,SHZ+ez/d*SHR);hint('能量護盾擋住了——先摧毀能量塔')}}
   if(tr>=9||Math.abs(P.kx)+Math.abs(P.kz)>4||spd===0||blockedAt(P.x,P.z,tr)||!blockedAt(nx,nz,tr)){P.x=nx;P.z=nz}
   else if(!blockedAt(nx,P.z,tr))P.x=nx;else if(!blockedAt(P.x,nz,tr))P.z=nz;
-  else{if(FREE.active)fmHard(FS.power+1);else hint('這棟太堅固了——需要更強的招式');if(MR()<.15)spawnDust(P.x+mx*12,R2(2,10),P.z+mz*12,1.2)}
+  else{if(MODE.blockHint)hint(MODE.blockHint);if(MR()<.15)spawnDust(P.x+mx*12,R2(2,10),P.z+mz*12,1.2)}
   P.speed=spd}
  if(P.air){P.vy-=(P.vy<0?150:90)*dt;P.y+=P.vy*dt;
   marker.visible=true;marker.position.x=P.x;marker.position.z=P.z;const ms=(25+Math.sin(performance.now()*.02)*1.5)*mvR('jump');marker.scale.set(ms,1,ms);marker.material.opacity=.35+Math.min(.5,P.y/40);
@@ -2067,12 +2144,12 @@ function updatePenguin(dt){
  if(P.slap>0){P.slap-=dt;if(!P.slapHit&&SLAP-P.slap>=WIND){P.slapHit=true;shockSlap(fx,fz)}}
  P.hitT-=dt;
  if(P.hitT<=0){P.hitT=.06;const pw=8+spd*.7+(P.air?20:0);
-  if(P.slide>0)destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*(FREE.active?mvB('slide')*(1+FREE_CFG.slideW*(FS.slide-1)):1),70,fx,fz,TIER(2));   // free mode: narrower, wider per level
+  if(P.slide>0)destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*MODE.slideW(),70,fx,fz,MODE.tier(2));
   else{const sr=1,sy=13*PS;   // walking stomp: same as story mode (scales with 體型 through PS)
-   destroySphere(P.x+fx*2*PS,P.y+sy,P.z+fz*2*PS,15*PS*sr,pw,fx,fz,TIER(0));destroySphere(P.x,P.y+31*PS,P.z,11*PS*sr,pw,fx,fz,TIER(0))}}
+   destroySphere(P.x+fx*2*PS,P.y+sy,P.z+fz*2*PS,15*PS*sr,pw,fx,fz,MODE.tier(0));destroySphere(P.x,P.y+31*PS,P.z,11*PS*sr,pw,fx,fz,MODE.tier(0))}}
  // ice breath: tap = bottom-to-top volley with delayed blasts; hold = charge, then a 3-second straight jet
  updateBreath(dt);
- if(cityMode===1)fmKeepOut();   // free mode: mountains and mounds block the body, whatever moved it
+ if(CITY.keepOut)CITY.keepOut();   // e.g. free stage 1: mountains and mounds block the body, whatever moved it
 }
 const CHARGE_FULL=1,TAP=.2,JET_TIME=3;
 let prevBeam=false;
@@ -2090,7 +2167,7 @@ function updateBreath(dt){
  if(!P.bState)P.bState='idle';
  if(!held)P.needRel=false;
  // a press that lands during the short cooldown still counts once the cooldown ends; one press = one shot
- if(held&&!P.needRel&&P.bState==='idle'&&P.bCd<=0&&!(FREE.active&&FCD.any>0)){P.needRel=true;if(!can('laser'))hint(lockMsg());else if(!can('jet'))fireVolley();else{P.bState='charge';P.bCharge=0;P.bFull=false;if(isTouch&&!ev.aimTip){ev.aimTip=1;hint('按住的同時往任一方向拖曳，可以瞄準',4)}}}
+ if(held&&!P.needRel&&P.bState==='idle'&&P.bCd<=0&&MODE.ready('laser')){P.needRel=true;if(!MODE.can('laser'))hint(MODE.lockMsg);else if(!MODE.can('jet'))fireVolley();else{P.bState='charge';P.bCharge=0;P.bFull=false;if(isTouch&&!ev.aimTip){ev.aimTip=1;hint('按住的同時往任一方向拖曳，可以瞄準',4)}}}
  prevBeam=held;
  const [ox,oy,oz]=beakPos();
  if(P.bState==='charge'){
@@ -2166,7 +2243,7 @@ function popSnd(v){if(!ac||muted)return;const t=ac.currentTime;if(t-lastPop<.022
  const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=R2(900,2600);f.Q.value=.8;
  const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f);f.connect(g);g.connect(master);s.start(t,MR()*1.5,.18)}
 function detonate(x,y,z){
- iceTint=.75;destroySphere(x,y,z,6*mvR('laser'),46,0,0,TIER(2));iceTint=0;
+ iceTint=.75;destroySphere(x,y,z,6*mvR('laser'),46,0,0,MODE.tier(2));iceTint=0;
  blastFx(x,y,z,R2(10,14));blastFx(x+R2(-4,4),y+R2(-3,4),z+R2(-4,4),R2(6,9));blastFx(x,y,z,R2(4,6),0xffffff);
  shockRing(x,y,z,R2(16,24));for(let i=0;i<6;i++)streak(x,y,z,R2(14,26));
  if(y<2&&MR()<.7)iceSpike(x+R2(-2,2),z+R2(-2,2),R2(9,18));
@@ -2175,7 +2252,7 @@ function detonate(x,y,z){
  if(MR()<.35)spawnDust(x,y,z,1.4);if(y<2)spawnDecal(x,z,R2(5,8),R2(5,8),MR()*3,'#dff6ff',6);
  shake=Math.min(2.6,shake+.12);punch=Math.max(punch,.25);popSnd(.55);
 }
-function fireVolley(){if(FREE.active)FCD.any=FREE_CFG.gcd;
+function fireVolley(){MODE.used('laser');
  P.bState='sweep';P.swT=0;P.swPts=[];P.swEl=null;P.bCd=.5;P.swF=P.face;
  P.swBase=-1.4;P.swTop=1.05;
  tone(380,2600,SWEEP,'sawtooth',.07);punch=Math.max(punch,.25);
@@ -2215,7 +2292,7 @@ function updateBolts(dt){
 /* --- hold: charged straight jet for 3 seconds --- */
 const WIND_T=.5,PREP_T=0;let btipT=0,goldNear=false;
 function beginWind(c){P.bState='wind';P.windT=WIND_T;P.windC=c;tone(420,1900,WIND_T,'sawtooth',.06);ring(P.x,P.z,90,.4,0xbff8ff,.8);screenFlash(.1)}
-function startJet(c){if(FREE.active)FCD.any=JET_TIME+FREE_CFG.gcd;
+function startJet(c){MODE.used('jet');
  P.bState='jet';P.jetT=JET_TIME;P.jetPow=.45+.55*c;P.jetTick=0;chargeEl.hidden=true;
  punch=1;shake=Math.min(3,shake+1.2);screenFlash(.25);thump(70,.9);lastCrash=0;crashSnd(.7,2600,.8);
  ring(P.x,P.z,120,.5,0xbff8ff,.9);
@@ -2242,7 +2319,7 @@ function updateJet(dt,ox,oy,oz,now){
  setHum(true,70,.11*fade);
  P.jetTick-=dt;
  if(P.jetTick<=0&&fade>.2){P.jetTick=.05;iceTint=.75;
-  for(let i=0;i<hits.length&&i<36;i+=3)destroySphere(hits[i],hits[i+1],hits[i+2],rad+1.2,40+30*pw,dx,dz,TIER(3));
+  for(let i=0;i<hits.length&&i<36;i+=3)destroySphere(hits[i],hits[i+1],hits[i+2],rad+1.2,40+30*pw,dx,dz,MODE.tier(3));
   iceTint=0;if(hits.length){const i=hits.length-3;spawnDust(hits[i],hits[i+1],hits[i+2],1.4);
    if(hits[i+1]<1)spawnDecal(hits[i]+R2(-3,3),hits[i+2]+R2(-3,3),R2(6,11),R2(6,11),MR()*3,MR()<.5?'#e3f8ff':'#cdeffa',6)}}
  if(P.jetT<=0){P.bState='idle';P.bCd=.4;beamVis(false);setHum(false)}
@@ -2250,15 +2327,15 @@ function updateJet(dt,ox,oy,oz,now){
 
 // ground pound: crater, cracks, triple shockwave rings, rocks thrown up, then an aftershock ring
 function groundPound(){
- const x=P.x,z=P.z,m=mvR('jump');P.squash=1;if(FREE.active)FCD.jump=FREE_CFG.cd.jump;
- destroySphere(x,1,z,25*m,48,0,0,TIER(1));
+ const x=P.x,z=P.z,m=mvR('jump');P.squash=1;MODE.used('land');
+ destroySphere(x,1,z,25*m,48,0,0,MODE.tier(1));
  ring(x,z,120*m,.5,0xffffff,1);ring(x,z,65*m,.85,0xbff4ff,.75,.07);ring(x,z,34*m,1.3,0xffffff,.45,.15);
  cracks(x,z,38*m,11);
  for(let i=0;i<20;i++){const g=MR()*6.28,r=R2(4,20);spawnRock(x+Math.sin(g)*r,1.5,z+Math.cos(g)*r,Math.sin(g)*R2(8,26),R2(28,55),Math.cos(g)*R2(8,26),MR()<.5?'#5b606e':'#8b8f99')}
  for(let i=0;i<46;i++){const g=i/46*6.28,j=spawnDust(x+Math.sin(g)*14,R2(1,4),z+Math.cos(g)*14,2.2);dV[j*3]=Math.sin(g)*R2(45,80);dV[j*3+1]=R2(0,6);dV[j*3+2]=Math.cos(g)*R2(45,80)}
  shake=Math.min(3.5,shake+2.4);punch=1;hitStop=.1;screenFlash(.4);
  thump(85,1);rumble(.9);lastCrash=0;crashSnd(.8,900,1.1);
- after(.13,()=>{for(let i=0;i<12;i++){const g=i/12*6.28;destroySphere(x+Math.sin(g)*36*m,3,z+Math.cos(g)*36*m,9*m,40,Math.sin(g),Math.cos(g),TIER(1))}
+ after(.13,()=>{for(let i=0;i<12;i++){const g=i/12*6.28;destroySphere(x+Math.sin(g)*36*m,3,z+Math.cos(g)*36*m,9*m,40,Math.sin(g),Math.cos(g),MODE.tier(1))}
   hitCars(x,1,z,62*m,18);ring(x,z,90,.6,0xf3ede2,.6);shake=Math.min(3.5,shake+1);thump(60,.6)});
 }
 // short-range shockwave: a cone of blasts in front, strongest up close
@@ -2267,9 +2344,9 @@ function shockSlap(fx,fz){
  P.x=clamp(P.x+fx*5,-HALF-70,HALF+70);P.z=clamp(P.z+fz*5,-HALF-70,HALF+70);   // lunge
  const steps=[[12,13,110],[22,15,100],[32,16,85],[42,15,70],[50,12,55]];
  for(const [d,r,pw] of steps){const cx=ox+fx*d*m,cz=oz+fz*d*m;
-  destroySphere(cx,P.y+4*PS,cz,r*m,pw,fx,fz,TIER(1));           // knock out the base so towers fall away
-  destroySphere(cx,P.y+18*PS,cz,(r+1)*m,pw,fx,fz,TIER(1));
-  destroySphere(cx,P.y+34*PS,cz,(r-2)*m,pw*.8,fx,fz,TIER(1));
+  destroySphere(cx,P.y+4*PS,cz,r*m,pw,fx,fz,MODE.tier(1));           // knock out the base so towers fall away
+  destroySphere(cx,P.y+18*PS,cz,(r+1)*m,pw,fx,fz,MODE.tier(1));
+  destroySphere(cx,P.y+34*PS,cz,(r-2)*m,pw*.8,fx,fz,MODE.tier(1));
   for(let k=0;k<4;k++){const i=spawnDust(cx+R2(-r,r)*.6,P.y+R2(2,30),cz+R2(-r,r)*.6,1.5);dV[i*3]=fx*R2(40,90);dV[i*3+1]=R2(0,8);dV[i*3+2]=fz*R2(40,90)}}
  blastWave(ox+fx*10,P.y+18,oz+fz*10,fx,fz,0);blastWave(ox+fx*10,P.y+18,oz+fz*10,fx,fz,.06);
  ring(ox+fx*12,oz+fz*12);
@@ -2283,7 +2360,7 @@ function animPenguin(dt,now){
  P.tilt+=((P.slide>0?1.3:P.swim?1.15:0)-P.tilt)*Math.min(1,dt*12);
  P.squash*=Math.exp(-7*dt);
  const r=pg.root,pv=pg.pivot;
- r.position.set(P.x,P.y+(cityMode===1?fmWadeY:0),P.z);r.rotation.y=P.face;
+ r.position.set(P.x,P.y+wadeY,P.z);r.rotation.y=P.face;
  r.scale.set((1+P.squash*.22)*PS,(1-P.squash*.28)*PS,(1+P.squash*.22)*PS);
  pv.rotation.z=sw*.13*amp;pv.rotation.x=P.tilt;pv.position.y=Math.abs(sw)*1.5*amp+P.tilt*9;
  pg.ftl.position.y=Math.max(0,sw)*2.6*amp;pg.ftr.position.y=Math.max(0,-sw)*2.6*amp;
@@ -2326,11 +2403,11 @@ function updateCamera(dt){
  const ak=aimK,pit=camPitch+(aimPitch-camPitch)*ak,dist=(camDist+(96-camDist)*ak)*PS;effPitch=pit;
  const cp=Math.cos(pit),ux=Math.sin(camYaw)*cp,uy=Math.sin(pit),uz=Math.cos(camYaw)*cp,rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
  const pvx=tgt.x+rx*34*ak*PS-Math.sin(camYaw)*38*(1-ak)*PS,pvy=tgt.y+30*ak*PS,pvz=tgt.z+rz*34*ak*PS-Math.cos(camYaw)*38*(1-ak)*PS;
- let free=dist;if(ak>.5)for(let t=10;t<dist;t+=3)if(solidAt(pvx+ux*t,pvy+uy*t,pvz+uz*t)){free=Math.max(34,t-4);break}
- else if(cityMode===1)for(let t=12;t<dist;t+=5)if(fmMtnH(pvx+ux*t,pvz+uz*t)>pvy+uy*t-4){free=Math.max(34,t-8);break}   // free mode: pull in in front of a mountain
+ const mh=CITY.mtnH;let free=dist;if(ak>.5)for(let t=10;t<dist;t+=3)if(solidAt(pvx+ux*t,pvy+uy*t,pvz+uz*t)){free=Math.max(34,t-4);break}
+ else if(mh)for(let t=12;t<dist;t+=5)if(mh(pvx+ux*t,pvz+uz*t)>pvy+uy*t-4){free=Math.max(34,t-8);break}   // pull in in front of a mountain
  camCur+=(free-camCur)*Math.min(1,dt*(free<camCur?10:4));
  camera.position.set(pvx+ux*camCur,Math.max(4,pvy+uy*camCur),pvz+uz*camCur);CAMF.set(-ux,-uy,-uz);
- if(cityMode===1){const mh=fmMtnH(camera.position.x,camera.position.z)+5;if(camera.position.y<mh)camera.position.y=mh}
+ if(mh){const h=mh(camera.position.x,camera.position.z)+5;if(camera.position.y<h)camera.position.y=h}
  if(shake>.01){camera.position.x+=(MR()-.5)*shake*3;camera.position.y+=(MR()-.5)*shake*3;camera.position.z+=(MR()-.5)*shake*3}
  shake*=Math.exp(-5*dt);if(camera.position.y<3)camera.position.y=3;
  const fov=55+punch*9;if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -2363,8 +2440,8 @@ function shieldPing(x,y,z){const t=performance.now();if(t-pingT<160)return;pingT
  let ex=x-SHX,ey=Math.max(4,y),ez=z-SHZ;const d=Math.hypot(ex,ey,ez)||1;x=SHX+ex/d*SHR;y=ey/d*SHR;z=SHZ+ez/d*SHR;
  shockRing(x,y,z,26,0x9ff4ff);shockRing(x,y,z,14,0xffffff);for(let i=0;i<4;i++)streak(x,y,z,R2(8,16),0x9ff4ff);tone(1400,700,.12,'sine',.05)}
 function updateShield(dt,now){
- const tw=LM.tv,on=!freeMode&&!!tw&&((!tw.dead&&stage<5)||shHold);
- {const lk=!!tw&&!tw.dead&&!freeMode&&((stage<4&&!!LM.power&&!LM.power.dead)||tdHold);
+ const tw=LM.tv,on=!practice&&!!tw&&((!tw.dead&&stage<5)||shHold);
+ {const lk=!!tw&&!tw.dead&&!practice&&((stage<4&&!!LM.power&&!LM.power.dead)||tdHold);
   if(tvLocked&&!lk&&LM.power&&LM.power.dead){tDomeFade=1;setTimeout(()=>{announce('能量塔的防護罩消失了！')},tdQuick?1000:2200);tdQuick=false;for(let i=0;i<40;i++){const a=MR()*6.28,e=MR()*1.4,c=Math.cos(e);spawnIce(tw.cx+Math.sin(a)*c*30,Math.sin(e)*30,tw.cz+Math.cos(a)*c*30,R2(-15,15),R2(0,20),R2(-15,15),1.6,1.4,30,0xffe27a)}}
   tvLocked=lk;tDomeFade=Math.max(0,tDomeFade-dt*1.4);const v=lk||tDomeFade>0,sc=lk?1:1+(1-tDomeFade)*.4;tDome.visible=tDomeW.visible=v;
   if(v){tDome.position.set(tw.cx,0,tw.cz);tDomeW.position.set(tw.cx,0,tw.cz);tDome.scale.setScalar(sc);tDomeW.scale.setScalar(sc);tDomeW.rotation.y=now*.0003;tDome.material.opacity=(lk?.2+.06*Math.sin(now*.004):.3*tDomeFade);tDomeW.material.opacity=lk?.55:.6*tDomeFade}}
@@ -2408,8 +2485,6 @@ function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
  if(b.lm==='clock'){tone(196,196,3,'sine',.2);tone(392,392,2.2,'sine',.08)}
  if(b.lm==='stadium')for(let k=0;k<5;k++)setTimeout(()=>firework(x+R2(-30,30),R2(70,110),z+R2(-30,30)),300+k*260);
  if(b.lm==='ship')for(let k=0;k<4;k++)ring(x+R2(-16,16),z+R2(-6,6),70,.9,0xffffff,.8,k*.15);
- if(!freeMode&&b.lm==='power'&&stage===3&&LM.ferris&&LM.ferris.counted)tdHold=true;
- if(!freeMode&&b.lm==='tv'&&stage<5){shHold=true;if(!(stage===4&&MISSIONS[4].parts.every(p=>p[1]()>=p[2]))){const f=flight={card:false};seqAfter(2600,()=>shieldFlight(f))}}
  slowT=1.3;screenFlash(.5);shake=3.5;punch=1;rumble(1);lastCrash=0;crashSnd(1,500,1.6);
  boom(x,8,z,2.2);ring(x,z,150,.6,0xffffff,1);ring(x,z,95,1,0xffd27a,.8,.1);ring(x,z,60,1.5,0xffffff,.5,.22);cracks(x,z,70,16);
  for(let i=0;i<34;i++){const g=MR()*6.28;spawnRock(x+Math.sin(g)*R2(2,12),R2(2,h*.5),z+Math.cos(g)*R2(2,12),Math.sin(g)*R2(15,60),R2(30,85),Math.cos(g)*R2(15,60),MR()<.5?'#5b606e':'#b9bcc2')}
@@ -2421,7 +2496,7 @@ function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
 function orbitShot(cx,cy,cz,rad,ht,a0,sw,dur,onBegin){playCine(dur,(u,c,L)=>{const a=a0+smooth(u)*sw;c.position.set(cx+Math.sin(a)*rad,ht+8*u,cz+Math.cos(a)*rad);L.set(cx,cy,cz)},()=>.08,onBegin)}
 // a new mission that names a landmark gets a short fly-around of it, with the mission card docked at the bottom
 function introduceMission(how){
- if(freeMode||stage>=6||FREE.active)return;
+ if(practice||stage>=6)return;
  const again=()=>{if(tdHold){tdHold=false;tdQuick=true}if(how)hint(how,5)};
  if(stage===5&&(flight||shHold)){if(flight)flight.card=true;else shieldFlight({card:true});whenCineDone(again);return}
  const lms=MISSIONS[stage].parts.map(p=>p[3]&&LM[p[3]]).filter(b=>b&&!b.counted);
@@ -2433,7 +2508,7 @@ function introduceMission(how){
 // one continuous shot from the fallen energy tower, across the city, through the breaking shield, down around the gold tower
 function shieldFlight(f){flight=f;const tw=LM.tv,gd=LM.gold;
  const done=()=>{shHold=false;if(flight===f)flight=null;if(f.card&&!f.shown){f.shown=true;showCard()}};
- if(noMotion||!tw||!gd||freeMode){done();return}
+ if(noMotion||!tw||!gd||practice){done();return}
  const d=new T.Vector3(gd.cx-tw.cx,0,gd.cz-tw.cz).normalize(),sd=new T.Vector3(-d.z,0,d.x);
  const at=(x,z,k,y,side)=>new T.Vector3(x+d.x*k+sd.x*side,y,z+d.z*k+sd.z*side);
  const orb=(a,y)=>{const ca=Math.cos(a),sa=Math.sin(a),vx=-d.x*ca-sd.x*sa,vz=-d.z*ca-sd.z*sa;return new T.Vector3(gd.cx+vx*196,y,gd.cz+vz*196)};
@@ -2455,7 +2530,7 @@ function updateIntro(dt,now){
   if(MR()<.3)ring(P.x,P.z+6,34,.6,0xffffff,.5)}
  if(P.intro<=0){P.intro=0;P.swim=false;P.y=0;P.speed=0;P.squash=.8;shake=Math.min(3,shake+1);thump(100,.6);
   ring(P.x,P.z,80,.6,0xffffff,.8);for(let i=0;i<30;i++)spawnIce(P.x+R2(-10,10),R2(8,40),P.z+R2(-8,8),R2(-30,30),R2(5,30),R2(-30,30),1,.9);
-  announce('上岸！');if(FREE.active){setTimeout(()=>{if(FREE.active&&FREE.stage.left>0)hint('踩碎建築就能拿到魚——存夠了按「技能」解鎖招式',5)},1200);return}setTimeout(introduceMission,900);tut=true;tutX=P.x;tutZ=P.z}
+  announce('上岸！');MODE.onLand()}
 }
 /* ---------- missions ---------- */
 const pctNow=()=>totalChunks?destroyed/totalChunks*100:0,lmDone=k=>LM[k]&&LM[k].counted?1:0;
@@ -2469,12 +2544,12 @@ const MISSIONS=[
   get parts(){const g=['用蓄力冰光束推倒金色地標塔',()=>lmDone('gold'),1,'gold'];return robot||robotDead?[['擊敗守護機器人',()=>robotDead?1:0,1],g]:[g]}},
 ];
 const misT=$('misT'),misL=$('misL'),cardEl=$('card');let cardT=0,cardAt=0,tut=false,tutX=0,tutZ=0;const prevV=[];
-function showCard(dock){dock=dock===true;if(freeMode||stage>=6||FREE.active)return;if(cine&&!dock){setTimeout(showCard,400);return}cardEl.classList.toggle('dock',dock);const m=MISSIONS[stage];
+function showCard(dock){dock=dock===true;if(practice||stage>=6)return;if(cine&&!dock){seqAfter(400,showCard);return}cardEl.classList.toggle('dock',dock);const m=MISSIONS[stage];
  cardEl.innerHTML='<small>'+(stage===5&&robotUp?'緊急任務':'任務 '+(stage+1)+' / 6')+'</small><b>'+m.parts.map(p=>p[0]+(p[2]>1?(p[4]?' '+p[2]+p[4]:' × '+p[2]):'')).join('<br>')+'</b><p>'+(stage===0?(isTouch?'在畫面左半邊拖曳來移動':'用 W A S D 移動')+'，直接走過去就能踩爛。跟著紅色標記走。':m.tip)+'</p>'+(m.u?'<em>完成獎勵：解鎖「'+m.u+'」</em>':'<em>最終任務</em>')+'<u>'+(isTouch?'點一下畫面':'按任意鍵')+(dock?'跳過':'繼續')+'</u>';
  cardEl.classList.remove('show');void cardEl.offsetWidth;cardEl.classList.add('show');cardT=dock?99:6;cardAt=performance.now();prevV.length=0;
  [660,880].forEach((f,i)=>setTimeout(()=>tone(f,f,.16,'triangle',.08),i*110))}
-function renderMission(){if(FREE.active)return;requestAnimationFrame(()=>document.documentElement.style.setProperty('--mb',Math.ceil($('mis').getBoundingClientRect().bottom)+'px'));
- if(freeMode){misT.textContent='練習模式';misL.innerHTML='<div>全部招式已解鎖，盡情破壞</div>';return}
+function renderMission(){requestAnimationFrame(()=>document.documentElement.style.setProperty('--mb',Math.ceil($('mis').getBoundingClientRect().bottom)+'px'));
+ if(practice){misT.textContent='練習模式';misL.innerHTML='<div>全部招式已解鎖，盡情破壞</div>';return}
  if(stage>=6){misT.textContent='全破！';misL.innerHTML='<div>城市是你的了，盡情破壞</div>';return}
  const m=MISSIONS[stage];misT.textContent=(stage===5&&robotUp?'緊急任務':'任務 '+(stage+1)+' / 6')+(m.u?'　獎勵：'+m.u:'');
  misL.innerHTML=m.parts.map(p=>{const v=Math.min(p[2],p[1]()),ok=v>=p[2];
@@ -2506,9 +2581,9 @@ $('resGo').onclick=closeResults;
 $('resNew').onclick=()=>{closeResults();storyRestart()};
 $('bE').onclick=()=>{$('sys').classList.remove('open');showResults(false)};
 document.querySelectorAll('.ab').forEach(b=>{const g=window.FU_ICONS&&FU_ICONS['btn_'+(b.dataset.a==='beam'?'laser':b.dataset.a)];if(g){const sp=document.createElement('span');sp.className='abi';sp.innerHTML=g;b.insertBefore(sp,b.firstChild);b.classList.add('hasi')}});
-function updateLocks(){document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a,ok=can(a==='beam'?'laser':a),sm=b.querySelector('small');
- if(!b.dataset.k)b.dataset.k=sm.textContent;b.classList.toggle('lock',!ok);sm.textContent=!ok?'未解鎖':a==='beam'?(can('jet')?'點／按住 L':'點一下 L'):b.dataset.k});
- $('bK').hidden=!cleared;$('bE').hidden=!(cleared||freeMode)||FREE.active}
+function updateLocks(){document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a,ok=MODE.can(a==='beam'?'laser':a),sm=b.querySelector('small');
+ if(!b.dataset.k)b.dataset.k=sm.textContent;b.classList.toggle('lock',!ok);sm.textContent=!ok?'未解鎖':a==='beam'?(MODE.can('jet')?'點／按住 L':'點一下 L'):b.dataset.k});
+ $('bK').hidden=!cleared;$('bE').hidden=!MODE.resBtn()}
 function showReward(){if(cine){setTimeout(showReward,500);return}$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
 function unlockFx(m){
  if(!m.u){cleared=true;save()}
@@ -2522,14 +2597,13 @@ function unlockFx(m){
   else{announce('全破！城市是你的了');seqAfter(2000,()=>playCine(8,(u,c,L)=>{const a=u*2.2+.5;c.position.set(Math.sin(a)*600,310-70*u,-60+Math.cos(a)*600);L.set(0,20,-80)}));seqAfter(2600,showReward)}
  })}
 function checkMissions(){
- if(FREE.active)return;
- if(!freeMode&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;if(stage===6)clearT=runT;save();unlockFx(m);updateLocks()}}
- if(!freeMode&&stage<6)MISSIONS[stage].parts.forEach((p,i)=>{const v=Math.floor(Math.min(p[2],p[1]()));
+ if(!practice&&stage<6&&started&&P.intro<=0){const m=MISSIONS[stage];if(m.parts.every(p=>p[1]()>=p[2])){stage++;if(stage===6)clearT=runT;save();unlockFx(m);updateLocks()}}
+ if(!practice&&stage<6)MISSIONS[stage].parts.forEach((p,i)=>{const v=Math.floor(Math.min(p[2],p[1]()));
   if(prevV[i]!==undefined&&v>prevV[i]){$('mis').classList.remove('pulse');void $('mis').offsetWidth;$('mis').classList.add('pulse');if(!p[4]&&p[2]>1)hint(p[0]+'　'+v+' / '+p[2],1.6)}prevV[i]=v});
  // final tower: the breath button glows while the tower can be hit, and an arrow says to hold it when the player needs telling
- {const g=LM.gold,near=!!g&&!g.dead&&!freeMode&&stage===5&&!robotUp&&(robotDead||!robot)&&Math.hypot(P.x-g.cx,P.z-g.cz)<300;
+ {const g=LM.gold,near=!!g&&!g.dead&&!practice&&stage===5&&!robotUp&&(robotDead||!robot)&&Math.hypot(P.x-g.cx,P.z-g.cz)<300;
   if(near&&!goldNear)btipT=4;goldNear=near;if(P.bState!=='idle')btipT=0;btipT=Math.max(0,btipT-.15);
-  $('bBeam').classList.toggle('need',near);$('bView').classList.toggle('need',iso&&!freeMode&&stage===5&&(robotUp||robotDead)&&!!LM.gold&&!LM.gold.dead);$('btip').hidden=!(near&&btipT>0)}
+  $('bBeam').classList.toggle('need',near);$('bView').classList.toggle('need',iso&&!practice&&stage===5&&(robotUp||robotDead)&&!!LM.gold&&!LM.gold.dead);$('btip').hidden=!(near&&btipT>0)}
  if(tut){if(Math.hypot(P.x-tutX,P.z-tutZ)>30)tut=false;else if(cardT<=0)hint(isTouch?'在畫面左半邊拖曳來移動，走向紅色標記':'按 W A S D 移動，走向紅色標記',1)}
  renderMission()}
 /* guide: light pillars on mission landmarks, plus an arrow at the screen edge */
@@ -2540,7 +2614,7 @@ const marks=Array.from({length:7},()=>{const g=new T.Group(),mat=new T.MeshBasic
  const r=new T.Mesh(new T.RingGeometry(.8,1,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.8,fog:false,depthWrite:false}));g.add(r);g.userData={d,r};g.visible=false;scene.add(g);return g});
 let tg=[],tgT=0;
 function findTargets(){
- tg=[];if(freeMode||stage>=6||!started||P.intro>0||FREE.active)return;const m=MISSIONS[stage],near=[];
+ tg=[];if(practice||stage>=6||!started||P.intro>0)return;const m=MISSIONS[stage],near=[];
  for(const p of m.parts){const b=p[3]&&LM[p[3]];if(b&&!b.counted)tg.push({b,lm:true})}
  if(stage===2&&m.parts.some(p=>p[0]==='彈飛車輛'&&p[1]()<p[2])){const n=lotObjs.map(()=>0);for(let c=NC-NPARK;c<NC;c++)if(cAxis[c]===2&&!cFly[c]&&cLot[c]>=0)n[cLot[c]]++;
   let bl=null,bd=1e9;lotObjs.forEach((o,k)=>{o.counted=n[k]<3;const d=Math.hypot(o.cx-P.x,o.cz-P.z);if(!o.counted&&d<bd){bd=d;bl=o}});if(bl)tg.push({b:bl})}
@@ -2549,7 +2623,6 @@ function findTargets(){
   const d=Math.hypot(b.cx-P.x,b.cz-P.z);if(d<400)near.push({b,d})}
  near.sort((a,c)=>a.d-c.d);for(let i=0;i<near.length&&tg.length<marks.length;i++)tg.push({b:near[i].b})}
 function updateGuide(now,dt){
- if(FREE.active){fmGuide(now,dt);return}
  tgT-=dt;if(tgT<=0){tgT=.4;findTargets()}
  let best=null,bd=1e9,n=0,k=0;
  for(const t of tg){const b=t.b;if(b.counted||b.dead)continue;const d=Math.hypot(b.cx-P.x,b.cz-P.z);
@@ -2636,13 +2709,13 @@ function jetPass(){if(ev.jetN>=3)return;ev.jetN=(ev.jetN||0)+1;const a=MR()*6.28
  for(let i=-1;i<=1;i++)spawnEnemy('jet',tx-dx*520-dz*i*32-dx*Math.abs(i)*30,tz-dz*520+dx*i*32-dz*Math.abs(i)*30,{dx,dz,tx,tz,bt:i*.08+.1});
  tone(180,90,2.2,'sawtooth',.07);after(8,jetPass)}
 // the twist: the guardian only wakes when the penguin gets close to the tower (or attacks it)
-function triggerRobot(){if(robot||robotDead||freeMode||stage!==5||!LM.gold||LM.gold.dead)return;
+function triggerRobot(){if(robot||robotDead||practice||stage!==5||!LM.gold||LM.gold.dead)return;
  const gd=LM.gold;let dx=P.x-gd.cx,dz=P.z-gd.cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
  robotUp=true;alertMsg('緊急任務：守護機器人啟動！');rumble(1);robot=spawnEnemy('robot',(PLZ.x0+PLZ.x1)/2,(PLZ.z0+PLZ.z1)/2,{rise:3.2,sh:0});robot.g.rotation.y=Math.atan2(dx,dz);
  playCine(3.8,(u,c,T3)=>{const r=robot;if(!r)return;c.position.set(r.x+76-14*u,5+11*u,r.z+38);T3.set(r.x,22+40*u+r.y*.4,r.z-6)});
  whenCineDone(()=>{if(iso)hint('建議切到 3D 視角（'+(isTouch?'右下「視角」鍵':'按 V')+'）：打機器人和瞄準金塔都更容易',6)})}   // camera stays inside the open park
 function updateEvents(dt,now){
- if(!started||P.intro>0||FREE.active)return;
+ if(!started||P.intro>0)return;
  ev.t=(ev.t||0)-dt;
  if(ev.t<=0){ev.t=.5;const pc=pctNow();
   if(!ev.police&&toppled>=14){ev.police=1;alertMsg('警報：警車包圍！');ringSpawn('police',10,210)}
@@ -2651,7 +2724,7 @@ function updateEvents(dt,now){
   if(!ev.fw&&LM.ferris&&LM.ferris.dead){ev.fw=1;const f=LM.ferris;after(1.2,()=>alertMsg('煙火倉庫被引爆了！'));
    for(let i=0;i<54;i++)after(1.5+i*.26+MR()*.2,()=>firework(f.cx+R2(-110,110),R2(60,135),f.cz+R2(-110,110)))}
   if(!ev.jet&&pc>=9){ev.jet=1;alertMsg('警報：戰鬥機空襲！');after(1.5,jetPass)}
-  if(stage===5&&!freeMode&&!robot&&!robotDead&&!cine&&LM.gold&&!LM.gold.dead&&(Math.hypot(P.x-LM.gold.cx,P.z-LM.gold.cz)<190||Math.hypot(P.x-(PLZ.x0+PLZ.x1)/2,P.z-(PLZ.z0+PLZ.z1)/2)<135))triggerRobot()}
+  if(stage===5&&!practice&&!robot&&!robotDead&&!cine&&LM.gold&&!LM.gold.dead&&(Math.hypot(P.x-LM.gold.cx,P.z-LM.gold.cz)<190||Math.hypot(P.x-(PLZ.x0+PLZ.x1)/2,P.z-(PLZ.z0+PLZ.z1)/2)<135))triggerRobot()}
  for(const s of shells){if(s.t>1){s.m.visible=false;continue}s.t+=dt/.55;const u=Math.min(1,s.t);
   s.m.visible=true;s.m.position.set(s.x0+(P.x-s.x0)*u,6+(P.y+22-6)*u+Math.sin(u*3.14)*14,s.z0+(P.z-s.z0)*u);
   if(u>=1){s.t=9;const p=s.m.position,dx=P.x-s.x0,dz=P.z-s.z0,L=Math.hypot(dx,dz)||1;P.kx+=dx/L*22;P.kz+=dz/L*22;P.squash=Math.max(P.squash,.25);
@@ -2680,7 +2753,7 @@ function updateEvents(dt,now){
    if(td>700&&e.t>3){removeEnemy(e);continue}}
   else if(e.type==='robot'){
    if(e.rise>0){e.rise-=dt;e.y=-80*Math.max(0,e.rise)/3.2;shake=Math.max(shake,.9);if(MR()<dt*40)spawnDust(e.x+R2(-22,22),2,e.z+R2(-22,22),2.6);
-    if(e.rise<=0){e.y=0;boom(e.x,6,e.z,1.2);ring(e.x,e.z,120,.7,0xffffff,1);setTimeout(showCard,1500)}}
+    if(e.rise<=0){e.y=0;boom(e.x,6,e.z,1.2);ring(e.x,e.z,120,.7,0xffffff,1);seqAfter(1500,showCard)}}
    else if(e.dying>0){e.dying-=dt;g.rotation.z=Math.sin(now*.05)*.06;g.position.x=e.x+R2(-1,1);
     if(MR()<dt*9)boom(e.x+R2(-20,20),R2(10,70),e.z+R2(-12,12),R2(.5,1));
     if(e.dying<=0){for(let i=0;i<5;i++)boom(e.x+R2(-18,18),15+i*14,e.z+R2(-10,10),2.4);for(let i=0;i<10;i++)after(.1+i*.07,()=>firework(e.x+R2(-50,50),R2(40,110),e.z+R2(-50,50)));
@@ -2697,7 +2770,7 @@ function updateEvents(dt,now){
   g.position.set(e.x,e.y,e.z)}
 }
 /* ---------- mood: the sky darkens and embers rise as the city falls ---------- */
-function updateMood(dt){const tgt=FREE.active?(FREE.stage.total?(1-FREE.stage.left/FREE.stage.total)*.6:0):freeMode?Math.min(1,pctNow()/25):clamp(stage*.14+pctNow()*.012,0,1);mood+=(tgt-mood)*Math.min(1,dt*.35);setMood(mood);
+function updateMood(dt){const tgt=MODE.mood();mood+=(tgt-mood)*Math.min(1,dt*.35);setMood(mood);
  if(mood>.35&&started&&MR()<dt*mood*22)spawnIce(P.x+R2(-170,170),R2(0,30),P.z+R2(-170,170),R2(-5,5),R2(6,16),R2(-5,5),.8,3.5,-3,MR()<.5?0xffa53a:0xff5e3a)}
 /* ---------- adaptive chiptune (original): layers come in as moves unlock ---------- */
 const MUS={on:false,step:0,next:0};
@@ -2710,7 +2783,7 @@ function mdrum(t,kind){if(kind==='k'){const o=ac.createOscillator(),g=ac.createG
  const sN=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();sN.buffer=noiseBuf;f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?7000:1800;
  const d=kind==='h'?.04:.13;g.gain.setValueAtTime(kind==='h'?.05:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);sN.connect(f);f.connect(g);g.connect(musicBus);sN.start(t,MR(),d+.02)}
 function musicTick(){if(!ac||!MUS.on||muted||vol.music<=0||ac.state!=='running')return;
- const mode=robotUp?'boss':(!freeMode&&stage>=6)?'win':enemies.length?'alert':'main',lv=FREE.active?FM.musLv:freeMode?6:stage;
+ const mode=robotUp?'boss':MODE.musWin()?'win':enemies.length?'alert':'main',lv=MODE.musLv();
  const tempo=mode==='boss'?156:mode==='alert'?142:mode==='win'?132:106+mood*26,spb=60/tempo/4;
  if(MUS.next<ac.currentTime)MUS.next=ac.currentTime+.06;
  while(MUS.next<ac.currentTime+.2){const st=MUS.step&15,ch=CHD[mode][(MUS.step>>4)&3],t=MUS.next,c=CONT[(MUS.step>>6)&1][st];
@@ -2729,7 +2802,7 @@ function updateHud(dt){
  if(comboT>0){comboT-=dt;if(combo>=25){comboEl.textContent=(window.fmtFish?fmtFish(combo):combo.toLocaleString())+' 連擊破壞！';comboEl.style.opacity=1}}
  else if(combo){combo=0;comboEl.style.opacity=0}
  if(hintT>0){hintT-=dt;if(hintT<=0)hintEl.classList.remove('show')}
- hudT-=dt;if(hudT>0)return;hudT=.15;checkMissions();
+ hudT-=dt;if(hudT>0)return;hudT=.15;MODE.hudTick();
  $('sBlk').textContent=destroyed.toLocaleString();$('sBld').textContent=toppled;$('sCar').textContent=carsFlung;$('sKil').textContent=kills;
  const pc=totalChunks?destroyed/totalChunks*100:0;$('bar').style.width=pc.toFixed(1)+'%';$('pct').textContent='城市破壞率 '+pc.toFixed(1)+'%';
  const ms=[10,25,50,75,90].find(m=>pc>=m&&m>milestone);if(ms){milestone=ms;announce('城市破壞 '+ms+'%！')}
@@ -2774,38 +2847,41 @@ $('bT').onclick=()=>{if(FREE.active){$('sys').classList.remove('open');if(!(wind
   FREEUI.confirm({title:'回到主選單？',text:'進度會自動保留。',ok:'回到主選單',onOk:()=>fmExit(false),onCancel:()=>FREE.pause(false)});return}storyAsk({title:'回到主選單？',text:'任務進度會自動保留，城市會重新建造。',ok:'回到主選單',onOk:storyToTitle})};
 // 設定 → 重置進度. Story: missions, clear flag, best records, skin. Free: leaves the stage first, then wipes pgfree1
 function resetStory(){stage=0;cleared=false;save();try{localStorage.removeItem('pgbest')}catch(_){}if(skin!=='adult')setSkin('adult');
- if(FREE.active||titleOn){updateLocks();renderMission();return}storyToTitle()}
+ if(FREE.active||titleOn){updateLocks();MODE.hud();return}storyToTitle()}
 function resetAsk(o){setEl.hidden=true;if(!FREE.active){storyAsk(o);return}if(!(window.FREEUI&&FREEUI.confirm)){o.onOk();return}
  FREE.pause(true);FREEUI.confirm(Object.assign({},o,{onOk:()=>{FREE.pause(false);o.onOk()},onCancel:()=>FREE.pause(false)}))}
 $('rsStory').onclick=()=>resetAsk({title:'重置故事模式？',text:'任務進度、通關紀錄和最佳紀錄都會清除，無法復原。',ok:'重置',danger:true,onOk:resetStory});
 $('rsFree').onclick=()=>resetAsk({title:'重置自由模式？',text:'魚、技能和關卡進度都會清除，無法復原。',ok:'重置',danger:true,onOk:()=>{if(FREE.active)fmExit(false);fmReset()}});
-function storyToTitle(){started=false;seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();clearEnemies();
+// resetSession owns per-play transient state (sequences, cinematics, enemies, card, penguin/beam/input, HUD markers); callers keep city, screens, music, camera, mode flags, saving
+function resetSession(){seqTok++;wadeY=0;tdHold=shHold=tdQuick=false;flight=null;cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();clearEnemies();cardEl.classList.remove('show');cardT=0;
  Object.assign(P,{intro:0,air:false,vy:0,slide:0,slap:0,bState:'idle',kx:0,kz:0,sliding:false});beamKey=beamBtn=false;for(const k in keys)keys[k]=false;
- beamVis(false);chargeEl.hidden=true;setHum(false);pg.mat.emissive.copy(BASE_EM);arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show');
- if(resOpen){$('res').classList.add('hide');resOpen=false}cardEl.classList.remove('show');
+ beamVis(false);chargeEl.hidden=true;marker.visible=false;radarM.visible=false;setHum(false);pg.mat.emissive.copy(BASE_EM);arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show')}
+function storyToTitle(){started=false;resetSession();
+ if(resOpen){$('res').classList.add('hide');resOpen=false}
  buildCity(STORY_SEED);everStarted=false;mood=0;titleOn=true;document.body.classList.add('title');$('title').classList.remove('hide');updateLocks();renderMission()}
-$('bR').onclick=()=>{if(FREE.active){$('sys').classList.remove('open');if(window.FREEUI&&typeof FREEUI.askExit==='function')FU('askExit');else FREE.exitToMap();return}
- storyAsk({title:'重新開始？',text:freeMode?'城市會重新建造。':'會從任務 1 重新開始，目前的任務進度會清除。',ok:'重新開始',danger:!freeMode,onOk:storyRestart})};
-function storyRestart(){seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineDoneQ.length=0;if(!freeMode){stage=0;save()}clearEnemies();buildCity(Math.floor(MR()*1e9));startIntro();updateLocks();renderMission()};
+$('bR').onclick=()=>{
+ storyAsk({title:'重新開始？',text:practice?'城市會重新建造。':'會從任務 1 重新開始，目前的任務進度會清除。',ok:'重新開始',danger:!practice,onOk:storyRestart})};
+function storyRestart(){resetSession();if(!practice){stage=0;save()}buildCity(Math.floor(MR()*1e9));startIntro();updateLocks();renderMission()};
 const useSkin=k=>{setSkin(k);$('bK').textContent='造型：'+(skin==='adult'?'成年':'寶寶');ring(P.x,P.z,70,.5,0xffffff,.8);if(k==='chick')hint('寶寶造型：衝刺更快、滑得更遠',4)};
 $('bK').onclick=()=>useSkin(skin==='adult'?'chick':'adult');
 $('rewGo').onclick=()=>{$('rew').classList.remove('show');useSkin('chick')};$('rewNo').onclick=()=>{$('rew').classList.remove('show');hint('想換的時候，從選單的「造型」按鈕切換',5)};
-$('free').checked=freeMode;$('free').onchange=e=>{freeMode=e.target.checked;save();updateLocks();renderMission();cardEl.classList.remove('show')};
+$('free').checked=practice;$('free').onchange=e=>{practice=e.target.checked;save();updateLocks();MODE.hud();cardEl.classList.remove('show')};
 /* ---------- map overlay: what is still standing (both modes) ---------- */
 let mapOpen=false,mapWas=false,mapBg=null,mapBgKey='';
-function mapBase(R){const key=(FREE.active?'f':'s')+R;if(mapBg&&mapBgKey===key)return mapBg;
+function mapBase(R){const key=CITY.id+R;if(mapBg&&mapBgKey===key)return mapBg;
  const cv=document.createElement('canvas');cv.width=cv.height=560;const g=cv.getContext('2d'),k=560/(2*R);
- g.fillStyle='#7cc8ea';g.fillRect(0,0,560,560);
- if(FREE.active&&TER){const n=TGN,img=g.createImageData(n,n),col=[[214,222,196],[124,200,234],[95,170,214],[112,140,104]];
-  for(let i=0;i<n*n;i++){const c=col[TER.cls[i]]||col[0];img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255}
-  const t=document.createElement('canvas');t.width=t.height=n;t.getContext('2d').putImageData(img,0,0);
-  g.imageSmoothingEnabled=false;const o=(R-TGH)*k;g.drawImage(t,o,o,2*TGH*k,2*TGH*k)}
- else{g.fillStyle='#d6dec4';g.fillRect((R-HALF)*k,(R-HALF)*k,2*HALF*k,(ZC+HALF)*k);g.fillStyle='#f1dfa6';g.fillRect((R-HALF)*k,(R+ZC)*k,2*HALF*k,(HALF-ZC)*k)}
+ g.fillStyle='#7cc8ea';g.fillRect(0,0,560,560);CITY.mapTer(g,R,k);
  mapBg=cv;mapBgKey=key;return cv}
-function drawMap(){const R=FREE.active?TGH:HALF+40,cv=$('mapC'),g=cv.getContext('2d'),k=560/(2*R),X=x=>(x+R)*k;
+// map backgrounds (CITY.mapTer): the story city's land and beach; free stage 1's terrain classes (land, sea, river, mountain)
+function storyMapTer(g,R,k){g.fillStyle='#d6dec4';g.fillRect((R-HALF)*k,(R-HALF)*k,2*HALF*k,(ZC+HALF)*k);g.fillStyle='#f1dfa6';g.fillRect((R-HALF)*k,(R+ZC)*k,2*HALF*k,(HALF-ZC)*k)}
+function fmMapTer(g,R,k){const n=TGN,img=g.createImageData(n,n),col=[[214,222,196],[124,200,234],[95,170,214],[112,140,104]];
+ for(let i=0;i<n*n;i++){const c=col[TER.cls[i]]||col[0];img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255}
+ const t=document.createElement('canvas');t.width=t.height=n;t.getContext('2d').putImageData(img,0,0);
+ g.imageSmoothingEnabled=false;const o=(R-TGH)*k;g.drawImage(t,o,o,2*TGH*k,2*TGH*k)}
+function drawMap(){const R=CITY.mapR,cv=$('mapC'),g=cv.getContext('2d'),k=560/(2*R),X=x=>(x+R)*k;
  g.drawImage(mapBase(R),0,0);
  // one square per plot (quarter block): orange = something still standing, red = only sturdier-than-破壞力 stuff left standing there, ice = frozen
- let left=0,tot=0;const cap=FREE.active?FS.power:9,q=LOT/2*k,gp=Math.max(1,q*.08);
+ let left=0,tot=0;const cap=MODE.tier(9),q=LOT/2*k,gp=Math.max(1,q*.08);
  for(const b of B){if(b.prop)continue;tot++;if(!b.counted&&b.alive>0)left++}
  for(const c of cells){if(!c)continue;let st=0,hard=false;
   for(const i of c.bis){const b=B[i];if(b.prop||b.counted||b.alive<=0)continue;st++;if(b.tough>cap)hard=true}
@@ -2817,16 +2893,16 @@ function drawMap(){const R=FREE.active?TGH:HALF+40,cv=$('mapC'),g=cv.getContext(
   g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4;g.strokeText(LMN[key]||'',x,z-13);g.fillStyle='#10243a';g.fillText(LMN[key]||'',x,z-13);g.lineWidth=3}
  const px=X(P.x),pz=X(P.z),f=P.face;g.save();g.translate(px,pz);g.rotate(-f+Math.PI);g.fillStyle='#10243a';g.strokeStyle='#fff';g.lineWidth=2.5;
  g.beginPath();g.moveTo(0,-11);g.lineTo(8,8);g.lineTo(0,4);g.lineTo(-8,8);g.closePath();g.stroke();g.fill();g.restore();
- $('mapS').textContent=FREE.active?('剩 '+left.toLocaleString()+' / '+tot.toLocaleString()+' 棟'):('城市破壞率 '+pctNow().toFixed(1)+'%　剩 '+left.toLocaleString()+' 棟')}
+ $('mapS').textContent=MODE.mapStat(left,tot)}
 function openMap(){if(mapOpen||titleOn||resOpen)return;$('sys').classList.remove('open');setEl.hidden=true;
- mapOpen=true;mapWas=started;started=false;$('mapHard').hidden=!FREE.active;setHum(false);beamKey=beamBtn=false;for(const k in keys)keys[k]=false;drawMap();$('mapv').classList.remove('hide');$('mapX').focus({preventScroll:true})}
+ mapOpen=true;mapWas=started;started=false;$('mapHard').hidden=!MODE.mapHard;setHum(false);beamKey=beamBtn=false;for(const k in keys)keys[k]=false;drawMap();$('mapv').classList.remove('hide');$('mapX').focus({preventScroll:true})}
 function closeMap(){if(!mapOpen)return;mapOpen=false;$('mapv').classList.add('hide');started=mapWas}
 $('bMap').onclick=openMap;$('mapX').onclick=closeMap;$('mapv').onclick=e=>{if(e.target.id==='mapv')closeMap()};
 addEventListener('keydown',e=>{if(mapOpen&&(e.code==='Escape'||e.code==='KeyM')){e.preventDefault();e.stopPropagation();closeMap()}
  else if(!mapOpen&&started&&e.code==='KeyM'&&!titleOn&&$('help').classList.contains('hide'))openMap()},true);
 $('bH').onclick=()=>{started=false;setHum(false);beamKey=beamBtn=false;$('help').classList.remove('hide');startBtn.textContent='繼續破壞';startBtn.focus()};
 function beginPlay(){initAudio();if(ac&&ac.state==='suspended')ac.resume();
- $('help').classList.add('hide');$('title').classList.add('hide');titleOn=false;document.body.classList.remove('title');setEl.hidden=true;started=true;MUS.on=true;if(everStarted)setTimeout(()=>showCard(),300);
+ $('help').classList.add('hide');$('title').classList.add('hide');titleOn=false;document.body.classList.remove('title');setEl.hidden=true;started=true;MUS.on=true;if(everStarted)MODE.onResume();
  if(!everStarted){everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150}}}
 // help page button: back to the title before the first start, back to the game after
 startBtn.onclick=()=>{if(!everStarted){$('help').classList.add('hide');return}beginPlay()};
@@ -2863,17 +2939,16 @@ const FREE_CFG={
  sizeStep:.12,speedStep:.08,    // 體型 +12% body scale per level, 移動速度 +8% per level
  auraEvery:4,auraR:[0,26,36,46],// 冰霜光環: seconds between bursts, burst radius per level (x body scale)
  hardGap:.6,hardFrac:.12,       // sturdier buildings (toughness above 破壞力): one hit per .6 s x gap, each removing 12%^gap of what it reaches
- hardHintMs:4000,               // throttle for the "sturdy building" hint
  // PRICES: cost of going from level lv to lv+1. 破壞力 has fixed milestones (index = current level; Lv3..6 are placeholders for stages 2/3);
  // every other skill: cost(lv) = start * geo^(lv - min), i.e. the unlock / first level costs `start` and each further level ~2x
  powerCost:[0,250000,3000000,20000000,100000000,500000000],
  geo:2,
  start:{slap:15000,speed:30000,jump:40000,size:50000,income:60000,slide:80000,frostBonus:80000,radar:120000,aura:150000,laser:200000,jet:600000},
- stages:{1:{name:'南部',seed:7310522,mode:1}}   // FIXED seed per stage: saves store building indices
+ stages:{1:{name:'南部',seed:7310522,city:CITY_F1}}   // stage n: CITIES entry + FIXED seed (saves store building indices, checked against the layout signature)
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
-/* ---------- free mode: state, skills and the window.FREE contract (see FREE_SPEC.md) ---------- */
-const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,hardT:0,auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,
+/* ---------- free mode: state, skills and the window.FREE contract ---------- */
+const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,
  acc:0,dirty:false,flAt:0,nudged:false};   // acc: fish earned since the last flush (banked every FREE_CFG.flushMs)
 const MOVES=['slap','jump','slide','laser','jet'];
 const fmtF=n=>window.fmtFish?fmtFish(n):String(Math.floor(n));
@@ -2912,17 +2987,29 @@ const FREE=window.FREE={active:false,fish:0,skills:{},SKILLS,stage:{n:1,name:'�
  on(fn){if(typeof fn==='function')fmL.push(fn);return ()=>{const i=fmL.indexOf(fn);if(i>=0)fmL.splice(i,1)}}};
 const FS=FREE.skills;for(const s of SKILLS)FS[s.id]=s.min;
 const fmCan=a=>a==='jet'?FS.jet>0&&FS.laser>0:FS[a]>0;
-const mvL=a=>FREE.active?1+FREE_CFG.moveStep[a]*Math.max(0,FS[a]-1):1;   // per-move level multiplier (identity outside free mode)
-const mvB=a=>FREE.active?FREE_CFG.mv1[a]:1;                             // Lv1 size of a move in free mode (identity outside free mode)
-const mvR=a=>PS*mvB(a)*mvL(a);                                          // ... times body size
 function fmApply(){PS=FREE.active?1+FREE_CFG.sizeStep*FS.size:1;SPD=FREE.active?1+FREE_CFG.speedStep*FS.speed:1;
  let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n);setOrtho()}
-function fmHard(t){const now=performance.now();if(now-FM.hardT<FREE_CFG.hardHintMs)return;FM.hardT=now;hint('這棟比較堅固——升級破壞力就能更快打碎',2.2)}
+/* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
+const FREE_RULES=Object.assign({},MODE_BASE,{
+ can:fmCan,lockMsg:'這一招還沒解鎖——按「技能」用魚解鎖',
+ ready:a=>!(FCD[a]>0||FCD.any>0),   // FCD: the extra free-mode cooldowns (FREE_CFG.cd / gcd)
+ used(a){const g=FREE_CFG.gcd;if(a==='land'){FCD.jump=FREE_CFG.cd.jump;return}if(a==='slap')FCD.slap=FREE_CFG.cd.slap;FCD.any=a==='jet'?JET_TIME+g:g},
+ slideCd:()=>FREE_CFG.cd.slide,tier:()=>FS.power,
+ lv:a=>1+FREE_CFG.moveStep[a]*Math.max(0,FS[a]-1),base:a=>FREE_CFG.mv1[a],
+ slideW:()=>FREE_CFG.mv1.slide*(1+FREE_CFG.slideW*(FS.slide-1)),   // slide: narrower at Lv1, wider per level
+ // a building tougher than 破壞力 is not immune, just sturdier: it can be hit at most once per hardGap x (toughness gap)
+ // seconds and each hit removes only hardFrac^(gap) of the voxels it reaches (the ice aura, fmCap, skips them entirely)
+ hard(b){if(b.prop||b.tough<=(fmCap>-9?fmCap:FS.power))return 1;if(fmCap>-9)return 0;
+  const gap=b.tough-FS.power,t=performance.now()/1000;if(t-(b.hardAt||0)<FREE_CFG.hardGap*gap)return 0;b.hardAt=t;return Math.pow(FREE_CFG.hardFrac,gap)},
+ onVox:fmVox,stubFalls:true,onTopple:fmTopple,onFreeze:fmFrost,   // pay per voxel; a building emptied or reduced to a stub counts as toppled
+ onLand(){seqAfter(1200,()=>{if(FREE.stage.left>0)hint('踩碎建築就能拿到魚——存夠了按「技能」解鎖招式',5)})},
+ guide:fmGuide,mood:()=>FREE.stage.total?(1-FREE.stage.left/FREE.stage.total)*.6:0,musLv:()=>FM.musLv,
+ mapStat:(left,tot)=>'剩 '+left.toLocaleString()+' / '+tot.toLocaleString()+' 棟',mapHard:true});   // map: buildings left, legend for the sturdier (red) plots
 /* ---------- free mode: economy (fish) ---------- */
 // fish per destroyed voxel of building b (props 0); a whole building is worth total * this
 const fmPer=(t,inc=FS.income)=>Math.round((FREE_CFG.vox[t]||0)*(1+FREE_CFG.incomeStep*inc)*FREE_CFG.fishMul);
 function fishFor(b,inc=FS.income){return b.prop?0:b.total*fmPer(b.tough,inc)}
-// killChunk calls this for every destroyed voxel while FREE.active. b.skip = voxels already paid before a reload (they pay nothing now).
+// killChunk calls this (FREE_RULES.onVox) for every destroyed voxel in free mode. b.skip = voxels already paid before a reload (they pay nothing now).
 // No DOM and no allocation here: the fish go into FM.acc and are banked by fmFlush at most every flushMs.
 const fmHot=[];
 function fmVox(b){if(b.prop||b.total-b.alive<=(b.skip|0))return;const v=fmPer(b.tough);if(v<=0)return;FM.acc+=v;if(!b.fp){b.fp=0;fmHot.push(b)}b.fp+=v}
@@ -2998,23 +3085,27 @@ function fmGuide(now,dt){
  arrowEl.hidden=false;arrowEl.style.left=(innerWidth/2+Math.cos(a)*rx)+'px';arrowEl.style.top=(innerHeight/2-Math.sin(a)*ry)+'px';
  arrowI.style.transform='rotate('+(-a)+'rad)';const lab='漏網建築　'+Math.round(bd/2)+' m';if(lab!==FM.lab){FM.lab=lab;arrowT.textContent=lab}}
 /* ---------- free mode: save / load (localStorage 'pgfree1', separate from the story save) ---------- */
-// v2 / eco 2 (pay per voxel). Per stage: dead = bitset of toppled buildings; paid = [index, voxels already paid, ...] for buildings that
-// are damaged but still standing (they come back intact after a reload, and their first `paid` voxels then pay nothing: no farming)
+// v3 / eco 2 (pay per voxel). Per stage: dead = bitset of toppled buildings; paid = [index, voxels already paid, ...] for buildings that
+// are damaged but still standing (they come back intact after a reload, and their first `paid` voxels then pay nothing: no farming);
+// sig = the layout the indices refer to (city id, building and voxel counts): a stage whose CITIES entry changed since drops its progress
+const FREE_SAVE_V=3,fmSig=()=>CITY.id+':'+B.length+':'+totalChunks;
 function fmBits(){const n=B.length,u=new Uint8Array((n+7)>>3);for(let i=0;i<n;i++){const b=B[i];if(b.prop?(b.dead||b.alive===0):b.counted)u[i>>3]|=1<<(i&7)}
  let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function fmPaid(){const o=[];for(let i=0;i<B.length;i++){const b=B[i];if(b.prop||b.counted)continue;const p=Math.max(b.skip|0,b.total-b.alive);if(p>0)o.push(i,p)}return o}
-function fmSave(){if(FREE.active){fmFlush(true);const r=FM.stages[FM.n]={dead:fmBits(),paid:fmPaid(),time:Math.round(FM.time*10)/10,earned:FM.earned,n:B.length};if(FM.cleared)r.cleared=true}
- try{localStorage.setItem('pgfree1',JSON.stringify({v:2,eco:2,fish:FREE.fish,skills:FS,unlocked:FM.unlocked,stages:FM.stages}))}catch(_){}}
-// a save from before the pay-per-voxel economy (no eco marker): prices changed by orders of magnitude, so fish, skills and stage progress
-// start over (the map progress `unlocked` is kept). A v2 save with unusable stage data keeps fish & skills and drops that stage only.
+function fmSave(){if(FREE.active){fmFlush(true);const r=FM.stages[FM.n]={dead:fmBits(),paid:fmPaid(),time:Math.round(FM.time*10)/10,earned:FM.earned,sig:fmSig()};if(FM.cleared)r.cleared=true}
+ try{localStorage.setItem('pgfree1',JSON.stringify({v:FREE_SAVE_V,eco:2,fish:FREE.fish,skills:FS,unlocked:FM.unlocked,stages:FM.stages}))}catch(_){}}
+// a save of any other version (v1: before the pay-per-voxel economy; v2: stage records without sig) is discarded: free mode starts fresh
+// (no fish, skills at their minimum, only stage 1 open) and the old save is removed. A v3 save with unusable stage data keeps fish & skills
+// and drops that stage only (fmRestore).
 function fmLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('pgfree1')||'null')}catch(_){}if(!d||typeof d!=='object')return;
- FM.unlocked=clamp(d.unlocked|0,1,3);if(d.eco!==2){FREE.fish=0;for(const s of SKILLS)FS[s.id]=s.min;FM.stages={};return}
+ if(d.v!==FREE_SAVE_V){try{localStorage.removeItem('pgfree1')}catch(_){}return}
+ FM.unlocked=clamp(d.unlocked|0,1,3);
  FREE.fish=Math.min(1e15,Math.max(0,Math.floor(+d.fish||0)));for(const s of SKILLS){const v=d.skills&&+d.skills[s.id];FS[s.id]=Number.isFinite(v)?clamp(Math.floor(v),s.min,s.max):s.min}
- FM.stages=d.v===2&&d.stages&&typeof d.stages==='object'?d.stages:{}}
+ FM.stages=d.stages&&typeof d.stages==='object'?d.stages:{}}
 // entering a stage with saved progress: dead buildings vanish instantly (no fx, no fish), fully cleared plots freeze without animation
 function fmRestore(n){const rec=FM.stages[n];FM.time=0;FM.earned=0;FM.cleared=false;let ok=false;
  if(rec&&typeof rec==='object'){
-  if(rec.n===B.length&&typeof rec.dead==='string'){try{const bs=atob(rec.dead);if(bs.length===((B.length+7)>>3)){ok=true;
+  if(rec.sig===fmSig()&&typeof rec.dead==='string'){try{const bs=atob(rec.dead);if(bs.length===((B.length+7)>>3)){ok=true;
    for(let bi=0;bi<B.length;bi++){if(!((bs.charCodeAt(bi>>3)>>(bi&7))&1))continue;const b=B[bi];
     for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id]){chAlive[id]=0;bMesh[chM[id]].setMatrixAt(chI[id],ZERO);destroyed++}
     b.alive=0;b.groundAlive=0;b.dead=true;b.counted=true;if(b.hp0)b.hp=0;if(!b.prop)toppled++}
@@ -3035,19 +3126,15 @@ function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.acti
  initAudio();if(ac&&ac.state==='suspended')ac.resume();
  $('tw').classList.add('hide');$('title').classList.add('hide');$('help').classList.add('hide');$('res').classList.add('hide');resOpen=false;setEl.hidden=true;$('sys').classList.remove('open');
  titleOn=false;document.body.classList.remove('title');document.body.classList.add('fm');
- seqTok++;tdHold=shHold=tdQuick=false;flight=null;cineDoneQ.length=0;cineQ.length=0;if(cine)endCine();clearEnemies();cardEl.classList.remove('show');cardT=0;
- FREE.active=true;FM.n=n;FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;FM.hardT=0;
- cityMode=cfg.mode;fmWadeY=0;FMK.x=NaN;buildCity(cfg.seed);fmApply();fmRestore(n);FREE.stage.n=n;FREE.stage.name=cfg.name;if(FREE.stage.left===0&&!FM.cleared)FM.clearT=3;
+ resetSession();
+ setMode(FREE_RULES);FM.n=n;FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;
+ cityMode=cfg.city;FMK.x=NaN;buildCity(cfg.seed);fmApply();fmRestore(n);FREE.stage.n=n;FREE.stage.name=cfg.name;if(FREE.stage.left===0&&!FM.cleared)FM.clearT=3;
  FM.pool=0;for(const b of B)FM.pool+=fishFor(b,0);FM.acc=0;FM.dirty=false;fmHot.length=0;
  mood=0;$('bR').hidden=true;$('bT').hidden=false;updateLocks();
  started=true;MUS.on=true;everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150}
  FU('show');emit()}
-function fmExit(toMap=true){if(!FREE.active)return;FU('closeAsk');if(FREE.stage.left===0&&!FM.cleared){fmFlush(true);FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,FM.n+1))}fmSave();FREE.active=false;FM.tok++;FM.paused=false;FM.clearT=0;started=false;
- cineQ.length=0;cineDoneQ.length=0;if(cine)endCine();seqTok++;clearEnemies();
- Object.assign(P,{intro:0,air:false,vy:0,slide:0,slap:0,bState:'idle',kx:0,kz:0,sliding:false});beamKey=beamBtn=false;for(const k in keys)keys[k]=false;
- beamVis(false);chargeEl.hidden=true;marker.visible=false;setHum(false);pg.mat.emissive.copy(BASE_EM);
- cityMode=0;fmApply();buildCity(STORY_SEED);everStarted=false;mood=0;
- radarM.visible=false;arrowEl.hidden=true;hpEl.hidden=true;hintT=0;hintEl.classList.remove('show');
+function fmExit(toMap=true){if(!FREE.active)return;FU('closeAsk');if(FREE.stage.left===0&&!FM.cleared){fmFlush(true);FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,FM.n+1))}fmSave();setMode(STORY);FM.tok++;FM.paused=false;FM.clearT=0;started=false;resetSession();
+ cityMode=CITY_STORY;fmApply();buildCity(STORY_SEED);everStarted=false;mood=0;
  document.body.classList.remove('fm');document.body.classList.add('title');titleOn=true;$('title').classList.remove('hide');$('bR').hidden=false;$('bT').hidden=false;
  updateLocks();renderMission();FU('hide');renderTW();if(toMap)$('tw').classList.remove('hide');emit()}
 function fmStageClear(){if(!FREE.active)return;fmFlush(true);const n=FM.n,tok=FM.tok,name=FREE.stage.name;
@@ -3082,7 +3169,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
  if(started&&!titleOn)runT+=rdt;
  if(started){if(P.intro>0)updateIntro(dt,now);else updatePenguin(dt)}else{P.speed=0;if(!FM.paused)camYaw+=dt*.1;setHum(false);beamVis(false);marker.visible=false;if(P.bState&&P.bState!=='idle'){P.bState='idle'}chargeEl.hidden=true}
  {const sv=!titleOn&&!(P.intro>0);skins.adult.silMat.visible=skins.chick.silMat.visible=sv}
- animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);updateIce(dt);updateFrost(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);updateShield(rdt,now);updateEvents(dt,now);updateBolts(dt);updateFancy(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);flushDirty();updateHud(rdt);updateGuide(now,rdt);fmUpdate(rdt,dt);
+ animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);updateIce(dt);updateFrost(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);MODE.tick(dt,rdt,now);updateBolts(dt);updateFancy(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);flushDirty();updateHud(rdt);MODE.guide(now,rdt);fmUpdate(rdt,dt);
  crossEl.hidden=!aiming()||aimK<.5||!started||!!cine;
  const cam=curCam();renderer.render(scene,cam);
  if(composer&&bloomOn){const bg=scene.background,fg=scene.fog;scene.background=null;scene.fog=null;cam.layers.set(1);rpass.camera=cam;renderer.shadowMap.autoUpdate=false;
@@ -3092,11 +3179,13 @@ requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').hidden=true;$('tmode').hidden=false;FU('init');
 window.__game={showRes:a=>showResults(a),get camera(){return camera},get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v,
  // free mode hooks
- FREE,FM,CFG:FREE_CFG,get B(){return B},get PS(){return PS},get SPD(){return SPD},get cityMode(){return cityMode},get started(){return started},get titleOn(){return titleOn},
- fmEnter,fmExit,fmSave,fishFor,fmApply,fmFlush,fmPer,mvR:a=>mvR(a),mvL:a=>mvL(a),get FCD(){return FCD},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},
+ FREE,FM,CFG:FREE_CFG,MODES:{MODE_BASE,STORY,FREE_RULES},CITIES,get MODE(){return MODE},get CITY(){return CITY},get B(){return B},get PS(){return PS},get SPD(){return SPD},get cityMode(){return cityMode},get started(){return started},get titleOn(){return titleOn},
+ fmEnter,fmExit,fmSave,fishFor,fmApply,fmFlush,fmPer,mvR:a=>mvR(a),mvL:a=>mvL(a),get FCD(){return FCD},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},get marker(){return marker},
+ get sess(){return {seqTok,tdHold,shHold,tdQuick,flight,cine:!!cine,cineQ:cineQ.length,cineDoneQ:cineDoneQ.length,marker:marker.visible,radar:radarM.visible,beamKey,beamBtn,keysDown:Object.keys(keys).filter(k=>keys[k]),charge:!chargeEl.hidden,card:cardEl.classList.contains('show'),cardT,hintT,hint:hintEl.classList.contains('show'),hp:!hpEl.hidden,arrow:!arrowEl.hidden,enemies:enemies.length,baseEm:pg.mat.emissive.equals(BASE_EM),practice,
+  P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),
  get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- get TER(){return TER},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return fmWadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ get TER(){return TER},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
