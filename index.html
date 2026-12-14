@@ -986,7 +986,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.8.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.8.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -3462,7 +3462,8 @@ const HB=[];
 {const L=document.createElement('div');L.id='hbar';L.setAttribute('aria-hidden','true');$('wpop').after(L);
  for(let i=0;i<FREE_CFG.hitFx.bar.n;i++){const e=document.createElement('div'),s=document.createElement('span'),g=document.createElement('i'),f=document.createElement('b');s.append(g,f);e.appendChild(s);L.appendChild(e);
   HB.push({e,g,f,b:null,t:-9,p:0,gp:0,kick:0,down:false})}}
-function fmBar(b){if(b.hp0)return;let r=null;for(const x of HB)if(x.b===b){r=x;break}
+function fmBar(b){if(b.hp0||b.tough<=FS.power)return;   // bar only where it helps: buildings too tough to walk through (tough > 破壞力, as in blockedAt)
+ let r=null;for(const x of HB)if(x.b===b){r=x;break}
  if(!r){if(b.dead)return;r=HB[0];for(const x of HB)if(!x.b||x.t<r.t){r=x;if(!x.b)break}r.b=b;r.p=r.gp=0;r.f.style.width=r.g.style.width='100%'}   // the bar hit longest ago
  r.t=FX.t;r.down=b.dead;r.kick=1;const p=b.dead?1:fmFall(b);if(p!==r.p){r.p=p;r.f.style.width=((1-p)*100).toFixed(1)+'%'}}
 function fmBars(rdt){const on=FREE.active&&started&&!titleOn&&!cine&&!FM.paused,H=FREE_CFG.hitFx.bar,cam=curCam(),W=innerWidth,Hh=innerHeight;
