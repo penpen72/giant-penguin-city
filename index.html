@@ -986,7 +986,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.8.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.9.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2392,7 +2392,7 @@ document.querySelectorAll('.ab').forEach(b=>{const a=b.dataset.a;
  b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 
 const SLAP=.6,WIND=.14,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FCD={slap:0,jump:0,slide:0,laser:0,jet:0,any:0},FCDmax={slap:1,jump:1,slide:1,laser:1,jet:1,any:1};   // free mode only: move cooldowns left (s), set by FREE_RULES.done / used (any: every move); never set outside free mode
+const FCD={slap:0,jump:0,slide:0,laser:0,any:0},FCDmax={slap:1,jump:1,slide:1,laser:1,any:1};   // free mode only: move cooldowns left (s), set by FREE_RULES.done / used (any: every move); never set outside free mode
 function act(a){if(!started||P.intro>0)return;if(!MODE.can(a)){hint(MODE.lockMsg);return}
  if(!MODE.ready(a))return;
  if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;MODE.used('jump');P.vy=58;P.squash=-.7;tone(220,520,.25,'square',.08);
@@ -3260,7 +3260,9 @@ const FREE_CFG={
  dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,aura:2,other:1},
  tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,aura:1,other:1},
  // aura: TODO placeholder until the 冰之力 branch is designed. other: a hit no move owns (falling debris, explosions); not in the spec
- cd:{slap:.8,jump:1.5,slide:1.4,laser:1.2,jet:4},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none
+ cd:{slap:.8,jump:1.5,slide:1.4,laser:1.2},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
+ // The charged jet is part of the laser skill: same cooldown (its 1 s charge is its own wind-up), unlocked at laser Lv`jetAt`, scales with the laser level
+ jetAt:2,
  cdSpeed:.03,                   // hidden: each 移動速度 level shortens every cooldown by 3%
  sizeStep:.12,speedStep:.08,    // 體型 +12% body scale per level, 移動速度 +8% per level
  auraEvery:4,auraR:[0,26,36,46],// 冰霜光環: seconds between bursts, burst radius per level (x body scale)
@@ -3268,8 +3270,8 @@ const FREE_CFG={
  // every other skill: cost(lv) = start * geo^(lv - min), i.e. the unlock / first level costs `start`, each further level x geo.
  // Moves start cheap and climb x3 so they arrive early and late levels need saving; the rest climb x2.5 (pricing curve: docs/free-mode-combat.md)
  powerCost:[0,500000,6000000,40000000,200000000,1000000000],
- geo:{slap:3,jump:3,slide:3,laser:3,jet:3,other:2.5},
- start:{slap:10000,jump:25000,slide:60000,laser:200000,jet:600000,speed:60000,size:100000,income:120000,frostBonus:160000,radar:240000,aura:300000},
+ geo:{slap:3,jump:3,slide:3,laser:3,other:2.5},
+ start:{slap:10000,jump:25000,slide:60000,laser:200000,speed:60000,size:100000,income:120000,frostBonus:160000,radar:240000,aura:300000},
  // HIT FEEDBACK (fmHitTick): a hit on a tough building may break nothing (an office at 破壞力 1 takes ~48 slaps per voxel); it still has to read as
  //  "registered, just tough". crack: a dented voxel's colour = base x (first - (first - last) x HP lost share) x (1 - mottle x per-voxel noise^3):
  //   a visible step at the first damage, darker as HP drops. flash: a hit that dents voxels of a building and breaks at most `lost` of that many
@@ -3287,7 +3289,8 @@ const FREE_CFG={
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
 const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,vox:0,bountyBase:0,
  acc:0,dirty:false,flAt:0,nudged:false};   // acc: fish earned since the last flush (banked every FREE_CFG.flushMs)
-const MOVES=['slap','jump','slide','laser','jet'];
+const MOVES=['slap','jump','slide','laser'];   // move skills (the jet is the laser skill's charged shot)
+const mvSk=a=>a==='jet'?'laser':a;           // the skill (level, cooldown) a move belongs to
 const fmtF=n=>window.fmtFish?fmtFish(n):String(Math.floor(n));
 const mvEff=a=>lv=>lv<=0?'未解鎖':lv===1?'可使用':(a==='slide'?'距離/寬度\u00a0+':'範圍\u00a0+')+Math.round(FREE_CFG.moveStep[a]*(lv-1)*100)+'%・傷害\u00a0+'+Math.round(FREE_CFG.dmgStep*(lv-1)*100)+'%';
 const geoCost=(id,min=0)=>lv=>Math.round(FREE_CFG.start[id]*Math.pow(FREE_CFG.geo[id]||FREE_CFG.geo.other,lv-min));
@@ -3298,8 +3301,7 @@ const SKILLS=[
  {id:'slap',name:'衝擊拍',branch:'招式',desc:'近距離震波（J）',min:0,max:4,cost:geoCost('slap'),effect:mvEff('slap')},
  {id:'jump',name:'跳躍砸地',branch:'招式',desc:'跳起來砸地，震垮一圈（Space）',min:0,max:4,cost:geoCost('jump'),effect:mvEff('jump')},
  {id:'slide',name:'肚子衝刺',branch:'招式',desc:'貼地衝刺撞穿一整排（K）',min:0,max:4,cost:geoCost('slide'),effect:mvEff('slide')},
- {id:'laser',name:'冰息雷射',branch:'招式',desc:'點一下 L：雷射由下往上掃過再引爆',min:0,max:4,cost:geoCost('laser'),effect:mvEff('laser')},
- {id:'jet',name:'蓄力光束',branch:'招式',desc:'按住 L 蓄力，發射 3 秒貫穿光束',min:0,max:4,req:{id:'laser',lv:1},cost:geoCost('jet'),effect:mvEff('jet')},
+ {id:'laser',name:'冰息雷射',branch:'招式',desc:'點一下 L：雷射由下往上掃過再引爆。Lv2 起按住 L 蓄力，發射貫穿光束',min:0,max:4,cost:geoCost('laser'),effect:lv=>mvEff('laser')(lv)+(lv>=FREE_CFG.jetAt?'・可蓄力':'')},
  {id:'income',name:'收益倍率',branch:'收穫',desc:'打碎的每一塊都多拿一些魚',min:0,max:10,cost:geoCost('income'),effect:lv=>lv?'魚\u00a0+'+Math.round(lv*FREE_CFG.incomeStep*100)+'%':'原本收益'},
  {id:'frostBonus',name:'冰封獎勵',branch:'收穫',desc:'地塊上的東西全清光、結冰時，額外拿到魚',min:0,max:3,cost:geoCost('frostBonus'),effect:lv=>lv?'每塊冰封地\u00a0+'+fmtF(FREE_CFG.frostBonus*lv*FM.n):'無'},
  {id:'aura',name:'冰霜光環',branch:'冰之力',desc:'每 '+FREE_CFG.auraEvery+' 秒放出一圈冰霜，凍碎身邊的東西',min:0,max:3,cost:geoCost('aura'),effect:lv=>lv?'半徑 '+Math.round(FREE_CFG.auraR[lv]/2)+' m':'無'},
@@ -3323,12 +3325,12 @@ const FREE=window.FREE={active:false,fish:0,skills:{},SKILLS,stage:{n:1,name:'�
  exitToMap(){fmExit()},
  on(fn){if(typeof fn==='function')fmL.push(fn);return ()=>{const i=fmL.indexOf(fn);if(i>=0)fmL.splice(i,1)}}};
 const FS=FREE.skills;for(const s of SKILLS)FS[s.id]=s.min;
-const fmCan=a=>a==='jet'?FS.jet>0&&FS.laser>0:FS[a]>0;
+const fmCan=a=>a==='jet'?FS.laser>=FREE_CFG.jetAt:FS[a]>0;
 function fmApply(){PS=FREE.active?1+FREE_CFG.sizeStep*FS.size:1;SPD=FREE.active?1+FREE_CFG.speedStep*FS.speed:1;
  let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n);setOrtho()}
 /* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
 // damage of one hit (hitOf descriptor; null = debris / explosions) to each voxel of b: the formula in FREE_CFG (DAMAGE)
-function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[h.a]-1):0,g=c.tierOf[k]+1-(b.prop?0:b.tough);
+function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0,g=c.tierOf[k]+1-(b.prop?0:b.tough);
  return c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(2,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
 // structure class of b (FREE_CFG STRUCTURE) and the HP of each of its voxels on layer y: hpBase^(tough-1), the ground layer x its class's `ground`
 const fmStruct=b=>FREE_CFG.struct[FREE_CFG.structOf[b.kind]||'normal'];
@@ -3344,12 +3346,12 @@ const fmBounty=b=>{const L=FREE_CFG.lm[b.lm];return L?Math.round(FREE_CFG.lmBoun
 const fmVoxHP=(b,y)=>b.prop?1:(b.tough<=1?1:Math.pow(FREE_CFG.hpBase,b.tough-1))*fmStruct(b).hp;   // every layer: a ground-only bonus is bypassed when a hit cuts the layer above
 const FREE_RULES=Object.assign({},MODE_BASE,{
  can:fmCan,lockMsg:'這一招還沒解鎖——按「技能」用魚解鎖',
- ready:a=>!(FCD[a]>0||FCD.any>0),
- cdFrac:a=>Math.min(1,Math.max(FCD[a]>0?FCD[a]/FCDmax[a]:0,FCD.any>0?FCD.any/FCDmax.any:0)),   // FCD: cooldowns left (FREE_CFG.cd)
+ ready:a=>!(FCD[mvSk(a)]>0||FCD.any>0),
+ cdFrac:a=>(a=mvSk(a),Math.min(1,Math.max(FCD[a]>0?FCD[a]/FCDmax[a]:0,FCD.any>0?FCD.any/FCDmax.any:0))),   // FCD: cooldowns left (FREE_CFG.cd)
  used(a){if(a==='jet')FCDmax.any=FCD.any=JET_TIME},   // the jet locks every move while it fires
- done(a){FCDmax[a]=FCD[a]=(FREE_CFG.cd[a]||0)*(1-FREE_CFG.cdSpeed*FS.speed)},   // a move's cooldown starts when it ends
+ done(a){a=mvSk(a);FCDmax[a]=FCD[a]=(FREE_CFG.cd[a]||0)*(1-FREE_CFG.cdSpeed*FS.speed)},   // a move's cooldown starts when it ends
  tier:()=>FS.power,
- lv:a=>1+FREE_CFG.moveStep[a]*Math.max(0,FS[a]-1),base:a=>FREE_CFG.mv1[a],
+ lv:a=>1+FREE_CFG.moveStep[a]*Math.max(0,FS[mvSk(a)]-1),base:a=>FREE_CFG.mv1[a],
  slideW:()=>FREE_CFG.mv1.slide*(1+FREE_CFG.slideW*(FS.slide-1)),   // slide: narrower at Lv1, wider per level
  dmg:fmDmg,voxHP:fmVoxHP,onHit:fmOnHit,footing:b=>1-fmStruct(b).fall,   // every building is breakable: sturdier ones have more HP per voxel
  lmHP:fmLmHP,lmDmg:fmLmDmg,lmPool:true,
@@ -3529,7 +3531,8 @@ function fmSave(){if(FREE.active){fmFlush(true);const r=FM.stages[FM.n]={dead:fm
 function fmLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('pgfree1')||'null')}catch(_){}if(!d||typeof d!=='object')return;
  if(d.v!==FREE_SAVE_V){try{localStorage.removeItem('pgfree1')}catch(_){}return}
  FM.unlocked=clamp(d.unlocked|0,1,3);
- FREE.fish=Math.min(1e15,Math.max(0,Math.floor(+d.fish||0)));for(const s of SKILLS){const v=d.skills&&+d.skills[s.id];FS[s.id]=Number.isFinite(v)?clamp(Math.floor(v),s.min,s.max):s.min}
+ FREE.fish=Math.min(1e15,Math.max(0,Math.floor(+d.fish||0)));{const j=d.skills&&Math.floor(+d.skills.jet)||0;for(let l=0;l<Math.min(j,4);l++)FREE.fish+=600000*3**l}   // 蓄力光束 merged into 冰息雷射 (v1.9): refund it
+ for(const s of SKILLS){const v=d.skills&&+d.skills[s.id];FS[s.id]=Number.isFinite(v)?clamp(Math.floor(v),s.min,s.max):s.min}
  FM.stages=d.stages&&typeof d.stages==='object'?d.stages:{}}
 // entering a stage with saved progress: dead buildings vanish instantly (no fx, no fish), fully cleared plots freeze without animation
 function fmRestore(n){const rec=FM.stages[n];FM.time=0;FM.earned=0;FM.cleared=false;let ok=false;
