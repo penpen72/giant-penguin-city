@@ -986,7 +986,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 })();
 {
 const $=id=>document.getElementById(id);
-const startBtn=$('start'),VERSION='v1.9.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.9.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2453,11 +2453,14 @@ function beakPos(){const f=P.face;return [P.x+Math.sin(f)*14*PS,P.y+(pg.beakY-7)
 let camTouch=0;const CAMF=new T.Vector3(0,0,-1),AIM={f:0,el:0};let aimPitch=.12,aimK=0,wasAim=false;
 // a quick tap is a single laser shot: only switch to the over-shoulder aim view once the press is clearly a hold
 const AIM_DELAY=.25,aiming=()=>!iso&&((P.bState==='charge'&&P.bCharge>=AIM_DELAY)||P.bState==='wind'||P.bState==='jet');
-// 3D: shoot at whatever the crosshair is on. 2.5D: a fixed, slightly downward line so the beam rakes ordinary houses too
+// 3D: shoot at whatever the crosshair is on. 2.5D: a fixed downward line (ISO_EL) so the beam rakes ordinary houses too
 function aim3D(){const c=camera.position;let t=camCur*.7,x=0,y=0,z=0;
  for(;t<430;t+=2.5){x=c.x+CAMF.x*t;y=c.y+CAMF.y*t;z=c.z+CAMF.z*t;if(y<.5||solidAt(x,y,z)||enemyAt(x,y,z))break}
  const [ox,oy,oz]=beakPos(),dx=x-ox,dy=y-oy,dz=z-oz;AIM.f=Math.atan2(dx,dz);AIM.el=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-1,1.25);return AIM}
-function aimEl(){return iso?-.11:aim3D().el}
+// 2.5D has no crosshair, so the charged beam fires at a fixed downward angle: ~14° from the beak (29 up at body size 1) meets the
+// ground ~120 ahead, so it rakes low houses near the penguin instead of passing over them (was -.11: ground at ~260, low houses missed)
+const ISO_EL=-.24;
+function aimEl(){return iso?ISO_EL:aim3D().el}
 function updateBreath(dt){
  const held=(beamKey||beamBtn)&&P.slide<=0,now=performance.now();P.bCd=(P.bCd||0)-dt;
  if(!P.bState)P.bState='idle';
