@@ -2,7 +2,7 @@
 // The game page is fetched fresh whenever there is a connection (so a new version shows up on the next open)
 // and falls back to the saved copy when offline, or when the network has not answered within 3 s (slow phone
 // connection: show the saved copy now, let the fetch finish in the background and refresh the cache). Libraries, fonts and icons are served from the cache first.
-const CACHE = 'gpc-v4';
+const CACHE = 'gpc-v5';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
