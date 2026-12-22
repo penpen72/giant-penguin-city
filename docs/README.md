@@ -5,6 +5,8 @@
 | 文件 | 內容 |
 |---|---|
 | [free-mode-combat.md](free-mode-combat.md) | 自由模式的戰鬥系統：方塊血量、傷害公式、穿透、招式數值、冷卻、技能 |
+| [free-mode-stages-events.md](free-mode-stages-events.md) | 自由模式的關卡（各關獨立的經濟）與事件（通用事件、南部專屬事件） |
+| [ui.md](ui.md) | 介面：圖示、招式按鍵、左上面板、技能頁、地圖、選關、說明 |
 | [architecture.md](architecture.md) | 程式架構：模式規則 `MODE`、地圖資料 `CITY`、新增關卡要改哪裡 |
 
 寫法慣例：
