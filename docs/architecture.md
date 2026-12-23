@@ -1,6 +1,6 @@
 # 程式架構
 
-狀態：已實作（v1.10.0）。
+狀態：已實作（v1.12.0）。
 
 遊戲是單一的 `index.html`（Three.js r128，從 cdnjs 載入），同一份檔案同時發布在 claude.ai artifact 和 GitHub Pages（PWA）。不拆檔案、不加打包工具：單一檔案就是部署的形式。
 
@@ -18,7 +18,29 @@
 - `STORY`、`FREE_RULES`：各自覆寫需要的鉤子（同一組 key、同一個順序）
 - `setMode(m)`：唯一會改 `MODE` 和 `FREE.active` 的地方，切換時先呼叫舊模式的 `leave()`
 
-共用程式只問 `MODE`，不判斷現在是哪個模式。例如 `destroySphere` 每棟建築問 `MODE.skip` / `MODE.hard`，`killChunk` 每塊方塊問 `MODE.onVox`。
+共用程式只問 `MODE`，不判斷現在是哪個模式。例如 `destroySphere` 每棟建築問 `MODE.skip` / `MODE.dmg`，`killChunk` 每塊方塊問 `MODE.onVox`。
+
+## 企鵝的能力：`BASE` × 造型 × 成長
+
+企鵝做得到什麼，全部是一組數字，由三個來源相乘：
+
+```
+ST（現在的能力） = BASE（基礎） × PENGUINS[造型].stats（造型） × MODE.grow()（成長）
+```
+
+| 來源 | 內容 | 誰決定 |
+|---|---|---|
+| `BASE` | 成年企鵝的數字，也是「有哪些能力」的完整清單 | 一張表 |
+| `PENGUINS[k].stats` | 這個造型和基礎不同的地方，只寫倍率，例如 `{chargeTime:.8,jetTime:1.2}` | 造型 |
+| `MODE.grow()` | 玩家在這個模式得到的成長：自由模式是技能，故事模式沒有 | 模式 |
+
+- `applyStats()` 是唯一會寫 `ST` 的地方，只在三個來源變動時算一次：換造型（主畫面）、切換模式、買技能或載入關卡
+- 招式只讀 `ST`，不知道有造型或技能這回事
+- 主畫面和獎勵卡片上的能力說明由 `stats` 自動產生（`statList`），數字和說明不會對不上
+- `stats` 寫了 `BASE` 沒有的名稱，遊戲一載入就會報錯
+- 傷害的成長留在 `fmDmg`：它還要看打到什麼建築，不是企鵝自己的能力。`BASE.damage` 是給造型用的倍率
+
+改平衡：全部造型一起改 `BASE`，單一造型改 `stats`，技能成長改 `FREE_CFG`。
 
 ## 地圖資料：`CITY`
 
@@ -46,4 +68,4 @@
 
 - `resetSession()`：每局的暫時狀態（按鍵、運鏡、冷卻、提示…）只在這裡重置，進出模式和重新開始都呼叫它
 - 存檔：故事 `pgcity1`、自由 `pgfree1`（格式 v4：每關各自的魚、技能、破壞進度和地圖簽章，`FM.stages[n]`；`fmUse(n)` 切換目前這關）；執行錯誤的最後一筆在 `pgerr`
-- 測試：Playwright 無頭瀏覽器，透過 `window.__game` 驅動
+- 測試：Playwright 無頭瀏覽器，透過 `window.__game` 驅動。重構數值時用 `t_golden`：固定時鐘和亂數，兩個版本做同樣的操作，逐格比對企鵝和每一次打擊

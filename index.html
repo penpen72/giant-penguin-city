@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;color:var(--in
 #card.dock b{font-size:clamp(18px,4.4vw,24px);margin-bottom:4px}#card.dock p{font-size:13px;margin-bottom:6px}#card.dock u{margin-top:4px}
 #rew{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);width:min(440px,calc(100vw - 32px));padding:22px 22px 18px;box-shadow:0 0 0 100vmax rgba(16,36,58,.28),0 10px 40px rgba(16,36,58,.35);text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;border:3px solid var(--coral);z-index:8}
 #rew.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
-#rew small{display:block;font-size:13px;font-weight:900;color:var(--coral)}#rew b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.3;margin:2px 0 8px}#rew p{margin:0 0 14px;font-size:15px}
+#rew small{display:block;font-size:13px;font-weight:900;color:var(--coral)}#rew b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.3;margin:2px 0 8px}#rew p{margin:0 0 14px;font-size:15px}#rew i{font-style:normal;font-weight:700;margin:8px 0}
 #rew div{display:flex;gap:10px;justify-content:center}#rew button{font:inherit;font-weight:900;font-size:15px;padding:10px 18px;border-radius:12px;border:2px solid var(--coral);background:#fff;color:inherit;cursor:pointer}#rew button.go{background:var(--coral);color:#fff}
 #card small{display:block;font-size:13px;font-weight:900;color:var(--coral)}
 #card b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.3;margin:2px 0 8px}
@@ -216,7 +216,8 @@ body:not(.cine):not(.title) .ab{pointer-events:auto}
 .lk.lock{color:#5b6b80}.lk.lock img{filter:brightness(0);opacity:.28}
 .lk .bdg{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 rgba(16,36,58,.25)}.lk .bdg svg{width:17px;height:17px;shape-rendering:crispEdges}
 .lk:focus-visible,#lkGo:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
-#lkTx{margin:0 0 12px;min-height:22px;font-size:15px;font-weight:700}
+.stats{display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap}.stats span{font-size:13px;line-height:1.3}.stats em{display:block;font-style:normal;font-size:18px;font-weight:900;color:var(--coral)}
+#lkTx{margin:0 0 12px;min-height:42px;font-size:15px;font-weight:700}
 #lkGo{width:100%;height:50px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:900 18px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 4px 0 #c22d4c}
 #logo,#tmode,#tbtn,#tver{transition:opacity .25s}body.look #logo,body.look #tmode,body.look #tbtn,body.look #tver{opacity:0;pointer-events:none}
 @media(min-aspect-ratio:13/10){#looks{align-items:center;justify-content:flex-start;padding-left:max(6vw,env(safe-area-inset-left))}.lkcard{width:min(400px,46vw)}}
@@ -517,7 +518,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 <div id="lmhp" hidden></div>
 <div id="hint" class="tile"></div>
 <div id="card" class="tile"></div>
-<div id="rew" class="tile"><small id="rewA"></small><b id="rewB"></b><p><span id="rewC"></span><br><span id="rewD"></span></p><div><button id="rewNo"></button><button id="rewGo" class="go">去換上</button></div></div>
+<div id="rew" class="tile"><small id="rewA"></small><b id="rewB"></b><p><span id="rewC"></span><i id="rewS" class="stats"></i><span id="rewD"></span></p><div><button id="rewNo"></button><button id="rewGo" class="go">去換上</button></div></div>
 <div id="charge" hidden><span id="chargeTxt">蓄力中</span><div class="cbar"><i id="chargeBar"></i></div></div>
 <div id="combo"></div><div id="msg"></div>
 <div id="joy"><i></i></div>
@@ -531,7 +532,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 </div>
 <div id="title"><div id="logo">巨企鵝<br>大鬧城市<small>GIANT PENGUIN CITY</small></div><div id="tap" class="wait">城市建造中…</div><div id="tmode" hidden><button id="mStory" class="go">故事模式<small>任務與地標</small></button><button id="mFree">自由模式<small>征服台灣</small></button><button id="mLook" data-ic="skin">造型　<span id="mLookN"></span><i id="mLookD" hidden></i></button></div><div id="tbtn"><button id="tHelp" data-ic="help" aria-label="說明"></button><button id="tSet" data-ic="gear" aria-label="設定"></button></div><div id="tver"></div></div>
 <div id="looks" class="hide" role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="lkcard tile">
- <b id="lkT">造型</b><div id="lkList"></div><p id="lkTx" aria-live="polite"></p><button id="lkGo">完成</button>
+ <b id="lkT">造型</b><div id="lkList"></div><p id="lkTx" class="stats" aria-live="polite"></p><button id="lkGo">完成</button>
 </div></div>
 <div id="res" class="hide"><div class="rcard tile">
  <h1>結算</h1><p class="rsub" id="resSub"></p>
@@ -1125,7 +1126,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.11.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.12.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -1209,8 +1210,8 @@ const leaves=['#4fae4a','#5bbd52','#3f9a48','#7cc657','#e58fb0'];
 
 const SHX=0,SHZ=-384,SHR=146;let shieldOn=false;
 // cityMode = which CITIES entry buildCity loads (CITIES / CITY: see above genSpecs): CITY_STORY = the story city, CITY_F1 = free stage 1 (南部);
-// free stages 2/3 add CITY_F2 / CITY_F3. PS = penguin size scale, SPD = walk speed scale (both 1 outside free mode);
-const CITY_STORY=0,CITY_F1=1;let cityMode=CITY_STORY,PS=1,SPD=1;const STORY_SEED=20261202;
+// free stages 2/3 add CITY_F2 / CITY_F3. PS = penguin size scale (written by applyStats only);
+const CITY_STORY=0,CITY_F1=1;let cityMode=CITY_STORY,PS=1;const STORY_SEED=20261202;
 const LMHP={eluan:3,light:3,ferris:4,power:5,tv:6,gold:10,stadium:4,aqua:3,ship:4,clock:3,hq:4,coaster:3,mall:4};
 const LMB={light:[2,16],ferris:[16,6],power:[2,10],tv:[17,15],stadium:[5,5],aqua:[12,17],ship:[4,19],clock:[1,2],hq:[18,1],coaster:[18,5],mall:[12,8]},LOTS=[[7,14],[13,13],[16,11],[9,9]],PLZ={x0:-HALF+8*BS+ROAD/2,x1:-HALF+12*BS-ROAD/2,z0:-HALF+4*BS+ROAD/2,z1:-HALF+6*BS-ROAD/2};
 function storyTypeOf(i,j){
@@ -2309,8 +2310,8 @@ function solidAt(x,y,z){const mh=CITY.mtnH;if(mh&&y<mh(x,z))return true;   // e.
  return false}
 
 /* ---------- penguin ----------
- PENGUINS: one entry per look. name, able (its ability in words), how it is earned (owned, how; prize, full, text: the card shown when it is won), what it changes (slideT, slideV: slide time and speed; charge: share of the
- normal charge time), and parts(): the model as lists of blocks [x,y,z,colour] on a grid of S-sized blocks, feet at y 0, facing +z.
+ PENGUINS: one entry per look. name, stats (how it differs from BASE, see abilities), how it is earned (owned, how; prize, full, text: the card
+ shown when it is won, followed by its abilities), and parts(): the model as lists of blocks [x,y,z,colour] on a grid of S-sized blocks, feet at y 0, facing +z.
   body · eyes (blink) · fl (left flipper; the right one is its mirror) · feet · ice (crystal ridge)
  The model never changes what a move hits: beam origin and collisions only use beakY and PS. */
 const S=1.8;
@@ -2366,12 +2367,26 @@ function chickParts(){const so=CHICK,NK=13,body=[],eyes=[],fl=[],feet=[];
 const eyeCalm=(ax,y)=>(ax===3||ax===4)&&(y===20||y===21)?(ax===3&&y===20?'#0b0d13':'#ffffff'):null;
 const eyeStern=(ax,y)=>ax===3&&y===20?'#0b0d13':(ax===4&&(y===20||y===21))||(ax===5&&y===21)?'#ffffff':null;
 const RIDGE=[[0,4,7,6,1],[-5,4,4,3,0],[5,4,4,3,0],[-4,11,4,3,0],[4,11,4,3,0],[0,12,6,5,1],[0,19,3,3,0]];
+/* ---------- abilities ----------
+ what the penguin can do = BASE x its look (PENGUINS[k].stats) x its growth (MODE.grow()), worked out by applyStats into ST. Moves only read ST;
+ they know neither looks nor skills. applyStats runs when one of the three changes: setSkin (title page only), setMode, a skill bought or loaded.
+ BASE is the adult. A look lists only what differs, as a multiplier. A name missing from BASE stops the game at load. */
+const BASE={size:1,walk:30,jumpPower:58,              // body scale · walking speed · upward speed of a jump
+ slapRange:1,jumpRange:1,laserRange:1,jetRange:1,     // reach of a move (x the sizes written in the move itself, x size)
+ slideSpeed:82,slideTime:.85,slideWidth:1,            // slide: speed, seconds, width
+ chargeTime:1,jetTime:3,                              // charged beam: seconds to charge, seconds it lasts
+ cooldown:1,damage:1};                                // cooldown: share of a move's normal cooldown · damage: only counts where buildings have HP (free mode)
+// how a look's stats read on the title page and the prize card, worked out from the numbers
+const STAT_NAMES={size:'體型',walk:'走路速度',jumpPower:'跳躍力',slapRange:'衝擊拍範圍',jumpRange:'砸地範圍',laserRange:'冰息範圍',jetRange:'光束範圍',slideSpeed:'衝刺速度',slideTime:'衝刺時間',slideWidth:'衝刺寬度',
+ chargeTime:'蓄力時間',jetTime:'光束時間',cooldown:'冷卻時間',damage:'傷害'};
+const statList=k=>Object.entries(PENGUINS[k].stats).map(([n,m])=>[STAT_NAMES[n],(m<1?'−':'+')+Math.round(Math.abs(m-1)*100)+'%']);
+const statHTML=k=>statList(k).map(([n,v])=>'<span>'+n+'<em>'+v+'</em></span>').join('')||'標準能力';
 const PENGUINS={
- adult:{name:'成年',able:'標準能力',sh:[8,15.5],open:.06,eyeY:21,beakY:36,slideT:.85,slideV:82,charge:1,owned:()=>true,parts:()=>emperorParts({b0:'#485a7b',b1:'#2a3650',flare:2,eye:eyeCalm})},
- chick:{name:'寶寶',sh:[7,11.5],open:0,eyeY:16,beakY:26.5,slideT:.96,slideV:98,charge:1,owned:()=>cleared,parts:chickParts,
-  able:'衝刺更快、滑得更遠',how:'故事模式全破後獲得',prize:'全破獎勵',full:'皇帝企鵝寶寶',text:'寶寶肚子滑溜溜——衝刺更快、滑得更遠。'},
- ice:{name:'冰晶',sh:[8,15.5],open:.12,eyeY:21,beakY:36,slideT:.85,slideV:82,charge:.8,owned:()=>!!(FM.stages[1]&&FM.stages[1].cleared),parts:()=>emperorParts({b0:'#3d4d6c',b1:'#232e46',flare:3,eye:eyeStern,brow:true,ridge:RIDGE}),
-  able:'冰息蓄力更快',how:'自由模式「南部」制霸後獲得',prize:'南部制霸獎勵',full:'冰晶企鵝',text:'背上長出冰晶，蓄力時會一節一節亮起來——冰息蓄力更快。'},
+ adult:{name:'成年',sh:[8,15.5],open:.06,eyeY:21,beakY:36,stats:{},owned:()=>true,parts:()=>emperorParts({b0:'#485a7b',b1:'#2a3650',flare:2,eye:eyeCalm})},
+ chick:{name:'寶寶',sh:[7,11.5],open:0,eyeY:16,beakY:26.5,stats:{walk:1.2,slideSpeed:1.2,slideTime:1.2},owned:()=>cleared,parts:chickParts,
+  how:'故事模式全破後獲得',prize:'全破獎勵',full:'皇帝企鵝寶寶',text:'寶寶肚子滑溜溜'},
+ ice:{name:'冰晶',sh:[8,15.5],open:.12,eyeY:21,beakY:36,stats:{laserRange:1.2,chargeTime:.8,jetTime:1.2},owned:()=>!!(FM.stages[1]&&FM.stages[1].cleared),parts:()=>emperorParts({b0:'#3d4d6c',b1:'#232e46',flare:3,eye:eyeStern,brow:true,ridge:RIDGE}),
+  how:'自由模式「南部」制霸後獲得',prize:'南部制霸獎勵',full:'冰晶企鵝',text:'背上長出冰晶，蓄力時會一節一節亮起來'},
 };
 const boxGeo=new T.BoxGeometry(S,S,S);
 function buildPenguin(key){const o=PENGUINS[key],p=o.parts(),root=new T.Group(),pivot=new T.Group();root.add(pivot);
@@ -2391,7 +2406,7 @@ const skins={adult:buildPenguin('adult')};   // the others are built the first t
 const skinOf=k=>{if(!skins[k]){skins[k]=buildPenguin(k);skins[k].root.visible=false}return skins[k]};
 let pg=skins.adult,skin='adult',skinTest=false,skinSeen=['adult'];   // skinSeen: looks the player has met on the title page (a new one gets a dot)
 const skinSave=()=>{try{localStorage.setItem('pgskin',JSON.stringify({k:skin,seen:skinSeen}))}catch(_){}};
-function setSkin(k){pg.root.visible=false;skin=k;pg=skinOf(k);pg.root.visible=true;skinSave()}
+function setSkin(k){pg.root.visible=false;skin=k;pg=skinOf(k);pg.root.visible=true;applyStats();skinSave()}
 const skinsOwned=()=>Object.keys(PENGUINS).filter(k=>skinTest||PENGUINS[k].owned());
 function checkSkin(){if(!skinsOwned().includes(skin))setSkin('adult');LOOKS.label()}   // after a reset: a look that is no longer earned comes off
 const P={kx:0,kz:0,x:0,y:-17,z:HALF+190,swim:true,intro:0,vy:0,face:Math.PI,air:false,slide:0,slideCd:0,slap:0,slapSide:1,slapHit:true,walk:0,speed:0,hitT:0,beamT:0,tilt:0,squash:0,blink:3,bState:'idle'};
@@ -2483,8 +2498,8 @@ const REQ={slap:1,jump:2,slide:3,laser:4,jet:5};
  setMode(m) is the only writer of MODE and FREE.active (fmEnter / fmExit); it calls the old mode's leave() first. Shared code asks MODE, never
  FREE.active; what the loaded map is (layout, terrain, cars, map overlay) is city data: CITY (see CITIES). Hooks:
   can(a) move unlocked? · lockMsg hint when not · rank(a) [level, max] of a move (null: moves have no levels) · price(a) {fish, ok: affordable} of a locked move (null: not for sale)
-  ready(a) off cooldown? · cdFrac(a) cooldown left 0..1 · used(a) move started · done(a) move ended (jump: landed) · slideCd() slide cooldown (s)
-  tier(t) toughness a move of story tier t breaks · lv(a) / base(a) move level multiplier / Lv1 size · slideW() slide width · blockHint ('' = none)
+  ready(a) off cooldown? · cdFrac(a) cooldown left 0..1 · used(a) move started · done(a) move ended (jump: landed)
+  tier(t) toughness a move of story tier t breaks · grow() what the player has gained: {ability: multiplier} (see abilities) · blockHint ('' = none)
   skip(b,tier,debris,cx,cy,cz) true = destroySphere leaves b alone (before the bounding box; null = never)
   dmg(hit,b) after the bounding box: damage the hit (hitOf descriptor or null) does to each reached voxel of b (0 = none; null = destroyed outright)
   voxHP(b,y) hit points of each voxel of b on layer y at city build (null = 1; read only when dmg is set) · onVox(b) every destroyed voxel (null = nothing)
@@ -2502,11 +2517,11 @@ const REQ={slap:1,jump:2,slide:3,laser:4,jet:5};
   mood() sky target 0..1 · night() night-sky blend target 0..1 (over mood) · musLv() music layers · musWin() win theme · resBtn() results button
   mapStat(left,tot) map line · mapHard map legend · mapMarks(g,X) extra map marks (g: map canvas context, X: world -> map pixels)
  Hot paths read a MODE field once per call (destroySphere: skip / dmg / onHit per building; killChunk: onVox per voxel): no getters, no per-call closures. */
-const NOP=()=>{},ONE1=()=>1;
+const NOP=()=>{};
 // landmark durability = LMHP hits: each attack (at most one every .35 s) takes one and chips 40% of what it reaches, the last one brings it down
 function lmCount(b,hit,ev,cx,cz){const t=performance.now()/1000;if(t-b.lastHit>.35){b.lastHit=t;b.hp--;lmHit(b,cx,cz);return b.hp>0?.4:1}return 0}
 const MODE_BASE={
- can:a=>true,lockMsg:'',rank:a=>null,price:a=>null,ready:a=>true,cdFrac:a=>0,used:NOP,done:NOP,slideCd:()=>1.4,tier:t=>t,lv:ONE1,base:ONE1,slideW:ONE1,blockHint:'',
+ can:a=>true,lockMsg:'',rank:a=>null,price:a=>null,ready:a=>true,cdFrac:a=>0,used:NOP,done:NOP,tier:t=>t,grow:()=>({}),blockHint:'',
  skip:null,dmg:null,voxHP:null,onHit:null,footing:()=>.55,lmHP:s=>LMHP[s.lm],lmDmg:lmCount,lmPool:false,onVox:null,stubFalls:false,onTopple:NOP,onFreeze:NOP,
  onKill:NOP,onBlast:NOP,onLand:NOP,onResume:NOP,leave:NOP,tick:NOP,guide:NOP,hudTick:NOP,hud:NOP,
  mood:()=>0,night:()=>0,musLv:()=>0,musWin:()=>false,resBtn:()=>false,mapStat:(left,tot)=>'',mapHard:false,mapLmDown:false,mapMarks:NOP};
@@ -2530,9 +2545,12 @@ const STORY=Object.assign({},MODE_BASE,{
  mood:()=>practice?Math.min(1,pctNow()/25):clamp(stage*.14+pctNow()*.012,0,1),musLv:()=>practice?6:stage,musWin:()=>!practice&&stage>=6,
  resBtn:()=>cleared||practice,mapStat:(left,tot)=>'城市破壞率 '+pctNow().toFixed(1)+'%　剩 '+left.toLocaleString()+' 棟'});
 let MODE=STORY;
-function setMode(m){if(m!==MODE)MODE.leave();MODE=m;FREE.active=m===FREE_RULES}
-const mvL=a=>MODE.lv(a),mvB=a=>MODE.base(a);   // per-move level multiplier and Lv1 size (identity in story mode)
-const mvR=a=>PS*mvB(a)*mvL(a);                 // ... times body size
+function setMode(m){if(m!==MODE)MODE.leave();MODE=m;FREE.active=m===FREE_RULES;applyStats()}
+// ST: the numbers in force (see abilities). PS is ST.size under the short name the drawing and hit code use everywhere
+let ST=BASE;
+function applyStats(){const look=PENGUINS[skin].stats,grow=MODE.grow(),o={};for(const k in BASE)o[k]=BASE[k]*(look[k]||1)*(grow[k]||1);ST=o;PS=ST.size;setOrtho()}
+for(const [who,t] of [...Object.entries(PENGUINS).map(([k,d])=>[k,d.stats]),['STAT_NAMES',STAT_NAMES]])for(const k in t)if(!(k in BASE))throw new Error('unknown ability "'+k+'" in '+who);
+const reach=a=>PS*ST[a+'Range'];               // size factor of a move: slap, jump, laser, jet
 function blockedAt(x,z,tr){if(toughAt(x,3,z)>tr)return true;
  for(let k=0;k<8;k++){const a=k*.785,px=x+Math.sin(a)*10*PS,pz=z+Math.cos(a)*10*PS;if(toughAt(px,3,pz)>tr||toughAt(px,15,pz)>tr)return true}return false}
 /* ---------- input ---------- */
@@ -2578,14 +2596,14 @@ document.querySelectorAll('.ab[data-a]').forEach(b=>{const a=b.dataset.a;
  const off=()=>{b.classList.remove('on');if(a==='beam'){beamBtn=false;stick.on=false;b.style.transform=''}};
  b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 
-const SLAP=.6,WIND=.14,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SLAP=.6,WIND=.14,SLIDE_CD=1.4,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FCD={slap:0,jump:0,slide:0,laser:0,any:0},FCDmax={slap:1,jump:1,slide:1,laser:1,any:1};   // free mode only: move cooldowns left (s), set by FREE_RULES.done / used (any: every move); never set outside free mode
 function act(a){if(!started||P.intro>0)return;if(!MODE.can(a)){hint(MODE.lockMsg);return}
  if(!MODE.ready(a))return;
- if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;MODE.used('jump');P.vy=58;P.squash=-.7;tone(220,520,.25,'square',.08);
+ if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;MODE.used('jump');P.vy=ST.jumpPower;P.squash=-.7;tone(220,520,.25,'square',.08);
   ring(P.x,P.z,45,.45,0xffffff,.6);for(let i=0;i<14;i++){const g=i/14*6.28,j=spawnDust(P.x+Math.sin(g)*10,1.5,P.z+Math.cos(g)*10,1.3);dV[j*3]=Math.sin(g)*30;dV[j*3+1]=R2(1,5);dV[j*3+2]=Math.cos(g)*30}}
  if(a==='slap'&&P.slap<=0&&P.slide<=0){P.slap=SLAP;MODE.used('slap');P.slapSide*=-1;P.slapHit=false;tone(140,420,.13,'sawtooth',.07)}
- if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=pg.def.slideT*mvL('slide');P.slideCd=MODE.slideCd();MODE.used('slide');P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
+ if(a==='slide'&&P.slide<=0&&P.slideCd<=0&&!P.air){P.slide=ST.slideTime;P.slideCd=SLIDE_CD*ST.cooldown;MODE.used('slide');P.sliding=true;tone(300,900,.3,'sawtooth',.06);crashSnd(.25,3000,.5);
   const fx=Math.sin(P.face),fz=Math.cos(P.face);punch=Math.max(punch,.6);shake=Math.min(3,shake+.6);ring(P.x,P.z,60,.45,0xbff4ff,.7);
   for(let i=0;i<18;i++){const j=spawnDust(P.x-fx*8+R2(-6,6),R2(1,8),P.z-fz*8+R2(-6,6),1.6);dV[j*3]=-fx*R2(20,50)+R2(-10,10);dV[j*3+2]=-fz*R2(20,50)+R2(-10,10)}}}
 
@@ -2599,7 +2617,7 @@ function updatePenguin(dt){
  let mx=-sy*iy+cy*ix,mz=-cy*iy-sy*ix,spd;
  const beamOn=P.bState!=='idle';
  P.slideCd-=dt;for(const k in FCD)FCD[k]-=dt;
- if(P.slide>0){P.slide-=dt;spd=pg.def.slideV;mx=Math.sin(P.face);mz=Math.cos(P.face);
+ if(P.slide>0){P.slide-=dt;spd=ST.slideSpeed;mx=Math.sin(P.face);mz=Math.cos(P.face);
   const rx=Math.cos(P.face),rz=-Math.sin(P.face);P.trailT=(P.trailT||0)-dt;P.bowT=(P.bowT||0)-dt;
   punch=Math.max(punch,.4);shake=Math.max(shake,.35);
   if(P.trailT<=0){P.trailT=.03;
@@ -2610,7 +2628,7 @@ function updatePenguin(dt){
  else{if(P.sliding){P.sliding=false;MODE.done('slide');  // skid stop
   const fx=Math.sin(P.face),fz=Math.cos(P.face);ring(P.x,P.z,55,.5,0xbff4ff,.6);thump(110,.4);
   for(let i=0;i<16;i++){const j=spawnDust(P.x+fx*12+R2(-8,8),R2(1,6),P.z+fz*12+R2(-8,8),1.6);dV[j*3]=fx*R2(15,40);dV[j*3+2]=fz*R2(15,40)}}
-  const m=Math.min(1,Math.hypot(mx,mz));spd=m*(P.bState==='jet'?6:P.bState==='idle'?30:10)*SPD;
+  const m=Math.min(1,Math.hypot(mx,mz));spd=m*ST.walk*(P.bState==='jet'?1/5:P.bState==='idle'?1:1/3);
   if(m>.05){mx/=m;mz/=m;if((!beamOn||iso)&&!(beamOn&&stick.on))P.face=angLerp(P.face,Math.atan2(mx,mz),Math.min(1,dt*(beamOn?3:10)))}}
  if(beamOn&&iso&&stick.on)P.face=angLerp(P.face,stick.f,Math.min(1,dt*12));
  if(aiming())P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
@@ -2621,20 +2639,20 @@ function updatePenguin(dt){
   else{if(MODE.blockHint)hint(MODE.blockHint);if(MR()<.15)spawnDust(P.x+mx*12,R2(2,10),P.z+mz*12,1.2)}
   P.speed=spd}
  if(P.air){P.vy-=(P.vy<0?150:90)*dt;P.y+=P.vy*dt;
-  marker.visible=true;marker.position.x=P.x;marker.position.z=P.z;const ms=(25+Math.sin(performance.now()*.02)*1.5)*mvR('jump');marker.scale.set(ms,1,ms);marker.material.opacity=.35+Math.min(.5,P.y/40);
+  marker.visible=true;marker.position.x=P.x;marker.position.z=P.z;const ms=(25+Math.sin(performance.now()*.02)*1.5)*reach('jump');marker.scale.set(ms,1,ms);marker.material.opacity=.35+Math.min(.5,P.y/40);
   if(P.y<=0){P.y=0;P.air=false;marker.visible=false;groundPound()}}
  const fx=Math.sin(P.face),fz=Math.cos(P.face);
  if(P.slap>0){P.slap-=dt;if(!P.slapHit&&SLAP-P.slap>=WIND){P.slapHit=true;shockSlap(fx,fz)}if(P.slap<=0)MODE.done('slap')}
  P.hitT-=dt;
  if(P.hitT<=0){P.hitT=.06;const pw=8+spd*.7+(P.air?20:0);
-  if(P.slide>0)destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*MODE.slideW(),70,fx,fz,MODE.tier(2),false,hitOf('slide'));
+  if(P.slide>0)destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*ST.slideWidth,70,fx,fz,MODE.tier(2),false,hitOf('slide'));
   else{const sy=13*PS,h=hitOf('stomp');   // walking stomp: same as story mode (scales with 體型 through PS)
    destroySphere(P.x+fx*2*PS,P.y+sy,P.z+fz*2*PS,15*PS,pw,fx,fz,MODE.tier(0),false,h);destroySphere(P.x,P.y+31*PS,P.z,11*PS,pw,fx,fz,MODE.tier(0),false,h)}}
  // ice breath: tap = bottom-to-top volley with delayed blasts; hold = charge, then a 3-second straight jet
  updateBreath(dt);
  if(CITY.keepOut)CITY.keepOut();   // e.g. free stage 1: mountains and mounds block the body, whatever moved it
 }
-const CHARGE_FULL=1,TAP=.2,JET_TIME=3;
+const TAP=.2;
 let prevBeam=false;
 function beakPos(){const f=P.face;return [P.x+Math.sin(f)*14*PS,P.y+(pg.beakY-7)*PS,P.z+Math.cos(f)*14*PS]}
 let camTouch=0;const CAMF=new T.Vector3(0,0,-1),AIM={f:0,el:0};let aimPitch=.12,aimK=0,wasAim=false;
@@ -2657,7 +2675,7 @@ function updateBreath(dt){
  prevBeam=held;
  const [ox,oy,oz]=beakPos();
  if(P.bState==='charge'){
-  P.bCharge+=dt;const full=CHARGE_FULL*pg.def.charge,c=Math.min(1,P.bCharge/full);
+  P.bCharge+=dt;const full=ST.chargeTime,c=Math.min(1,P.bCharge/full);
   if(aiming())P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*12));
   // charge visuals: growing orb, particles sucked into the beak, cyan body glow, pulses at the feet
   beakGlow.visible=true;beakGlow.position.set(ox,oy,oz);beakGlow.scale.setScalar(1.5+c*6+Math.sin(now*.04)*(.4+c));
@@ -2731,7 +2749,7 @@ function popSnd(v){if(!ac||muted)return;const t=ac.currentTime;if(t-lastPop<.022
  const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=R2(900,2600);f.Q.value=.8;
  const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f);f.connect(g);g.connect(master);s.start(t,MR()*1.5,.18)}
 function detonate(x,y,z,h){
- iceTint=.75;destroySphere(x,y,z,6*mvR('laser'),46,0,0,MODE.tier(2),false,h||hitOf('laser'));iceTint=0;
+ iceTint=.75;destroySphere(x,y,z,6*reach('laser'),46,0,0,MODE.tier(2),false,h||hitOf('laser'));iceTint=0;
  blastFx(x,y,z,R2(10,14));blastFx(x+R2(-4,4),y+R2(-3,4),z+R2(-4,4),R2(6,9));blastFx(x,y,z,R2(4,6),0xffffff);
  shockRing(x,y,z,R2(16,24));for(let i=0;i<6;i++)streak(x,y,z,R2(14,26));
  if(y<2&&MR()<.7)iceSpike(x+R2(-2,2),z+R2(-2,2),R2(9,18));
@@ -2746,7 +2764,7 @@ function fireVolley(){MODE.used('laser');
  tone(380,2600,SWEEP,'sawtooth',.07);punch=Math.max(punch,.25);
 }
 function sweepRay(ox,oy,oz,el){const f=P.swF,ce=Math.cos(el),dx=Math.sin(f)*ce,dy=Math.sin(el),dz=Math.cos(f)*ce;
- let t=3;const tm=240*mvR('laser');for(;t<tm;t+=1.5){const x=ox+dx*t,y=oy+dy*t,z=oz+dz*t;if(y<.5)return [x,.5,z,t,true];if(enemyAt(x,y,z,10))return [x,y,z,t,true,true];if(solidAt(x,y,z))return [x,y,z,t,true]}
+ let t=3;const tm=240*reach('laser');for(;t<tm;t+=1.5){const x=ox+dx*t,y=oy+dy*t,z=oz+dz*t;if(y<.5)return [x,.5,z,t,true];if(enemyAt(x,y,z,10))return [x,y,z,t,true,true];if(solidAt(x,y,z))return [x,y,z,t,true]}
  return [ox+dx*t,oy+dy*t,oz+dz*t,t,false]}
 function updateSweep(dt,ox,oy,oz,now){
  P.swT+=dt;const u=Math.min(1,P.swT/SWEEP),el=P.swBase+(P.swTop-P.swBase)*u,prev=P.swEl===null?P.swBase:P.swEl;P.swEl=el;
@@ -2781,17 +2799,17 @@ function updateBolts(dt){
 const WIND_T=.5,PREP_T=0;let btipT=0,goldNear=false;
 function beginWind(c){P.bState='wind';P.windT=WIND_T;P.windC=c;tone(420,1900,WIND_T,'sawtooth',.06);ring(P.x,P.z,90,.4,0xbff8ff,.8);screenFlash(.1)}
 function startJet(c){MODE.used('jet');
- P.bState='jet';P.jetT=JET_TIME;P.jetPow=.45+.55*c;P.jetTick=0;chargeEl.hidden=true;
+ P.bState='jet';P.jetT=ST.jetTime;P.jetPow=.45+.55*c;P.jetTick=0;chargeEl.hidden=true;
  punch=1;shake=Math.min(3,shake+1.2);screenFlash(.25);thump(70,.9);lastCrash=0;crashSnd(.7,2600,.8);
  ring(P.x,P.z,120,.5,0xbff8ff,.9);
 }
 function updateJet(dt,ox,oy,oz,now){
- P.jetT-=dt;const pw=P.jetPow,fade=Math.min(1,P.jetT/.3,(JET_TIME-P.jetT)/.12);
+ P.jetT-=dt;const pw=P.jetPow,fade=Math.min(1,P.jetT/.3,(ST.jetTime-P.jetT)/.12);
  if(!iso)P.face=angLerp(P.face,aim3D().f,Math.min(1,dt*6));
  const f=P.face,el=aimEl(),ce=Math.cos(el),dx=Math.sin(f)*ce,dy=Math.sin(el),dz=Math.cos(f)*ce;
  P.x=clamp(P.x-dx*7*dt,-HALF-70,HALF+70);P.z=clamp(P.z-dz*7*dt,-HALF-70,HALF+50);   // recoil
  // pierce: march the whole line and hit every solid stretch
- const jm=mvR('jet');let len=260*jm;const hits=[];let lastH=-99;
+ const jm=reach('jet');let len=260*jm;const hits=[];let lastH=-99;
  for(let t=4;t<260*jm;t+=2){const x=ox+dx*t,y=oy+dy*t,z=oz+dz*t;if(y<.5){len=t;hits.push(x,.5,z);break}
   if(t-lastH>=6&&(solidAt(x,y,z)||enemyAt(x,y,z))){hits.push(x,y,z);lastH=t}}
  const rad=(3+4*pw)*fade*jm,wob=1+Math.sin(now*.06)*.12;
@@ -2815,7 +2833,7 @@ function updateJet(dt,ox,oy,oz,now){
 
 // ground pound: crater, cracks, triple shockwave rings, rocks thrown up, then an aftershock ring
 function groundPound(){
- const x=P.x,z=P.z,m=mvR('jump');P.squash=1;MODE.done('jump');
+ const x=P.x,z=P.z,m=reach('jump');P.squash=1;MODE.done('jump');
  destroySphere(x,1,z,25*m,48,0,0,MODE.tier(1),false,hitOf('jump'));
  ring(x,z,120*m,.5,0xffffff,1);ring(x,z,65*m,.85,0xbff4ff,.75,.07);ring(x,z,34*m,1.3,0xffffff,.45,.15);
  cracks(x,z,38*m,11);
@@ -2828,7 +2846,7 @@ function groundPound(){
 }
 // short-range shockwave: a cone of blasts in front, strongest up close
 function shockSlap(fx,fz){
- const s=P.slapSide*4*PS,ox=P.x-fz*s,oz=P.z+fx*s,m=mvR('slap'),h=hitOf('slap');
+ const s=P.slapSide*4*PS,ox=P.x-fz*s,oz=P.z+fx*s,m=reach('slap'),h=hitOf('slap');
  P.x=clamp(P.x+fx*5,-HALF-70,HALF+70);P.z=clamp(P.z+fz*5,-HALF-70,HALF+70);   // lunge
  const steps=[[12,13,110],[22,15,100],[32,16,85],[42,15,70],[50,12,55]];
  for(const [d,r,pw] of steps){const cx=ox+fx*d*m,cz=oz+fz*d*m;
@@ -2863,7 +2881,7 @@ function animPenguin(dt,now){
  if(titleOn){P.tf=(P.tf===undefined?2:P.tf)-dt;if(P.tf<0){const k=-P.tf/.7;open+=Math.abs(Math.sin(k*Math.PI*2))*1.1;if(P.tf>-dt*1.5)ring(P.x,P.z,40,.6,0xffffff,.6);if(k>=1)P.tf=R2(2.5,5)}}
  pg.fl.rotation.z=.22-open-Math.max(0,sl)*.5;pg.fl.rotation.x=-1.9*sl;
  pg.fr.rotation.z=-.22+open+Math.max(0,sr)*.5;pg.fr.rotation.x=-1.9*sr;
- if(pg.lit){const b=P.bState,k=b==='charge'?Math.min(1,P.bCharge/(CHARGE_FULL*pg.def.charge)):b==='wind'?1:b==='jet'?Math.min(1,P.jetT/JET_TIME*1.15):b==='sweep'?.45:0;pg.litK+=(k-pg.litK)*Math.min(1,dt*(k>pg.litK?30:8));pg.lit.count=Math.round(pg.litN*pg.litK)}
+ if(pg.lit){const b=P.bState,k=b==='charge'?Math.min(1,P.bCharge/ST.chargeTime):b==='wind'?1:b==='jet'?Math.min(1,P.jetT/ST.jetTime*1.15):b==='sweep'?.45:0;pg.litK+=(k-pg.litK)*Math.min(1,dt*(k>pg.litK?30:8));pg.lit.count=Math.round(pg.litN*pg.litK)}
  P.blink-=dt;pg.eyes.scale.y=P.blink<0?.15:1;if(P.blink<-.12)P.blink=R2(2,4.5);
 }
 const tgt=new T.Vector3(0,23,144);let camCur=200,effPitch=.5;
@@ -3092,7 +3110,7 @@ const PAD=(()=>{
  return {btns,sync}})();
 function updateLocks(){PAD.sync();$('bE').hidden=!MODE.resBtn()}
 // a look has been earned (PENGUINS[k]). On the title page the card leads to LOOKS; in a game it says where to find it
-function showReward(k){if(cine){setTimeout(()=>showReward(k),500);return}const d=PENGUINS[k];$('rewA').textContent=d.prize;$('rewB').textContent='獲得造型：'+d.full;$('rewC').textContent=d.text;$('rewD').textContent=titleOn?'':'回到主畫面，從「造型」就能換上。';$('rewGo').hidden=!titleOn;$('rewNo').textContent=titleOn?'之後再說':'知道了';LOOKS.label();$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
+function showReward(k){if(cine){setTimeout(()=>showReward(k),500);return}const d=PENGUINS[k];$('rewA').textContent=d.prize;$('rewB').textContent='獲得造型：'+d.full;$('rewC').textContent=d.text;$('rewS').innerHTML=statHTML(k);$('rewD').textContent=titleOn?'':'回到主畫面，從「造型」就能換上。';$('rewGo').hidden=!titleOn;$('rewNo').textContent=titleOn?'之後再說':'知道了';LOOKS.label();$('rew').classList.add('show');[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'triangle',.09),i*100))}
 function unlockFx(m){
  if(!m.u){cleared=true;save()}
  // beat 1: let what just fell play out with no UI on top; beat 2: the reward; beat 3: the next mission
@@ -3396,9 +3414,9 @@ const LOOKS=(()=>{const box=$('looks'),L=$('lkList'),pics={};let on=false;
   const px=new Uint8Array(n*n*4);renderer.readRenderTargetPixels(rt,0,0,n,n,px);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);rt.dispose();
   scene.add(r);r.position.copy(keep[0]);r.rotation.y=keep[1];r.scale.copy(keep[2]);r.visible=keep[3];m.silMat.visible=keep[4];
   const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n);for(let y=0;y<n;y++)im.data.set(px.subarray((n-1-y)*n*4,(n-y)*n*4),y*n*4);g.putImageData(im,0,0);return pics[k]=c.toDataURL()}
- function draw(say){const own=skinsOwned();L.textContent='';for(const k in PENGUINS){const d=PENGUINS[k],ok=own.includes(k),b=document.createElement('button');b.className='lk'+(ok?'':' lock')+(k===skin?' on':'');b.dataset.k=k;b.setAttribute('aria-pressed',k===skin);
+ function draw(){const own=skinsOwned();L.textContent='';for(const k in PENGUINS){const d=PENGUINS[k],ok=own.includes(k),b=document.createElement('button');b.className='lk'+(ok?'':' lock')+(k===skin?' on':'');b.dataset.k=k;b.setAttribute('aria-pressed',k===skin);
    b.innerHTML='<img alt="" src="'+pic(k)+'">'+(ok?'':'<span class="bdg">'+UI_ICONS.lock+'</span>');b.append(ok?d.name:'？？？');if(!ok)b.setAttribute('aria-label','未取得的造型，'+d.how);b.onclick=()=>ok?wear(k):$('lkTx').textContent=d.how;L.appendChild(b)}
-  $('lkTx').textContent=say||pg.def.able}
+  $('lkTx').innerHTML=statHTML(skin)}
  function wear(k){if(k!==skin){setSkin(k);P.squash=-.6;pg.litK=1;ring(P.x,P.z,60,.6,0xffffff,.8);tone(520,780,.12,'triangle',.07)}draw();label()}
  function label(){$('mLookN').textContent=pg.def.name;$('mLookD').hidden=!skinsOwned().some(k=>!skinSeen.includes(k))}
  function open(){if(!titleOn||on)return;initAudio();on=true;setEl.hidden=true;for(const k of skinsOwned())if(!skinSeen.includes(k))skinSeen.push(k);skinSave();draw();label();document.body.classList.add('look');box.classList.remove('hide');$('lkGo').focus({preventScroll:true})}
@@ -3617,12 +3635,12 @@ function fmUse(n){const r=FM.stages[n]&&typeof FM.stages[n]==='object'?FM.stages
  FM.n=n;FREE.fish=Number.isFinite(f)?clamp(Math.floor(f),0,1e15):e&&e.fish0||0;
  for(const s of SKILLS){const v=sk[s.id]===undefined?NaN:+sk[s.id];FS[s.id]=Number.isFinite(v)?clamp(Math.floor(v),s.min,s.max):s.min}}
 const fmCan=a=>a==='jet'?FS.laser>=FREE_CFG.jetAt:FS[a]>0;
-function fmApply(){PS=FREE.active?1+FREE_CFG.sizeStep*FS.size:1;SPD=FREE.active?1+FREE_CFG.speedStep*FS.speed:1;
- let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n);setOrtho()}
+// skills changed (bought, or a stage loaded)
+function fmApply(){applyStats();let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n)}
 /* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
 // damage of one hit (hitOf descriptor; null = debris / explosions) to each voxel of b: the formula in FREE_CFG (DAMAGE)
 function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0,g=c.tierOf[k]+1-(b.prop?0:b.tough);
- return c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(2,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
+ return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(2,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
 // structure class of b (FREE_CFG STRUCTURE) and the HP of each of its voxels on layer y: hpBase^(tough-1), the ground layer x its class's `ground`
 const fmStruct=b=>FREE_CFG.struct[FREE_CFG.structOf[b.kind]||'normal'];
 // landmark durability (FREE_CFG LANDMARKS): a damage pool; one hit event takes its damage once (a two-block landmark is reached from both blocks)
@@ -3640,11 +3658,12 @@ const FREE_RULES=Object.assign({},MODE_BASE,{
  rank:a=>[FS[mvSk(a)],SKD[mvSk(a)].max],price:a=>(a=mvSk(a),{fish:SKD[a].cost(0),ok:FREE.canBuy(a).ok}),
  ready:a=>!(FCD[mvSk(a)]>0||FCD.any>0),
  cdFrac:a=>(a=mvSk(a),Math.min(1,Math.max(FCD[a]>0?FCD[a]/FCDmax[a]:0,FCD.any>0?FCD.any/FCDmax.any:0))),   // FCD: cooldowns left (FREE_CFG.cd)
- used(a){if(a==='jet')FCDmax.any=FCD.any=JET_TIME},   // the jet locks every move while it fires
- done(a){a=mvSk(a);FCDmax[a]=FCD[a]=(FREE_CFG.cd[a]||0)*(1-FREE_CFG.cdSpeed*FS.speed)},   // a move's cooldown starts when it ends
+ used(a){if(a==='jet')FCDmax.any=FCD.any=ST.jetTime},   // the jet locks every move while it fires
+ done(a){a=mvSk(a);FCDmax[a]=FCD[a]=(FREE_CFG.cd[a]||0)*ST.cooldown},   // a move's cooldown starts when it ends
  tier:()=>FS.power,
- lv:a=>1+FREE_CFG.moveStep[a]*Math.max(0,FS[mvSk(a)]-1),base:a=>FREE_CFG.mv1[a],
- slideW:()=>FREE_CFG.mv1.slide*(1+FREE_CFG.slideW*(FS.slide-1)),   // slide: narrower at Lv1, wider per level
+ grow(){const c=FREE_CFG,up=a=>1+c.moveStep[a]*Math.max(0,FS[mvSk(a)]-1),far=a=>c.mv1[a]*up(a);   // 體型, 移動速度 and the move levels. Damage grows inside fmDmg: it also depends on what is hit
+  return {size:1+c.sizeStep*FS.size,walk:1+c.speedStep*FS.speed,cooldown:1-c.cdSpeed*FS.speed,slapRange:far('slap'),jumpRange:far('jump'),laserRange:far('laser'),jetRange:far('jet'),
+   slideTime:up('slide'),slideWidth:c.mv1.slide*(1+c.slideW*(FS.slide-1))}},
  dmg:fmDmg,voxHP:fmVoxHP,onHit:fmOnHit,footing:b=>1-fmStruct(b).fall,   // every building is breakable: sturdier ones have more HP per voxel
  lmHP:fmLmHP,lmDmg:fmLmDmg,lmPool:true,
  onVox:fmVox,stubFalls:true,onTopple:fmTopple,onFreeze:fmFrost,   // pay per voxel; a building emptied or reduced to a stub counts as toppled
@@ -4065,7 +4084,7 @@ function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.acti
  $('tw').classList.add('hide');$('title').classList.add('hide');$('help').classList.add('hide');$('res').classList.add('hide');resOpen=false;setEl.hidden=true;$('sys').classList.remove('open');
  titleOn=false;document.body.classList.remove('title');document.body.classList.add('fm');
  resetSession();
- setMode(FREE_RULES);fmUse(n);FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;
+ fmUse(n);setMode(FREE_RULES);FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;
  cityMode=cfg.city;FMK.x=NaN;buildCity(cfg.seed);fmApply();fmRestore(n);FREE.stage.n=n;FREE.stage.name=cfg.name;if(FREE.stage.left===0&&!FM.cleared)FM.clearT=3;
  FM.vox=FM.bountyBase=0;for(const b of B){const f=fishFor(b,0);FM.vox+=f;if(!b.lm)FM.bountyBase+=f}
  FM.pool=FM.vox;for(const k in LM)FM.pool+=fmBounty(LM[k]);   // pool: what clearing the stage pays at 收益倍率 0 (voxels + bounties)
@@ -4074,7 +4093,7 @@ function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.acti
  started=true;MUS.on=true;everStarted=true;startIntro();if(iso){camYaw=yawT=Math.PI/4}else{camYaw=P.face+Math.PI;camPitch=.55;camDist=150}
  FU('show');emit()}
 function fmExit(toMap=true){if(!FREE.active)return;FU('closeAsk');if(FREE.stage.left===0&&!FM.cleared){fmFlush(true);fmCleared()}fmSave();setMode(STORY);FM.tok++;FM.paused=false;FM.clearT=0;started=false;resetSession();
- cityMode=CITY_STORY;fmApply();buildCity(STORY_SEED);everStarted=false;mood=0;
+ cityMode=CITY_STORY;buildCity(STORY_SEED);everStarted=false;mood=0;
  document.body.classList.remove('fm');document.body.classList.add('title');titleOn=true;$('title').classList.remove('hide');$('bR').hidden=false;$('bT').hidden=false;
  updateLocks();renderMission();FU('hide');renderTW();if(toMap)$('tw').classList.remove('hide');emit();if(FM.prize){const k=FM.prize;FM.prize=null;showReward(k)}}
 function fmCleared(){FM.cleared=true;FM.unlocked=Math.max(FM.unlocked,Math.min(3,FM.n+1));FM.prize=FM.n===1?'ice':null}
@@ -4120,8 +4139,8 @@ requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').hidden=true;$('tmode').hidden=false;FU('init');
 window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){return pg},get skin(){return skin},PENGUINS,skinsOwned,showReward,get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v,
  // free mode hooks
- FREE,FM,CFG:FREE_CFG,MODES:{MODE_BASE,STORY,FREE_RULES},CITIES,get MODE(){return MODE},get CITY(){return CITY},get B(){return B},get PS(){return PS},get SPD(){return SPD},get cityMode(){return cityMode},get started(){return started},get titleOn(){return titleOn},
- fmEnter,fmExit,fmSave,fishFor,FE,fmEvStart,fmUse,get nightK(){return nightK},get runT(){return runT},fmApply,fmFlush,fmPer,fmBounty,fall:b=>fmFall(b),crack:(b,id)=>fmCrack(b,id),FX,HB,LMS,LMF,LMN,mvR:a=>mvR(a),mvL:a=>mvL(a),get FCD(){return FCD},get FCDmax(){return FCDmax},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},get marker(){return marker},
+ FREE,FM,CFG:FREE_CFG,MODES:{MODE_BASE,STORY,FREE_RULES},CITIES,get MODE(){return MODE},get CITY(){return CITY},get B(){return B},get PS(){return PS},get ST(){return ST},BASE,applyStats,statList,get cityMode(){return cityMode},get started(){return started},get titleOn(){return titleOn},
+ fmEnter,fmExit,fmSave,fishFor,FE,fmEvStart,fmUse,get nightK(){return nightK},get runT(){return runT},fmApply,fmFlush,fmPer,fmBounty,fall:b=>fmFall(b),crack:(b,id)=>fmCrack(b,id),FX,HB,LMS,LMF,LMN,reach,get FCD(){return FCD},get FCDmax(){return FCDmax},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},get marker(){return marker},
  get sess(){return {seqTok,tdHold,shHold,tdQuick,flight,cine:!!cine,cineQ:cineQ.length,cineDoneQ:cineDoneQ.length,marker:marker.visible,radar:radarM.visible,beamKey,beamBtn,keysDown:Object.keys(keys).filter(k=>keys[k]),charge:!chargeEl.hidden,card:cardEl.classList.contains('show'),cardT,hintT,hint:hintEl.classList.contains('show'),hp:!hpEl.hidden,arrow:!arrowEl.hidden,enemies:enemies.length,baseEm:pg.mat.emissive.equals(BASE_EM),practice,
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},

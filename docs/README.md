@@ -8,7 +8,7 @@
 | [free-mode-stages-events.md](free-mode-stages-events.md) | 自由模式的關卡（各關獨立的經濟）與事件（通用事件、南部專屬事件） |
 | [ui.md](ui.md) | 介面：圖示、招式按鍵、左上面板、技能頁、地圖、選關、說明 |
 | [penguins.md](penguins.md) | 企鵝造型：成年、寶寶、冰晶的設計、取得方式與能力 |
-| [architecture.md](architecture.md) | 程式架構：模式規則 `MODE`、地圖資料 `CITY`、新增關卡要改哪裡 |
+| [architecture.md](architecture.md) | 程式架構：模式規則 `MODE`、企鵝的能力 `BASE`、地圖資料 `CITY`、新增關卡要改哪裡 |
 
 寫法慣例：
 
