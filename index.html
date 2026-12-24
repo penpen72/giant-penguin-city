@@ -301,7 +301,9 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
  .sb{height:34px;padding:0 9px;font-size:12px}
  #pad{transform:scale(.92);transform-origin:right bottom}
 }
-@media(prefers-reduced-motion:reduce){#msg.show{animation-duration:.01s}}
+/* less motion: the announcement stays put, it is still there to read */
+@keyframes popStill{0%,75%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#msg.show{animation-name:popStill}}
 /* ---------- free mode UI (fish counter, skill shop, stage-clear card) ---------- */
 /* Free mode UI (自由模式 征服台灣). Every selector starts with fu / Fu. Uses the game's CSS vars with fallbacks. */
 #fuHud,#fuShop,#fuClear,#fuSprite{--fuInk:var(--ink,#10243a);--fuCoral:var(--coral,#ff4d6d);--fuCoralD:#d93556;--fuLine:rgba(16,36,58,.14);font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--fuInk)}
@@ -385,12 +387,15 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 .fuInfo{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fuNm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .fuNm b{font-size:16px;font-weight:900;line-height:1.3}
-.fuPips{display:flex;gap:3px}
+.fuPips{display:flex;gap:2px;align-items:center}
 .fuPips i{display:block;width:8px;height:8px;border-radius:3px;background:#cfdde8}
+.fuPips i.ev{width:12px;border-radius:50%;height:12px;margin:-2px 0}
 .fuPips i.on{background:linear-gradient(#ffc247,#ff8a3d);box-shadow:0 1px 0 rgba(16,36,58,.25)}
 .fuDesc{font-size:12px;font-weight:500;line-height:1.4;opacity:.75}
 /* what a level gives: 「範圍 +15% → +30%」, one block per stat */
 .fuEff{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;font-weight:900;line-height:1.5;font-variant-numeric:tabular-nums}
+/* a narrow phone: what a level gives runs the full width under the name and the button */
+@media(max-width:480px){.fuSk{gap:4px 10px}.fuInfo{display:contents}.fuIc{grid-area:1/1/3/2}.fuNm{grid-area:1/2;align-self:end}.fuDesc{grid-area:2/2;align-self:start}.fuBuy{grid-area:1/3/3/4}.fuEff{grid-area:3/1/4/4;justify-content:space-between}.fuWhy{grid-area:4/1/5/4}}
 .fuEff span{white-space:nowrap}.fuEff small{margin-right:5px;font-size:12px;font-weight:700;opacity:.65}
 .fuEff u{margin:0 4px;text-decoration:none;opacity:.4}.fuEff em{font-style:normal;color:#d32a4c}
 .fuWhy{font-size:12px;font-weight:900;color:#c4402f}
@@ -585,7 +590,8 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
    <li>企鵝被大樓擋住時，會顯示粉紅色輪廓。</li></ul></div>
   <div class="hfree"><h2>自由模式</h2><ul>
    <li>打碎建築會拿到魚，用魚在「技能」解鎖招式、升級能力。技能買不完，挑你喜歡的路線升級。</li>
-   <li>招式按鍵的外圈是等級；外圈變金色，表示魚夠買了。</li>
+   <li>招式升到 4、7、10 級會進化，多一個新效果。</li>
+   <li>還沒解鎖的招式，按鍵上寫的是價格；外圈變金色就是魚夠了，按一下直接買。解鎖後外圈是等級，升級在「技能」頁。</li>
    <li>越堅固的建築血越厚，要多打幾下，打碎時給的魚也越多。</li>
    <li>左上角的小圓圈是正在發生的事件，外圈是剩下的時間。</li>
    <li>山會擋路；河和海可以直接涉水走過去。</li>
@@ -864,7 +870,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var info = el('div', 'fuInfo'), nm = el('div', 'fuNm');
     nm.appendChild(el('b', null, s.name));
     var pips = el('div', 'fuPips'); r.pips = [];
-    for (var i = 0; i < s.max; i++) { var p = el('i'); r.pips.push(p); pips.appendChild(p); }
+    for (var i = 0; i < s.max; i++) { var p = el('i', s.evo && s.evo[i + 1] ? 'ev' : ''); r.pips.push(p); pips.appendChild(p); }
     if (s.key && !coarse) nm.appendChild(el('kbd', null, s.key));
     nm.appendChild(pips);
     var desc = el('div', 'fuDesc', s.desc || '');
@@ -1126,7 +1132,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.14.2';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.15.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2428,7 +2434,7 @@ function blocksGeo(L){const b=new T.BoxGeometry(1,1,1),bp=b.attributes.position.
 // a ring of n blocks, radius 1: standing (faces +z) or lying on the ground (h: height, not scaled when only x and z are)
 const blockRing=(n,w,d)=>blocksGeo(Array.from({length:n},(_,k)=>{const a=k/n*6.2832;return [Math.cos(a),Math.sin(a),0,w,w,d,a]}));
 const groundRing=(n,w,h)=>blocksGeo(Array.from({length:n},(_,k)=>{const a=k/n*6.2832;return [Math.cos(a),Math.sin(a),0,w*.62,w,h,a]})).rotateX(-Math.PI/2);
-const PAL={gold:[0xfffbe0,0xffe680,0xffc21f,0xff8a1a],earth:[0xfff0cf,0xe3bf83,0xb98852,0x7d5b3d],ice:[0xd8f6ff,0x9fe6ff,0x3fbdf5,0x1583d4]};   // light to dark: a colour per move
+const PAL={gold:[0xfffbe0,0xffe680,0xffc21f,0xff8a1a],earth:[0xfff0cf,0xe3bf83,0xb98852,0x7d5b3d],ice:[0xd8f6ff,0x9fe6ff,0x3fbdf5,0x1583d4],ember:[0xfff3c4,0xffb52e,0xff6a1f,0xc9341a],deep:[0xc9f4ff,0x56cdf8,0x1f86e0,0x2a55c8]};   // light to dark: a colour per move
 const VFX=(()=>{
  const MAX=4000,ST=18,D=new Float32Array(MAX*ST),FR=Math.random,r=(a,b)=>a+FR()*(b-a),NO={};let n=0,over=0;
  // per cube: 0-2 position, 3-5 speed, 6 gravity, 7 drag, 8-10 size, 11 yaw, 12 pitch, 13 spin, 14 age (< 0: not yet), 15 life, 16 seconds to full size, 17 share of its life before it shrinks
@@ -2547,7 +2553,7 @@ const REQ={slap:1,jump:2,slide:3,laser:4,jet:5};
  MODE = the rules of the mode being played: STORY (below) or FREE_RULES (free module), both MODE_BASE plus overrides (same keys, same order).
  setMode(m) is the only writer of MODE and FREE.active (fmEnter / fmExit); it calls the old mode's leave() first. Shared code asks MODE, never
  FREE.active; what the loaded map is (layout, terrain, cars, map overlay) is city data: CITY (see CITIES). Hooks:
-  can(a) move unlocked? · lockMsg hint when not · rank(a) [level, max] of a move (null: moves have no levels) · price(a) {fish, ok: affordable} of a locked move (null: not for sale)
+  can(a) move unlocked? · locked(a) its button was pressed while it is not · rank(a) [level, max] of a move (null: moves have no levels) · form(a) 1 the plain move … 4 evolved three times · price(a) {fish, ok: affordable} of a locked move (null: not for sale)
   ready(a) off cooldown? · cdFrac(a) cooldown left 0..1 · used(a) move started · done(a) move ended (jump: landed)
   tier(t) toughness a move of story tier t breaks · grow() what the player has gained: {ability: multiplier} (see abilities) · blockHint ('' = none)
   skip(b,tier,debris,cx,cy,cz) true = destroySphere leaves b alone (before the bounding box; null = never)
@@ -2571,12 +2577,12 @@ const NOP=()=>{};
 // landmark durability = LMHP hits: each attack (at most one every .35 s) takes one and chips 40% of what it reaches, the last one brings it down
 function lmCount(b,hit,ev,cx,cz){const t=performance.now()/1000;if(t-b.lastHit>.35){b.lastHit=t;b.hp--;lmHit(b,cx,cz);return b.hp>0?.4:1}return 0}
 const MODE_BASE={
- can:a=>true,lockMsg:'',rank:a=>null,price:a=>null,ready:a=>true,cdFrac:a=>0,used:NOP,done:NOP,tier:t=>t,grow:()=>({}),blockHint:'',
+ can:a=>true,locked:NOP,rank:a=>null,form:a=>1,price:a=>null,ready:a=>true,cdFrac:a=>0,used:NOP,done:NOP,tier:t=>t,grow:()=>({}),blockHint:'',
  skip:null,dmg:null,voxHP:null,onHit:null,footing:()=>.55,lmHP:s=>LMHP[s.lm],lmDmg:lmCount,lmPool:false,onVox:null,stubFalls:false,onTopple:NOP,onFreeze:NOP,
  onKill:NOP,onBlast:NOP,onLand:NOP,onResume:NOP,leave:NOP,tick:NOP,guide:NOP,hudTick:NOP,hud:NOP,
  mood:()=>0,night:()=>0,musLv:()=>0,musWin:()=>false,resBtn:()=>false,mapStat:(left,tot)=>'',mapHard:false,mapLmDown:false,mapMarks:NOP};
 const STORY=Object.assign({},MODE_BASE,{
- can:a=>practice||stage>=REQ[a],lockMsg:'這一招還沒解鎖——完成左上角的任務',
+ can:a=>practice||stage>=REQ[a],locked:()=>hint('這一招還沒解鎖——完成左上角的任務'),
  tier:t=>(practice||stage>=6)?9:t,blockHint:'這棟太堅固了——需要更強的招式',
  skip(b,tier,debris,cx,cy,cz){   // too tough for the moves unlocked so far, behind the shield, the power-locked tower, the guarded gold tower
   if(b.tough>tier){if(b.lm==='gold'&&!shieldOn&&!debris){hint('金塔太堅固——只有蓄力冰光束打得動：按住「冰息」不放'+(iso?(isTouch?'；切到 3D 視角（右下「視角」鍵）更好瞄準':'；按 V 切到 3D 視角更好瞄準'):''),5);if(tier>0)btipT=4}return true}
@@ -2648,7 +2654,7 @@ document.querySelectorAll('.ab[data-a]').forEach(b=>{const a=b.dataset.a;
 
 const SLAP=.6,WIND=.14,SLIDE_CD=1.4,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FCD={slap:0,jump:0,slide:0,laser:0,any:0},FCDmax={slap:1,jump:1,slide:1,laser:1,any:1};   // free mode only: move cooldowns left (s), set by FREE_RULES.done / used (any: every move); never set outside free mode
-function act(a){if(!started||P.intro>0)return;if(!MODE.can(a)){hint(MODE.lockMsg);return}
+function act(a){if(!started||P.intro>0)return;if(!MODE.can(a)){MODE.locked(a);return}
  if(!MODE.ready(a))return;
  if(a==='jump'&&!P.air&&P.slide<=0){P.air=true;MODE.used('jump');P.vy=ST.jumpPower;P.squash=-.7;tone(220,520,.25,'square',.08);
   ring(P.x,P.z,45,.45,0xffffff,.6);for(let i=0;i<14;i++){const g=i/14*6.28,j=spawnDust(P.x+Math.sin(g)*10,1.5,P.z+Math.cos(g)*10,1.3);dV[j*3]=Math.sin(g)*30;dV[j*3+1]=R2(1,5);dV[j*3+2]=Math.cos(g)*30}}
@@ -2674,11 +2680,9 @@ function updatePenguin(dt){
    for(const sd of [-1,1]){spawnDecal(P.x+rx*sd*6-mx*6+R2(-1,1),P.z+rz*sd*6-mz*6+R2(-1,1),R2(3,5.5),R2(3,5.5),MR()*3,MR()<.5?'#e3f8ff':'#bfeaf7',3.2);
     spawnIce(P.x+rx*sd*9*PS,R2(1,4),P.z+rz*sd*9*PS,rx*sd*R2(14,32)-mx*10,R2(10,24),rz*sd*R2(14,32)-mz*10,1.3*PS,.7)}
    spawnIce(P.x-mx*12*PS+R2(-7,7)*PS,2,P.z-mz*12*PS+R2(-7,7)*PS,-mx*20+R2(-8,8),R2(14,30),-mz*20+R2(-8,8),2.4*PS,.6,50)}
-  // the bow wave: two sheets of water thrown aside, as wide as the slide hits
-  if(P.bowT<=0){P.bowT=.035;const w=PS*ST.slideWidth;for(const sd of [-1,1])for(let k=0;k<4;k++)VFX.cube(P.x+mx*(20-k*5)*PS+rx*sd*(4+k*4)*w,2+k*1.5,P.z+mz*(20-k*5)*PS+rz*sd*(4+k*4)*w,rx*sd*R2(30,52)*w+mx*34,R2(24,48),rz*sd*R2(30,52)*w+mz*34,R2(2.6,4.4)*w,.5,PAL.ice[k],{g:80,spin:3,hold:.35})}}
+  if(P.bowT<=0){P.bowT=.035;slideBow(mx,mz,rx,rz,MODE.form('slide'))}}
  else{if(P.sliding){P.sliding=false;MODE.done('slide');  // skid stop
-  const fx=Math.sin(P.face),fz=Math.cos(P.face);thump(110,.4);VFX.front(P.x,P.z,P.face,.8,20*PS,11*PS,3*PS,PAL.ice,.4,{run:9*PS,jag:.5});
-  }
+  slideStop(Math.sin(P.face),Math.cos(P.face),MODE.form('slide'))}
   const m=Math.min(1,Math.hypot(mx,mz));spd=m*ST.walk*(P.bState==='jet'?1/5:P.bState==='idle'?1:1/3);
   if(m>.05){mx/=m;mz/=m;if((!beamOn||iso)&&!(beamOn&&stick.on))P.face=angLerp(P.face,Math.atan2(mx,mz),Math.min(1,dt*(beamOn?3:10)))}}
  if(beamOn&&iso&&stick.on)P.face=angLerp(P.face,stick.f,Math.min(1,dt*12));
@@ -2696,7 +2700,7 @@ function updatePenguin(dt){
  if(P.slap>0){P.slap-=dt;if(!P.slapHit&&SLAP-P.slap>=WIND){P.slapHit=true;shockSlap(fx,fz)}if(P.slap<=0)MODE.done('slap')}
  P.hitT-=dt;
  if(P.hitT<=0){P.hitT=.06;const pw=8+spd*.7+(P.air?20:0);
-  if(P.slide>0)destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*ST.slideWidth,70,fx,fz,MODE.tier(2),false,hitOf('slide'));
+  if(P.slide>0)slideHits(fx,fz,MODE.form('slide'));
   else{const sy=13*PS,h=hitOf('stomp');   // walking stomp: same as story mode (scales with 體型 through PS)
    destroySphere(P.x+fx*2*PS,P.y+sy,P.z+fz*2*PS,15*PS,pw,fx,fz,MODE.tier(0),false,h);destroySphere(P.x,P.y+31*PS,P.z,11*PS,pw,fx,fz,MODE.tier(0),false,h)}}
  // ice breath: tap = bottom-to-top volley with delayed blasts; hold = charge, then a 3-second straight jet
@@ -2722,7 +2726,7 @@ function updateBreath(dt){
  if(!P.bState)P.bState='idle';
  if(!held)P.needRel=false;
  // a press that lands during the short cooldown still counts once the cooldown ends; one press = one shot
- if(held&&!P.needRel&&P.bState==='idle'&&P.bCd<=0&&MODE.ready('laser')){P.needRel=true;if(!MODE.can('laser'))hint(MODE.lockMsg);else if(!MODE.can('jet')||!MODE.ready('jet'))fireVolley();else{P.bState='charge';P.bCharge=0;P.bFull=false;if(isTouch&&!ev.aimTip){ev.aimTip=1;hint('按住的同時往任一方向拖曳，可以瞄準',4)}}}
+ if(held&&!P.needRel&&P.bState==='idle'&&P.bCd<=0&&MODE.ready('laser')){P.needRel=true;if(!MODE.can('laser'))MODE.locked('laser');else if(!MODE.can('jet')||!MODE.ready('jet'))fireVolley();else{P.bState='charge';P.bCharge=0;P.bFull=false;if(isTouch&&!ev.aimTip){ev.aimTip=1;hint('按住的同時往任一方向拖曳，可以瞄準',4)}}}
  prevBeam=held;
  const [ox,oy,oz]=beakPos();
  if(P.bState==='charge'){
@@ -2772,15 +2776,21 @@ let lastPop=0;
 function popSnd(v){if(!ac||muted)return;const t=ac.currentTime;if(t-lastPop<.022)return;lastPop=t;
  const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=R2(900,2600);f.Q.value=.8;
  const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f);f.connect(g);g.connect(master);s.start(t,MR()*1.5,.18)}
+/* the tap · L2 deeper blue, more chips (and holding the button charges the jet) · L3 every third blast blows a second time · L4 ice flowers open along the cut */
 // one blast of the chain; where it hits the ground a crystal shoots up and shatters a moment later, a second wave behind the first
-function shotFx(x,y,z,m){VFX.burst(x,y,z,12*m,6,PAL.ice,.27);for(let i=0;i<4;i++)streak(x,y,z,R2(18,32)*m,PAL.ice[i&1]);
+function shotFx(x,y,z,m,L){const C=L>1?PAL.deep:PAL.ice;VFX.burst(x,y,z,12*m,L>1?8:6,L>1?[PAL.ice[0],C[1],C[2],C[3]]:C,.27);for(let i=0;i<4;i++)streak(x,y,z,R2(18,32)*m,PAL.ice[i&1]);
  if(MR()<.4)VFX.hoop(x,y,z,15*m,PAL.ice[1],.16);
- if(y<2&&MR()<.7){const px=x+R2(-2,2)*m,pz=z+R2(-2,2)*m,h=R2(9,18)*m;VFX.pillar(px,pz,h,R2(2.6,3.8)*m,PAL.ice,.27);
-  after(.25,()=>{VFX.pop(px,h*.5,pz,11*m,PAL.ice[0],.1);for(let i=0;i<7;i++)spawnIce(px,h*R2(.1,1),pz,R2(-34,34),R2(6,34),R2(-34,34),1.5*m,.55,70)})}
- for(let i=0;i<4;i++)spawnIce(x,y,z,R2(-44,44),R2(10,52),R2(-44,44),1.4*m,.6,70)}
+ if(y<2&&MR()<.7){const px=x+R2(-2,2)*m,pz=z+R2(-2,2)*m,h=R2(9,18)*m*(L>1?1.25:1);VFX.pillar(px,pz,h,R2(2.6,3.8)*m,C,.27);
+  after(.25,()=>{VFX.pop(px,h*.5,pz,11*m,PAL.ice[0],.1);for(let i=0;i<7;i++)spawnIce(px,h*R2(.1,1),pz,R2(-34,34),R2(6,34),R2(-34,34),1.5*m,.55,70,L>1?C[i&3]:undefined)})}
+ for(let i=0;i<(L>1?6:4);i++)spawnIce(x,y,z,R2(-44,44),R2(10,52),R2(-44,44),1.4*m,.6,70,L>1?C[i&3]:undefined)}
+function iceHit(x,y,z,r,pow,h){iceTint=.75;destroySphere(x,y,z,r,pow,0,0,MODE.tier(2),false,h);iceTint=0}
+function iceShard(x,y,z,m,h){iceHit(x,y,z,10*m,50,h);VFX.burst(x,Math.max(y,4*m),z,10*m,7,PAL.deep,.28);VFX.hoop(x,y,z,14*m,PAL.ice[1],.18);popSnd(.45)}
+function iceFlower(x,z,m,h){for(let q=0;q<3;q++)for(let i=0;i<5+q*3;i++){const a=i/(5+q*3)*6.283+q,r=q*7*m;VFX.pillar(x+Math.sin(a)*r,z+Math.cos(a)*r,(34-q*9)*m*VFX.r(.8,1.1),(6-q)*m,PAL.deep,.6-q*.05,q*.04)}
+ after(.48,()=>{for(const y of [6,24])iceHit(x,y*m,z,20*m,70,h);VFX.burst(x,14*m,z,20*m,30,PAL.deep,.42);for(let i=0;i<30;i++)spawnIce(x+VFX.r(-12,12)*m,VFX.r(4,30)*m,z+VFX.r(-12,12)*m,VFX.r(-46,46),VFX.r(8,44),VFX.r(-46,46),2*m,.8,70,PAL.ice[i&3]);
+  shake=Math.min(3,shake+.6);punch=1;thump(85,.6);popSnd(.7)})}
 function detonate(x,y,z,h){
- iceTint=.75;destroySphere(x,y,z,6*reach('laser'),46,0,0,MODE.tier(2),false,h||hitOf('laser'));iceTint=0;
- shotFx(x,y,z,reach('laser'));
+ iceHit(x,y,z,6*reach('laser'),46,h);
+ shotFx(x,y,z,reach('laser'),MODE.form('laser'));
  if(MR()<.35)spawnDust(x,y,z,1.4);if(y<2)spawnDecal(x,z,R2(5,8),R2(5,8),MR()*3,'#dff6ff',6);
  shake=Math.min(2.6,shake+.12);punch=Math.max(punch,.25);popSnd(.55);
 }
@@ -2814,6 +2824,11 @@ function updateSweep(dt,ox,oy,oz,now){
   const pts=P.swPts,GAP=CHAIN,D0=.05,h=hitOf('laser');   // one tap = one hit event: overlapping blasts damage a voxel once
   pts.forEach((p,i)=>{after(D0+i*GAP,()=>{if(p.sg!==null)CUT.off(p.sg);detonate(p.x,p.y,p.z,h)});
    const q=pts[i+1];if(q&&Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<16)after(D0+(i+.5)*GAP,()=>VFX.burst((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2,9*reach('laser'),2,PAL.ice,.22))});   // looks only: a half step between two blasts
+  const L=MODE.form('laser');
+  if(L>2){const h=hitOf('laser','shard');pts.forEach((p,i)=>{if(i%3===1)after(D0+i*GAP+.2,()=>iceShard(p.x,p.y,p.z,reach('laser'),h))})}
+  if(L>3){const h=hitOf('laser','flower');const at=[];for(const far of [42,84,126]){let k=-1,bd=16;pts.forEach((p,i)=>{const q=Math.abs(Math.hypot(p.x-ox,p.z-oz)-far*reach('laser'));if(q<bd){bd=q;k=i}});if(k>=0)at.push(k)}
+   if(!at.length&&pts.length)at.push(pts.length-1);   // a wall right in front: the cut is short, one flower at its end
+   for(const k of at)after(D0+k*GAP+.12,()=>iceFlower(pts[k].x,pts[k].z,reach('laser')*.8,h))}
   if(pts.length){const e=pts[pts.length-1];
    after(D0+pts.length*GAP+.03,()=>{const m=reach('laser');VFX.burst(e.x,e.y,e.z,20*m,30,PAL.ice,.4);VFX.hoop(e.x,e.y,e.z,40*m,PAL.ice[1],.26);VFX.hoop(e.x,e.y,e.z,24*m,PAL.ice[2],.2);for(let i=0;i<18;i++)streak(e.x,e.y,e.z,R2(24,44)*m);screenFlash(.18);
     shake=Math.min(3,shake+.9);punch=1;hitStop=.06;thump(80,.8);lastCrash=0;crashSnd(.7,1400,.7)})}}
@@ -2821,7 +2836,7 @@ function updateSweep(dt,ox,oy,oz,now){
 function updateBolts(dt){
  CUT.update(dt);
 }
-/* --- hold: charged straight jet for 3 seconds --- */
+/* --- hold: charged straight jet for 3 seconds (from L2 of the breath) · L3 a double spiral winds round it and it hits wider · L4 wider still, crystals grow along it --- */
 const WIND_T=.5,PREP_T=0;let btipT=0,goldNear=false;
 function beginWind(c){P.bState='wind';P.windT=WIND_T;P.windC=c;tone(420,1900,WIND_T,'sawtooth',.06);ring(P.x,P.z,90,.4,0xbff8ff,.8)}
 function startJet(c){MODE.used('jet');
@@ -2838,7 +2853,7 @@ function updateJet(dt,ox,oy,oz,now){
  const jm=reach('jet');let len=260*jm;const hits=[];let lastH=-99;
  for(let t=4;t<260*jm;t+=2){const x=ox+dx*t,y=oy+dy*t,z=oz+dz*t;if(y<.5){len=t;hits.push(x,.5,z);break}
   if(t-lastH>=6&&(solidAt(x,y,z)||enemyAt(x,y,z))){hits.push(x,y,z);lastH=t}}
- const rad=(3+4*pw)*fade*jm,wob=1+Math.sin(now*.06)*.12;
+ const L=MODE.form('laser'),rad=(3+4*pw)*fade*jm,wob=1+Math.sin(now*.06)*.12;
  V.set(ox+dx*len,oy+dy*len,oz+dz*len);for(const m of [beam,beamCore,beamGlow]){m.position.set(ox,oy,oz);m.lookAt(V)}
  beam.scale.set(rad*wob,rad*wob,len);beamCore.scale.set(rad*.45,rad*.45,len);beamGlow.scale.set(rad*2.2*wob,rad*2.2*wob,len);
  beakGlow.visible=true;beakGlow.position.set(ox,oy,oz);beakGlow.scale.setScalar(rad*.9+Math.sin(now*.05)*.5);beakGlow.rotation.set(now*.01,now*.014,0);
@@ -2846,51 +2861,87 @@ function updateJet(dt,ox,oy,oz,now){
   const rs=rad*(1.25+u*.5)*Math.min(1,(1-u)*4);m.scale.set(rs,rs,rs);m.rotateZ(now*.004+k);m.visible=true}
  beam.visible=beamCore.visible=beamGlow.visible=true;
  flash.visible=true;flash.position.copy(V);flash.rotation.set(now*.02,now*.027,0);flash.scale.setScalar(rad*(1.2+MR()*.6));
- P.tipT=(P.tipT||0)-dt;if(P.tipT<=0){P.tipT=.05;VFX.burst(V.x,V.y,V.z,rad*2.6,7,PAL.ice,.34)}
+ P.tipT=(P.tipT||0)-dt;if(P.tipT<=0){P.tipT=.05;VFX.burst(V.x,V.y,V.z,rad*2.6*(L>3?1.35:1),L>3?11:7,L>2?PAL.deep:PAL.ice,.34);
+  if(L>2)for(let k=0;k<14;k++){const d=(k+.5)/14*Math.min(len,190*jm)+(now*.12%13),a=d*.085+now*.012+(k&1)*3.14,r=rad*1.55,ux=Math.cos(a)*r,uy=Math.sin(a)*r;VFX.cube(ox+dx*d+dz*ux,Math.max(1,oy+dy*d+uy),oz+dz*d-dx*ux,dx*60,0,dz*60,rad*.5,.16,PAL.deep[k&1?0:3],{grow:0,yaw:a,hold:.3})}
+  if(L>3){const d=VFX.r(14,Math.min(len,190*jm)),w=rad*VFX.r(1.5,2.6)*(P.jetSd=-(P.jetSd||1));VFX.pillar(ox+dx*d+dz*w,oz+dz*d-dx*w,VFX.r(12,26)*PS,4*PS,PAL.deep,.7)}}
  for(let i=0;i<6;i++){const t=R2(10,len);spawnIce(ox+dx*t+R2(-rad,rad),oy+dy*t+R2(-rad,rad),oz+dz*t+R2(-rad,rad),R2(-14,14),R2(-8,12),R2(-14,14),(i?.3:.5)*rad,.5,14)}
  shake=Math.max(shake,.7*fade);punch=Math.max(punch,.45*fade);bodyGlow(.25,.55,.85);
  setHum(true,70,.11*fade);
  P.jetTick-=dt;
  if(P.jetTick<=0&&fade>.2){P.jetTick=.05;iceTint=.75;const h=hitOf('jet');
-  for(let i=0;i<hits.length&&i<36;i+=3)destroySphere(hits[i],hits[i+1],hits[i+2],rad+1.2,40+30*pw,dx,dz,MODE.tier(3),false,h);
+  for(let i=0;i<hits.length&&i<36;i+=3)destroySphere(hits[i],hits[i+1],hits[i+2],(rad+1.2)*(1+.3*Math.max(0,L-2)),40+30*pw,dx,dz,MODE.tier(3),false,h);
   iceTint=0;if(hits.length){const i=hits.length-3;spawnDust(hits[i],hits[i+1],hits[i+2],1.4);
    if(hits[i+1]<1)spawnDecal(hits[i]+R2(-3,3),hits[i+2]+R2(-3,3),R2(6,11),R2(6,11),MR()*3,MR()<.5?'#e3f8ff':'#cdeffa',6)}}
  if(P.jetT<=0){P.bState='idle';P.bCd=.4;beamVis(false);setHum(false);MODE.done('jet')}
 }
 
-// ground pound: crater, cracks, rings of rock, stones thrown up, then an aftershock
+/* Evolutions. Every level makes a move a little stronger; at three levels (SKILLS[].evo) it evolves and does something new from then on. L = MODE.form(move):
+ 1 the plain move … 4 all three. An evolution is a hit of its own (hitOf part, damage in FREE_CFG.dmg) with its look beside it: what is drawn also hits. */
+// ground pound: crater, cracks, rings of rock, stones thrown up, then an aftershock · L2 stones land all around · L3 the ground heaves again · L4 a ring of stone pillars
 function groundPound(){
- const x=P.x,z=P.z,m=reach('jump');P.squash=1;MODE.done('jump');
+ const x=P.x,z=P.z,m=reach('jump'),L=MODE.form('jump');P.squash=1;MODE.done('jump');
+ const rim=h=>{for(let i=0;i<12;i++){const g=i/12*6.28;destroySphere(x+Math.sin(g)*36*m,3,z+Math.cos(g)*36*m,9*m,40,Math.sin(g),Math.cos(g),MODE.tier(1),false,h)}};
  destroySphere(x,1,z,25*m,48,0,0,MODE.tier(1),false,hitOf('jump'));
- poundFx(x,z,m);
+ poundFx(x,z,m,L);
  cracks(x,z,38*m,11);
  for(let i=0;i<20;i++){const g=MR()*6.28,r=R2(4,20);spawnRock(x+Math.sin(g)*r,1.5,z+Math.cos(g)*r,Math.sin(g)*R2(8,26),R2(28,55),Math.cos(g)*R2(8,26),MR()<.5?'#5b606e':'#8b8f99')}
  shake=Math.min(3.5,shake+2.4);punch=1;hitStop=.1;screenFlash(.3);
  thump(85,1);rumble(.9);lastCrash=0;crashSnd(.8,900,1.1);
- after(.13,()=>{const h=hitOf('jump','ring');for(let i=0;i<12;i++){const g=i/12*6.28;destroySphere(x+Math.sin(g)*36*m,3,z+Math.cos(g)*36*m,9*m,40,Math.sin(g),Math.cos(g),MODE.tier(1),false,h)}
+ after(.13,()=>{rim(hitOf('jump','ring'));
   hitCars(x,1,z,62*m,18);shake=Math.min(3.5,shake+1);thump(60,.6)});
+ if(L>1){const h=hitOf('jump','stone'),n=9,t=.5,g=320;for(let i=0;i<n;i++){const a=(i+MR()*.7)/n*6.283,d=R2(50,60)*m,sx=Math.sin(a),sz=Math.cos(a),X=x+sx*d,Z=z+sz*d;
+   for(let k=0;k<2;k++)VFX.cube(x+sx*8*m,6*PS,z+sz*8*m,sx*(d-8*m)/t,(g*t*t/2-6*PS)/t,sz*(d-8*m)/t,(6-k*2)*PS,t,PAL.ember[1+k],{g,spin:7,hold:.98,dl:k*.03});
+   after(t,()=>{destroySphere(X,3,Z,10*m,40,sx,sz,MODE.tier(1),false,h);VFX.burst(X,3*PS,Z,8*m,8,PAL.ember,.3);spawnDust(X,3,Z,1.4)})}
+  after(t,()=>{shake=Math.min(3.5,shake+.5);popSnd(.6)})}
+ if(L>2)after(.3,()=>{const h=hitOf('jump','quake'),E=PAL.ember;destroySphere(x,1,z,25*m,48,0,0,MODE.tier(1),false,h);rim(h);
+  [[20,13,0],[35,11,.06]].forEach(([r,q,dl])=>VFX.front(x,z,0,Math.PI,r*m,q*PS,3.8*PS,[E[0],E[1],E[2]],.42,{dl,run:3*m,gap:1.4,jag:.5}));shake=Math.min(3.5,shake+1.4);punch=1;thump(70,.9);rumble(.5)});
+ if(L>3){const h=hitOf('jump','wall'),n=16,R=56*m,K=PAL.earth;after(.2,()=>{thump(95,.8);crashSnd(.6,700,.6)});
+  for(let i=0;i<n;i++){const a=i/n*6.283,sx=Math.sin(a),sz=Math.cos(a),X=x+sx*R,Z=z+sz*R,q=R2(20,30)*PS;VFX.pillar(X,Z,q,7*PS,[K[3],K[2],K[1]],.62,.2);
+   after(.22,()=>{for(const [y,r] of [[6,10],[22,8]])destroySphere(X,y*PS,Z,r*m,60,sx,sz,MODE.tier(1),false,h)});
+   after(.8,()=>{VFX.pop(X,q*.5,Z,8*PS,K[1],.09);for(let k=0;k<4;k++)spawnIce(X,q*VFX.r(.2,1),Z,VFX.r(-26,26),VFX.r(8,30),VFX.r(-26,26),2.2*PS,.6,80,K[1+k%3])})}}
 }
-// short-range shockwave: a cone of blasts in front, strongest up close
+// short-range shockwave: a cone of blasts in front, strongest up close · L2 the cone opens wider · L3 a second wave · L4 it blows up along its far edge
 function shockSlap(fx,fz){
- const s=P.slapSide*4*PS,ox=P.x-fz*s,oz=P.z+fx*s,m=reach('slap'),h=hitOf('slap');
+ const s=P.slapSide*4*PS,ox=P.x-fz*s,oz=P.z+fx*s,m=reach('slap'),h=hitOf('slap'),L=MODE.form('slap'),f=Math.atan2(fx,fz),y=P.y;
  P.x=clamp(P.x+fx*5,-HALF-70,HALF+70);P.z=clamp(P.z+fz*5,-HALF-70,HALF+70);   // lunge
- const steps=[[12,13,110],[22,15,100],[32,16,85],[42,15,70],[50,12,55]];
- for(const [d,r,pw] of steps){const cx=ox+fx*d*m,cz=oz+fz*d*m;
-  destroySphere(cx,P.y+4*PS,cz,r*m,pw,fx,fz,MODE.tier(1),false,h);           // knock out the base so towers fall away
-  destroySphere(cx,P.y+18*PS,cz,(r+1)*m,pw,fx,fz,MODE.tier(1),false,h);
-  destroySphere(cx,P.y+34*PS,cz,(r-2)*m,pw*.8,fx,fz,MODE.tier(1),false,h);
- }
- slapFx(ox,oz,Math.atan2(fx,fz),m);shake=Math.min(3.5,shake+1.4);punch=1;hitStop=.09;
+ const col=(dx,dz,d,r,pw,h)=>{const cx=ox+dx*d*m,cz=oz+dz*d*m;
+  destroySphere(cx,y+4*PS,cz,r*m,pw,dx,dz,MODE.tier(1),false,h);           // knock out the base so towers fall away
+  destroySphere(cx,y+18*PS,cz,(r+1)*m,pw,dx,dz,MODE.tier(1),false,h);
+  destroySphere(cx,y+34*PS,cz,(r-2)*m,pw*.8,dx,dz,MODE.tier(1),false,h)};
+ const wave=h=>{for(const [d,r,pw] of [[12,13,110],[22,15,100],[32,16,85],[42,15,70],[50,12,55]]){col(fx,fz,d,r,pw,h);
+  if(L>1&&d>12&&d<50)for(const a of [f-.6,f+.6])col(Math.sin(a),Math.cos(a),d,r,pw,h)}};
+ wave(h);
+ slapFx(ox,oz,f,m,L);shake=Math.min(3.5,shake+1.4);punch=1;hitStop=.09;
  thump(130,1);tone(1800,90,.25,'square',.12);lastCrash=0;crashSnd(.9,2400,.9);
+ if(L>2)after(.17,()=>{const E=PAL.ember;wave(hitOf('slap','wave'));[[20,19,1.15],[35,16,.95],[50,12,.7]].forEach(([r,q,arc],i)=>VFX.front(ox,oz,f,arc,r*m,q*PS,3*PS,[E[0],E[2],E[3]],.34,{dl:i*.045,run:6*m}));shake=Math.min(3.5,shake+.9);punch=1;thump(105,.8)});
+ if(L>3){const h=hitOf('slap','edge'),G=PAL.gold,E=PAL.ember;[0,-.5,.5].forEach((a,i)=>after(.27+i*.07,()=>{const sx=Math.sin(f+a),sz=Math.cos(f+a),X=ox+sx*54*m,Z=oz+sz*54*m;
+   for(const [q,r] of [[9,16],[26,13]])destroySphere(X,y+q*PS,Z,r*m,80,sx,sz,MODE.tier(1),false,h);
+   VFX.burst(X,10*PS,Z,14*m,18,[G[0],G[1],E[1],E[2]],.4);VFX.front(X,Z,0,Math.PI,9*m,18*PS,3.2*PS,[G[0],E[1],E[2]],.42,{run:3*m,jag:.5});if(!i)VFX.hoop(X,10*PS,Z,17*m,G[1],.26);
+   for(let k=0;k<6;k++)VFX.spark(X,8*PS,Z,VFX.r(16,28)*m,G[k%3]);shake=Math.min(3.5,shake+.5);thump(90,.7);popSnd(.7)}))}
 }
-// three gold arcs, each further out, to the end of the reach (62 x m); a star of slivers at the flipper
-function slapFx(x,z,f,m){const s=PS,fx=Math.sin(f),fz=Math.cos(f),y=P.y+16*s;
- [[23,26,.85],[39,21,.6],[55,14,.42]].forEach(([r,h,arc],q)=>VFX.front(x,z,f,arc,r*m,h*s,3.3*s,[PAL.gold[q?1:0],PAL.gold[2],PAL.gold[2+(q>0)]],.36,{dl:q*.045,run:5*m}));
- for(let i=0;i<9;i++)VFX.spark(x+fx*18*s,y,z+fz*18*s,R2(16,28)*m,PAL.gold[i%3]);
- for(let i=0;i<14;i++){const a=f+R2(-.7,.7),v=R2(40,90)*m;spawnIce(x+Math.sin(a)*14*s,R2(4,26)*s,z+Math.cos(a)*14*s,Math.sin(a)*v,R2(4,34),Math.cos(a)*v,1.5*s,.6,60,PAL.gold[1+i%3])}}
-// three rings of rock thrown up: the crater's edge, the edge of the hit (25 x m), the aftershock (45 x m)
-function poundFx(x,z,m){const s=PS;[[13,13,0],[27,10,.05],[43,7,.13]].forEach(([r,h,dl],q)=>VFX.front(x,z,0,Math.PI,r*m,h*s,3.4*s,[PAL.earth[0],PAL.earth[1+(q>0)],PAL.earth[3-(q<1)]],.5,{dl,run:2.5*m,gap:1.55,jag:.55}));
- ring(x,z,120*m,.5,PAL.earth[0],.8,.08)}
+// three gold arcs, each further out, to the end of the reach (62 x m); a star of slivers at the flipper · evolved: wider arcs with glowing tips
+function slapFx(x,z,f,m,L){const s=PS,fx=Math.sin(f),fz=Math.cos(f),y=P.y+16*s,G=PAL.gold,E=PAL.ember,hot=L>1;
+ [[23,26,.85],[39,21,.6],[55,14,.42]].forEach(([r,h,arc],q)=>VFX.front(x,z,f,arc*(hot?1.4:1),r*m,h*s,3.3*s,hot&&q?[G[1],E[1],E[2]]:[G[q?1:0],G[2],G[2+(q>0)]],.36,{dl:q*.045,run:5*m}));
+ for(let i=0;i<(hot?15:9);i++)VFX.spark(x+fx*18*s,y,z+fz*18*s,R2(16,28)*m,(hot&&i&1?E:G)[i%3]);
+ for(let i=0;i<(hot?28:14);i++){const a=f+R2(-.7,.7),v=R2(40,90)*m;spawnIce(x+Math.sin(a)*14*s,R2(4,26)*s,z+Math.cos(a)*14*s,Math.sin(a)*v,R2(4,34),Math.cos(a)*v,1.5*s,.6,60,(hot?E:G)[1+i%3])}}
+// three rings of rock thrown up: the crater's edge, the edge of the hit (25 x m), the aftershock (45 x m) · evolved: the inner rock glows
+function poundFx(x,z,m,L){const s=PS,K=PAL.earth,E=PAL.ember,hot=L>1;[[13,13,0],[27,10,.05],[43,7,.13]].forEach(([r,h,dl],q)=>VFX.front(x,z,0,Math.PI,r*m,h*s,3.4*s,hot&&q<2?[q?K[0]:E[0],E[1+q],q?K[3]:E[2]]:[K[0],K[1+(q>0)],K[3-(q<1)]],.5,{dl,run:2.5*m,gap:1.55,jag:.55}));
+ ring(x,z,120*m,.5,K[0],.8,.08)}
+/* belly slide · L2 a wave breaks to both sides · L3 crystals spring up in the wake and burst · L4 a wedge of ice rides in front and smashes when the slide ends */
+function slideHits(fx,fz,L){const w=PS*ST.slideWidth;
+ destroySphere(P.x+fx*13*PS,P.y+8*PS,P.z+fz*13*PS,16*PS*ST.slideWidth,70,fx,fz,MODE.tier(2),false,hitOf('slide'));
+ if(L>1){const h=hitOf('slide','surf');for(const sd of [-1,1])destroySphere(P.x+fx*5*PS+fz*sd*21*w,6*PS,P.z+fz*5*PS-fx*sd*21*w,10*w,50,fz*sd,-fx*sd,MODE.tier(2),false,h)}
+ if(L>3)destroySphere(P.x+fx*36*PS,9*PS,P.z+fz*36*PS,16*w,70,fx,fz,MODE.tier(2),false,hitOf('slide','wedge'))}
+// the bow wave: two sheets of water thrown aside, as wide as the slide hits
+function slideBow(mx,mz,rx,rz,L){const w=PS*ST.slideWidth,up=L>1?1.35:1,C=L>1?PAL.deep:PAL.ice;
+ for(const sd of [-1,1])for(let k=0;k<4;k++)VFX.cube(P.x+mx*(20-k*5)*PS+rx*sd*(4+k*4)*w,2+k*1.5,P.z+mz*(20-k*5)*PS+rz*sd*(4+k*4)*w,rx*sd*R2(30,52)*w+mx*34,R2(24,48)*up,rz*sd*R2(30,52)*w+mz*34,R2(2.6,4.4)*w*up,.5,C[k],{g:80,spin:3,hold:.35});
+ if(L>2&&(P.bowN=(P.bowN||0)+1)%3===0){const X=P.x-mx*14*PS,Z=P.z-mz*14*PS,h=P.wakeHit||(P.wakeHit=hitOf('slide','wake'));
+  for(const sd of [-1,1])for(let k=0;k<2;k++)VFX.pillar(X+rx*sd*(5+k*6)*w,Z+rz*sd*(5+k*6)*w,VFX.r(11,19)*PS,3.6*PS,C,.47);
+  after(.45,()=>{destroySphere(X,6*PS,Z,14*w,50,0,0,MODE.tier(2),false,h);for(const sd of [-1,1])for(let k=0;k<2;k++)VFX.burst(X+rx*sd*(5+k*6)*w,(6+k*5)*PS,Z+rz*sd*(5+k*6)*w,4.2*w,6,[C[0],C[1],C[2],C[3]],.3);popSnd(.4)})}
+ if(L>3)for(let k=0;k<7;k++){const j=Math.abs(k-3),o=(k-3)*5*PS,d=(50-j*6)*PS;for(let l=0;l<3-(j>1);l++)VFX.cube(P.x+mx*d+rx*o,(3.5+l*6)*PS,P.z+mz*d+rz*o,mx*ST.slideSpeed,0,mz*ST.slideSpeed,(7-l)*PS,.075,C[(k+l)%3],{grow:0,yaw:P.face+l*.4,hold:.7})}}   // the body lies 40 long: the wedge rides ahead of the beak
+function slideStop(fx,fz,L){P.wakeHit=null;thump(110,.4);VFX.front(P.x,P.z,P.face,.8,20*PS,(L>1?15:11)*PS,3*PS,L>1?PAL.deep:PAL.ice,.4,{run:9*PS,jag:.5});
+ if(L>3){const X=P.x+fx*36*PS,Z=P.z+fz*36*PS,w=PS*ST.slideWidth,C=PAL.deep;destroySphere(X,10*PS,Z,20*w,90,fx,fz,MODE.tier(2),false,hitOf('slide','smash'));
+  VFX.burst(X,9*PS,Z,16*w,24,C,.4);VFX.hoop(X,9*PS,Z,22*w,PAL.ice[1],.25);for(let i=0;i<7;i++)VFX.pillar(X+VFX.r(-14,14)*w,Z+VFX.r(-14,14)*w,VFX.r(14,26)*PS,4*PS,C,.6);shake=Math.min(3.5,shake+1.6);punch=1;hitStop=.06;crashSnd(.7,2000,.7)}}
 function animPenguin(dt,now){
  P.walk+=P.speed*dt*.22;
  const amp=Math.min(1,P.speed/25)*(P.air||P.slide>0?0:1),sw=Math.sin(P.walk);
@@ -3181,7 +3232,7 @@ const PAD=(()=>{
  function sync(){for(const p of btns){const ok=MODE.can(p.move),r=MODE.rank(p.move),sale=ok?null:MODE.price(p.move),st=[ok,r,sale&&sale.fish,sale&&sale.ok].join();
   if(st===p.st)continue;p.st=st;const can=!!sale&&sale.ok;
   p.b.classList.toggle('lock',!ok);p.b.classList.toggle('can',can);p.txt.textContent=sale?fmtFish(sale.fish):p.name;
-  p.b.setAttribute('aria-label',p.name+(ok?r?'，等級 '+r[0]:'':sale?'，未解鎖，'+fmtFish(sale.fish)+' 條魚':'，未解鎖'));
+  p.b.setAttribute('aria-label',p.name+(ok?r?'，等級 '+r[0]:'':sale?'，未解鎖，'+fmtFish(sale.fish)+' 條魚'+(can?'，按一下購買':''):'，未解鎖'));
   p.b.style.setProperty('--ring',can?'#ffc928':!ok?'#c9d5e1':r?ring(r[0],r[1]):'var(--c)')}}
  return {btns,sync}})();
 function updateLocks(){PAD.sync();$('bE').hidden=!MODE.resBtn()}
@@ -3580,15 +3631,16 @@ const FREE_CFG={
  //  bounty base) + 10,643 landmark voxels x 10 = 5,961,319, + 9 bounties 1,932,112 = pool 7,893,431 fish. 5..6 are placeholders for stages 2/3.
  vox:[0,10,40,160,600,2500,10000],propVox:3,lmVox:10,
  incomeStep:.1,                 // 收益倍率: +10% fish per voxel per level
- frostBonus:300,                // 冰封獎勵: fish per frozen plot = frostBonus * level * stage number (not multiplied by income)
+ frostBonus:200,                // 冰封獎勵: fish per frozen plot = frostBonus * level * stage number (not multiplied by income)
  flushMs:100,                   // voxel fish are banked (FREE.fish, FREE.on listeners, the "+n" pop) at most this often
  // STRENGTH (free mode only; story mode keeps its own numbers). Ranges: Lv1 = story size; 體型 / move levels 2+ make them bigger
  mv1:{slap:1,jump:1,slide:1,laser:1,jet:1}, // Lv1 range/size factor of each move (story = 1)
- moveStep:{slap:.15,jump:.15,slide:.2,laser:.15,jet:.15},slideW:.2,   // every move level above 1: range + moveStep (slide: distance + moveStep, width + slideW)
+ moveStep:{slap:.05,jump:.05,slide:.07,laser:.05,jet:.05},slideW:.07,   // every move level above 1: range + moveStep (slide: distance + moveStep, width + slideW)
  // DAMAGE (DAMAGE_SPEC.md): every voxel has hpBase^(tough-1) HP (props and tough <= 1: 1). One hit takes from each voxel it reaches
- //  dmg[k] x (1 + dmgStep x (move Lv - 1)) x 2^(破壞力 - 1) x penetration; penetration = 1 while tough <= tierOf[k] + 1, x penBase per level above.
- //  k = the hit's part if it has one (the ground pound's 'ring'), else its move. stomp / slide / jet: per tick (.06 / .06 / .05 s); laser: per blast point
- hpBase:4,dmgStep:.5,penBase:.5,
+ //  dmg[k] x (1 + dmgStep x (move Lv - 1)) x powStep^(破壞力 - 1) x penetration; penetration = 1 while tough <= tierOf[k] + 1, x penBase per level above.
+ //  k = the hit's part if it has one (the ground pound's 'ring', the evolutions: see EVOLUTIONS), else its move; a part without a tierOf has its move's.
+ //  stomp / slide / jet: per tick (.06 / .06 / .05 s); laser: per blast point
+ hpBase:4,dmgStep:.12,powStep:1.5,penBase:.5,
  // STRUCTURE: how a building of each kind stands. Every voxel has `hp` x the HP above (all layers: a ground-only bonus was bypassed
  //  when a hit cut the layer above); it topples once its ground layer (layer 0, b.ground) has lost `fall` of its voxels (or the whole building is down to 25%). structOf: kind -> class, any other kind is normal.
  //  The structure HP multiplier is extra work, not extra fish: fish per voxel stays vox[tough]. Landmarks (b.hp0) keep their hit-count durability.
@@ -3600,7 +3652,8 @@ const FREE_CFG={
  //  (lmChip of the voxels it reaches, at most every .35 s, while more than lmKeep of the landmark stands); at 2/3 and 1/3 of the pool a part
  //  breaks off (LMS), at 0 it collapses (LMF): every voxel left pays lmVox, plus one bounty, lmBounty[size] x the stage's non-landmark voxel pool (FM.bountyBase).
  //  pool = lmDps[tough] x lm[k].secs. lmDps = damage per second that the build a player is expected to bring to a landmark of that toughness
- //  deals attacking it non-stop (a bot walking at it and firing every move when ready, arch/lm/lm_time.py, game seconds):
+ //  deals attacking it non-stop (a bot walking at it and firing every move when ready, arch/lm/lm_time.py, game seconds; move levels as
+ //  they were then, four per move: Lv2 = today's Lv4):
  //  t2 = 衝擊拍 Lv2 + stomping at 破壞力 1 (3.2-3.4; Lv1: 2.6); t3 = 冰息 Lv1 + 衝擊拍 Lv2 / 跳躍 / 衝刺 at 破壞力 2 (18-33 by shape, mean 25);
  //  t4 = 蓄力光束 Lv1 + 冰息 / 衝擊拍 / 跳躍 / 衝刺 at 破壞力 2 (8-14: the bot aims the jet badly; 冰息 + 衝擊拍 alone 13). secs = how long that
  //  should take: 10 s small, 16-18 s large, 7 s for the fragile cranes, 20 s for the boss; 世運 12 (its stands are low: moves reach less of it, 13-18/s). A weaker build deals a fraction of that (penetration halves per toughness level above its moves):
@@ -3608,32 +3661,33 @@ const FREE_CFG={
  lm:{eluan:{size:'small',secs:10},hcgate:{size:'small',secs:10},nmmba:{size:'large',secs:16},cranes:{size:'small',secs:7},nsysu:{size:'large',secs:18},
   dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20}},
  lmDps:{2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
- dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,aura:2,other:1,bomb:60,crash:60,blast:200},
+ dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,aura:2,other:1,bomb:60,crash:60,blast:200,
+  // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
+  //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
+  wave:2,edge:4, stone:2,quake:2,wall:4, surf:.5,wake:2,wedge:.5,smash:6, shard:4,flower:8},
  tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,aura:1,other:1,bomb:2,crash:2,blast:3},
  // aura: TODO placeholder until the 冰之力 branch is designed. other: a hit no move owns (falling debris, explosions); not in the spec.
  // bomb / crash / blast: event explosions (EVENTS): a jet's bomb, a downed helicopter or jet, an oil tank going up (breaks any tank)
- cd:{slap:.8,jump:1.5,slide:1.4,laser:1.2},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
- // The charged jet is part of the laser skill: same cooldown (its 1 s charge is its own wind-up), unlocked at laser Lv`jetAt`, scales with the laser level
- jetAt:2,
- cdSpeed:.03,                   // hidden: each 移動速度 level shortens every cooldown by 3%
- sizeStep:.12,speedStep:.08,    // 體型 +12% body scale per level, 移動速度 +8% per level
+ cd:{slap:.8,jump:1.5,slide:1.4,laser:.8},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
+ // The charged jet is part of the laser skill: same cooldown (its 1 s charge is its own wind-up), unlocked by the skill's first evolution, scales with its level
+ cdSpeed:.015,                  // hidden: each 移動速度 level shortens every cooldown by 1.5%
+ sizeStep:.06,speedStep:.04,    // 體型 +6% body scale per level, 移動速度 +4% per level
  auraEvery:4,auraR:[0,26,36,46],// 冰霜光環: seconds between bursts, burst radius per level (x body scale)
- // PRICES: cost of going from level lv to lv+1. 破壞力 has fixed milestones (index = current level; Lv3..6 are placeholders for stages 2/3);
- // every other skill: cost(lv) = start * geo^(lv - min), i.e. the unlock / first level costs `start`, each further level x geo.
- // Moves start cheap and climb x3 so they arrive early and late levels need saving; the rest climb x2.5 (pricing curve: docs/free-mode-combat.md)
- powerCost:[0,500000,6000000,40000000,200000000,1000000000],
- geo:{slap:3,jump:3,slide:3,laser:3,other:2.5},
- start:{slap:10000,jump:25000,slide:60000,laser:200000,speed:60000,size:100000,income:120000,frostBonus:160000,radar:240000,aura:300000},
+ // PRICES: cost(lv -> lv + 1) = start x geo^(lv - min), to two digits: the first level costs `start`, each further one x geo. A move's first upgrade is
+ //  cheaper than unlocking it (start x upgrade), so a new move starts to grow at once. Buying everything takes about ten times what a stage pays:
+ //  a player gets a few skills to Lv10 and has to choose which (docs/free-mode-combat.md, 價格曲線; simulated with arch/bot)
+ start:{slap:10000,jump:25000,slide:60000,laser:200000,power:150000,size:50000,speed:30000,income:40000,frostBonus:30000,radar:240000,aura:300000},
+ geo:{slap:1.7,jump:1.8,slide:1.8,laser:1.8,power:2.2,size:1.7,speed:1.7,income:1.5,frostBonus:1.3,other:2.5},upgrade:.8,
  // HIT FEEDBACK (fmHitTick): a hit on a tough building may break nothing (an office at 破壞力 1 takes ~48 slaps per voxel); it still has to read as
  //  "registered, just tough". crack: a dented voxel's colour = base x (first - (first - last) x HP lost share) x (1 - mottle x per-voxel noise^3):
  //   a visible step at the first damage, darker as HP drops. flash: a hit that dents voxels of a building and breaks at most `lost` of that many
  //   tints the building toward white (white, fading over dur s) and jiggles it (shake units, wobble half-swings); at most once per `every` s
- //   per building, `softEvery` / `softWhite` when every hit of the frame was a per-tick move (soft: stomp, slide, jet), so stomping never strobes.
+ //   per building, `softEvery` / `softWhite` when every hit of the frame was a per-tick move (soft: stomp, slide with its surf and wedge, jet), so stomping never strobes.
  //   spark: on that flash beat, a building of toughness >= tough that lost no voxel throws n grey-white chips (size, life s) and two streaks, and clangs (pitch f x step^(tough - 2),
  //   at most one clang per `gap` s overall); other dents throw grit (grit chance per dented voxel). bar: the building's collapse bar (up to n at
  //   once, the most recently hit), full for hold s after the last hit, then fades over fade s; downFade s after the building falls
  hitFx:{crack:{first:.7,last:.3,mottle:.6},flash:{dur:.11,white:.85,softWhite:.4,lost:.1,every:.12,softEvery:.25,shake:.9,wobble:3},
-  soft:{stomp:1,slide:1,jet:1},spark:{tough:2,n:6,size:1.3,life:.6,cols:['#ffffff','#c9ced6','#7d858f']},clang:{f:520,step:1.3,gap:.125},grit:.07,
+  soft:{stomp:1,slide:1,surf:1,wedge:1,jet:1},spark:{tough:2,n:6,size:1.3,life:.6,cols:['#ffffff','#c9ced6','#7d858f']},clang:{f:520,step:1.3,gap:.125},grit:.07,
   bar:{n:3,hold:2,fade:.5,downFade:.35}},
  // EVENTS (fmEvents): happenings with a banner when they start. Enemies never hurt the penguin and nothing can fail; each one destroyed pays
  //  its bounty once (fmLump: not x 收益倍率, like landmark bounties). list = every stage, stages[n].events = that stage only. Entry:
@@ -3655,7 +3709,7 @@ const FREE_CFG={
    {id:'oil',kind:'oil',name:'油槽連鎖爆炸！',on:'kind:oiltank',r:34,chain:90,delay:.8}]},                              // a toppled tank blows (radius r, dmg.blast) and sets off every tank within chain
  // STAGES: stage n = CITIES entry + FIXED seed (saves store building indices, checked against the layout signature). Every stage is its own run
  //  (its own fish and skill levels, FM.stages[n]; nothing carries into the next stage), so a stage may price its shop its own way:
- //  econ (optional) = {fish0: fish at first entry, start / geo: per-skill overrides of start / geo, powerCost: replaces powerCost}; anything
+ //  econ (optional) = {fish0: fish at first entry, start / geo: per-skill overrides of start / geo}; anything
  //  it leaves out uses the defaults above (fmEc). Stage 1 uses the defaults.
  stages:{1:{name:'南部',seed:7310522,city:CITY_F1,
   events:[   // 南部 only
@@ -3672,29 +3726,30 @@ const FREE_CFG={
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
-const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,vox:0,bountyBase:0,
+const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,evo:'',auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,vox:0,bountyBase:0,
  acc:0,dirty:false,flAt:0};   // acc: fish earned since the last flush (banked every FREE_CFG.flushMs)
 const MOVES=['slap','jump','slide','laser'];   // move skills (the jet is the laser skill's charged shot)
 const mvSk=a=>a==='jet'?'laser':a;           // the skill (level, cooldown) a move belongs to
 const fmtF=n=>window.fmtFish?fmtFish(n):String(Math.floor(n));
 // effect(lv): what a level gives, as [stat, value] pairs (stat '' = a plain state)
-const mvEff=a=>lv=>lv<=0?[['','未解鎖']]:lv===1?[['','可使用']]:[[a==='slide'?'距離／寬度':'範圍','+'+Math.round(FREE_CFG.moveStep[a]*(lv-1)*100)+'%'],['傷害','+'+Math.round(FREE_CFG.dmgStep*(lv-1)*100)+'%']];
+const mvEff=a=>lv=>lv<=0?[['','未解鎖']]:lv===1?[['','可使用']]:[[a==='slide'?'距離／寬度':'範圍','+'+Math.round(FREE_CFG.moveStep[a]*(lv-1)*100)+'%'],['傷害','+'+Math.round(FREE_CFG.dmgStep*(lv-1)*100)+'%']].concat(SKD[a].evo[lv]?[['進化',SKD[a].evo[lv]]]:[]);
 const oneEff=(stat,val,none)=>lv=>lv?[[stat,val(lv)]]:[['',none]];
-// economy setting k (start / geo / powerCost, entry id) of the stage being played: its FREE_CFG.stages[n].econ if it sets one, else the default
+// economy setting k (start / geo, entry id) of the stage being played: its FREE_CFG.stages[n].econ if it sets one, else the default
 const fmEc=(k,id)=>{const e=(FREE_CFG.stages[FM.n]||{}).econ,o=e&&e[k];return o&&o[id]!==undefined?o[id]:(FREE_CFG[k]||{})[id]};
-const geoCost=(id,min=0)=>lv=>Math.round(fmEc('start',id)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),lv-min));
+const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*(up?FREE_CFG.upgrade:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
+// evo: {level: what the move does from then on}
 const SKILLS=[
- {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升，越堅固的建築越需要它',min:1,max:6,cost:lv=>fmEc('powerCost',lv),effect:lv=>[['傷害','×'+2**(lv-1)]]},
- {id:'size',name:'體型',branch:'體魄',desc:'企鵝變大，踩踏和所有招式的範圍跟著變大',min:0,max:5,cost:geoCost('size'),effect:oneEff('體型',lv=>'+'+Math.round(lv*FREE_CFG.sizeStep*100)+'%','原本大小')},
- {id:'speed',name:'移動速度',branch:'體魄',desc:'走得更快',min:0,max:5,cost:geoCost('speed'),effect:oneEff('速度',lv=>'+'+Math.round(lv*FREE_CFG.speedStep*100)+'%','原本速度')},
- {id:'slap',name:'衝擊拍',branch:'招式',key:'J',desc:'近距離震波',min:0,max:4,cost:geoCost('slap'),effect:mvEff('slap')},
- {id:'jump',name:'跳躍砸地',branch:'招式',key:'Space',desc:'跳起來砸地，震垮一圈',min:0,max:4,cost:geoCost('jump'),effect:mvEff('jump')},
- {id:'slide',name:'肚子衝刺',branch:'招式',key:'K',desc:'貼地衝刺撞穿一整排',min:0,max:4,cost:geoCost('slide'),effect:mvEff('slide')},
- {id:'laser',name:'冰息雷射',branch:'招式',key:'L',desc:'點一下：雷射由下往上掃過再引爆。2 級起按住可蓄力，射出貫穿光束',min:0,max:4,cost:geoCost('laser'),effect:lv=>mvEff('laser')(lv).concat(lv>=FREE_CFG.jetAt?[['','可蓄力']]:[])},
- {id:'income',name:'收益倍率',branch:'收穫',desc:'打碎的每一塊都多拿一些魚',min:0,max:10,cost:geoCost('income'),effect:oneEff('魚',lv=>'+'+Math.round(lv*FREE_CFG.incomeStep*100)+'%','原本收益')},
- {id:'frostBonus',name:'冰封獎勵',branch:'收穫',desc:'地塊上的東西全清光、結冰時，額外拿到魚',min:0,max:3,cost:geoCost('frostBonus'),effect:oneEff('每塊冰封地',lv=>'+'+fmtF(FREE_CFG.frostBonus*lv*FM.n),'無')},
- {id:'aura',name:'冰霜光環',branch:'冰之力',desc:'每 '+FREE_CFG.auraEvery+' 秒放出一圈冰霜，凍碎身邊的東西',min:0,max:3,cost:geoCost('aura'),effect:oneEff('半徑',lv=>Math.round(FREE_CFG.auraR[lv]/2)+' m','無')},
- {id:'radar',name:'漏網雷達',branch:'冰之力',desc:'畫面邊緣的箭頭指向最近一棟還沒倒的建築',min:0,max:1,cost:geoCost('radar'),effect:lv=>[['',lv?'已啟用':'未啟用']]},
+ {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升，越堅固的建築越需要它',min:1,max:10,cost:priceOf('power',1),effect:lv=>[['傷害','×'+(FREE_CFG.powStep**(lv-1)).toFixed(1).replace('.0','')]]},
+ {id:'size',name:'體型',branch:'體魄',desc:'企鵝變大，踩踏和所有招式的範圍跟著變大',min:0,max:10,cost:priceOf('size'),effect:oneEff('體型',lv=>'+'+Math.round(lv*FREE_CFG.sizeStep*100)+'%','原本大小')},
+ {id:'speed',name:'移動速度',branch:'體魄',desc:'走得更快',min:0,max:10,cost:priceOf('speed'),effect:oneEff('速度',lv=>'+'+Math.round(lv*FREE_CFG.speedStep*100)+'%','原本速度')},
+ {id:'slap',name:'衝擊拍',branch:'招式',key:'J',desc:'近距離震波',min:0,max:10,evo:{4:'弧波變寬',7:'第二道波再打一次',10:'盡頭連環爆炸'},cost:priceOf('slap'),effect:mvEff('slap')},
+ {id:'jump',name:'跳躍砸地',branch:'招式',key:'Space',desc:'跳起來砸地，震垮一圈',min:0,max:10,evo:{4:'飛石砸向四周',7:'地面再震一次',10:'外圈升起石柱'},cost:priceOf('jump'),effect:mvEff('jump')},
+ {id:'slide',name:'肚子衝刺',branch:'招式',key:'K',desc:'貼地衝刺撞穿一整排',min:0,max:10,evo:{4:'大浪拍向兩側',7:'身後長出冰晶並爆開',10:'前方頂著冰楔，停下時撞碎'},cost:priceOf('slide'),effect:mvEff('slide')},
+ {id:'laser',name:'冰息雷射',branch:'招式',key:'L',desc:'點一下：雷射由下往上掃過再引爆',min:0,max:10,evo:{4:'按住可蓄力，射出貫穿光束',7:'冰晶再爆一次，光束變粗',10:'沿線開出冰花，光束更粗'},cost:priceOf('laser'),effect:mvEff('laser')},
+ {id:'income',name:'收益倍率',branch:'收穫',desc:'打碎的每一塊都多拿一些魚',min:0,max:10,cost:priceOf('income'),effect:oneEff('魚',lv=>'+'+Math.round(lv*FREE_CFG.incomeStep*100)+'%','原本收益')},
+ {id:'frostBonus',name:'冰封獎勵',branch:'收穫',desc:'地塊上的東西全清光、結冰時，額外拿到魚',min:0,max:10,cost:priceOf('frostBonus'),effect:oneEff('每塊冰封地',lv=>'+'+fmtF(FREE_CFG.frostBonus*lv*FM.n),'無')},
+ {id:'aura',name:'冰霜光環',branch:'冰之力',desc:'每 '+FREE_CFG.auraEvery+' 秒放出一圈冰霜，凍碎身邊的東西',min:0,max:3,cost:priceOf('aura'),effect:oneEff('半徑',lv=>Math.round(FREE_CFG.auraR[lv]/2)+' m','無')},
+ {id:'radar',name:'漏網雷達',branch:'冰之力',desc:'畫面邊緣的箭頭指向最近一棟還沒倒的建築',min:0,max:1,cost:priceOf('radar'),effect:lv=>[['',lv?'已啟用':'未啟用']]},
 ];
 const SKD={};for(const s of SKILLS){const c=s.cost;s.cost=lv=>lv>=s.max?Infinity:c(lv);SKD[s.id]=s}
 const fmL=[];const emit=()=>{for(const f of fmL)try{f(FREE)}catch(e){console.error(e)}};
@@ -3706,11 +3761,12 @@ const FREE=window.FREE={active:false,fish:0,skills:{},SKILLS,stage:{n:1,name:'�
   if(lv>=s.max)return {ok:false,reason:'已滿級'};
   if(s.req&&FS[s.req.id]<s.req.lv)return {ok:false,reason:'需要先解鎖'+SKD[s.req.id].name};
   if(FREE.fish<s.cost(lv))return {ok:false,reason:'魚不夠'};return {ok:true,reason:''}},
- buy(id){fmFlush(true);if(!FREE.canBuy(id).ok)return false;FREE.fish-=SKD[id].cost(FS[id]);FS[id]++;fmApply();updateLocks();FM.radT=0;
+ buy(id){fmFlush(true);if(!FREE.canBuy(id).ok)return false;FREE.fish-=SKD[id].cost(FS[id]);FS[id]++;if(SKD[id].evo&&SKD[id].evo[FS[id]])FM.evo=SKD[id].name;fmApply();updateLocks();FM.radT=0;
   if(FREE.active){ring(P.x,P.z,110,.6,0xffe27a,.9);ring(P.x,P.z,60,.8,0xffffff,.6,.1);for(let i=0;i<24;i++)spawnIce(P.x+R2(-6,6),R2(10,36)*PS,P.z+R2(-6,6),R2(-30,30),R2(10,40),R2(-30,30),1.2,1.1,20,MR()<.5?'#ffe27a':'#ffffff')}
   [784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,f,.16,'triangle',.08),i*90));fmSave();emit();return true},
  pause(on){on=!!on;if(!FREE.active){FM.paused=false;return}if(on===FM.paused)return;FM.paused=on;
-  if(on){FM.wasStarted=started;started=false;beamKey=beamBtn=false;for(const k in keys)keys[k]=false;setHum(false)}else if(FM.wasStarted)started=true},
+  if(on){FM.wasStarted=started;started=false;beamKey=beamBtn=false;for(const k in keys)keys[k]=false;setHum(false)}else if(FM.wasStarted)started=true;
+  if(!on&&FM.evo){announce(FM.evo+'進化！');FM.evo='';punch=1;screenFlash(.25);ring(P.x,P.z,130,.7,0xffe27a,1);[523,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.2,'square',.07),i*80))}},
  exitToMap(){fmExit()},
  on(fn){if(typeof fn==='function')fmL.push(fn);return ()=>{const i=fmL.indexOf(fn);if(i>=0)fmL.splice(i,1)}}};
 const FS=FREE.skills;for(const s of SKILLS)FS[s.id]=s.min;
@@ -3719,13 +3775,17 @@ const FS=FREE.skills;for(const s of SKILLS)FS[s.id]=s.min;
 function fmUse(n){const r=FM.stages[n]&&typeof FM.stages[n]==='object'?FM.stages[n]:{},sk=r.skills&&typeof r.skills==='object'?r.skills:{},e=(FREE_CFG.stages[n]||{}).econ,f=r.fish===undefined?NaN:+r.fish;
  FM.n=n;FREE.fish=Number.isFinite(f)?clamp(Math.floor(f),0,1e15):e&&e.fish0||0;
  for(const s of SKILLS){const v=sk[s.id]===undefined?NaN:+sk[s.id];FS[s.id]=Number.isFinite(v)?clamp(Math.floor(v),s.min,s.max):s.min}}
-const fmCan=a=>a==='jet'?FS.laser>=FREE_CFG.jetAt:FS[a]>0;
+function fmForm(a){a=mvSk(a);let n=1;for(const lv in SKD[a].evo)if(FS[a]>=lv)n++;return n}
+const fmCan=a=>a==='jet'?fmForm(a)>1:FS[a]>0;
+// a locked move's button shows its price: pressing it buys the move (level 1 only; every further level is the shop's). The next press uses it
+function fmUnlock(a){a=mvSk(a);const c=SKD[a].cost(0);if(FREE.buy(a)){announce('解鎖：'+SKD[a].name+'！');hint('購買成功！花了 '+fmtFish(c)+' 條魚')}else hint('魚不夠，還差 '+fmtFish(Math.ceil(c-FREE.fish))+' 條')}
+const fmTier=()=>1+Math.floor(Math.log2(FREE_CFG.powStep**(FS.power-1)));   // the toughest building 破壞力 walks through: one more each time its damage doubles
 // skills changed (bought, or a stage loaded)
 function fmApply(){applyStats();let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n)}
 /* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
 // damage of one hit (hitOf descriptor; null = debris / explosions) to each voxel of b: the formula in FREE_CFG (DAMAGE)
-function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0,g=c.tierOf[k]+1-(b.prop?0:b.tough);
- return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(2,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
+function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0,g=(c.tierOf[k]??c.tierOf[h.a])+1-(b.prop?0:b.tough);
+ return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
 // structure class of b (FREE_CFG STRUCTURE) and the HP of each of its voxels on layer y: hpBase^(tough-1), the ground layer x its class's `ground`
 const fmStruct=b=>FREE_CFG.struct[FREE_CFG.structOf[b.kind]||'normal'];
 // landmark durability (FREE_CFG LANDMARKS): a damage pool; one hit event takes its damage once (a two-block landmark is reached from both blocks)
@@ -3739,13 +3799,13 @@ function fmLmDmg(b,hit,ev,cx,cz){if(b.lmEv===ev)return 0;b.lmEv=ev;b.hp=Math.max
 const fmBounty=b=>{const L=FREE_CFG.lm[b.lm];return L?Math.round(FREE_CFG.lmBounty[L.size]*FM.bountyBase):0};
 const fmVoxHP=(b,y)=>b.prop?1:(b.tough<=1?1:Math.pow(FREE_CFG.hpBase,b.tough-1))*fmStruct(b).hp;   // every layer: a ground-only bonus is bypassed when a hit cuts the layer above
 const FREE_RULES=Object.assign({},MODE_BASE,{
- can:fmCan,lockMsg:'這一招還沒解鎖——按「技能」用魚解鎖',
- rank:a=>[FS[mvSk(a)],SKD[mvSk(a)].max],price:a=>(a=mvSk(a),{fish:SKD[a].cost(0),ok:FREE.canBuy(a).ok}),
+ can:fmCan,locked:fmUnlock,
+ rank:a=>[FS[mvSk(a)],SKD[mvSk(a)].max],form:fmForm,price:a=>(a=mvSk(a),{fish:SKD[a].cost(0),ok:FREE.canBuy(a).ok}),
  ready:a=>!(FCD[mvSk(a)]>0||FCD.any>0),
  cdFrac:a=>(a=mvSk(a),Math.min(1,Math.max(FCD[a]>0?FCD[a]/FCDmax[a]:0,FCD.any>0?FCD.any/FCDmax.any:0))),   // FCD: cooldowns left (FREE_CFG.cd)
  used(a){if(a==='jet')FCDmax.any=FCD.any=ST.jetTime},   // the jet locks every move while it fires
  done(a){a=mvSk(a);FCDmax[a]=FCD[a]=(FREE_CFG.cd[a]||0)*ST.cooldown},   // a move's cooldown starts when it ends
- tier:()=>FS.power,
+ tier:fmTier,
  grow(){const c=FREE_CFG,up=a=>1+c.moveStep[a]*Math.max(0,FS[mvSk(a)]-1),far=a=>c.mv1[a]*up(a);   // 體型, 移動速度 and the move levels. Damage grows inside fmDmg: it also depends on what is hit
   return {size:1+c.sizeStep*FS.size,walk:1+c.speedStep*FS.speed,cooldown:1-c.cdSpeed*FS.speed,slapRange:far('slap'),jumpRange:far('jump'),laserRange:far('laser'),jetRange:far('jet'),
    slideTime:up('slide'),slideWidth:c.mv1.slide*(1+c.slideW*(FS.slide-1))}},
@@ -3809,7 +3869,7 @@ function fmOnHit(b,hit,dent,lost,id){if(b.prop)return;
  if(b.fxF!==FX.f){b.fxF=FX.f;b.fxD=0;b.fxL=0;b.fxSoft=true;b.fxPd=1e9;FX.q.push(b)}
  b.fxD+=dent;b.fxL+=lost;
  if(id>=0){const k=id*3,d=Math.abs(chPos[k]-P.x)+Math.abs(chPos[k+2]-P.z)+Math.abs(chPos[k+1]-P.y-10);if(d<b.fxPd){b.fxPd=d;b.fxId=id}}   // sparks fly from the dent nearest the penguin
- if(hit&&!FREE_CFG.hitFx.soft[hit.a])b.fxSoft=false}
+ if(hit&&!FREE_CFG.hitFx.soft[hit.p||hit.a])b.fxSoft=false}
 // crack tint of voxel id of b: 1 undamaged; else a visible first step, darker as HP drops, and a few voxels much darker (noise cubed:
 // most barely, about one in ten by half or more) so it reads as cracks, not dirt
 const fmNoise=id=>(Math.imul(id,2654435761)>>>0)/4294967296;
@@ -3858,7 +3918,7 @@ const HB=[];
 {const L=document.createElement('div');L.id='hbar';L.setAttribute('aria-hidden','true');$('wpop').after(L);
  for(let i=0;i<FREE_CFG.hitFx.bar.n;i++){const e=document.createElement('div'),s=document.createElement('span'),g=document.createElement('i'),f=document.createElement('b');s.append(g,f);e.appendChild(s);L.appendChild(e);
   HB.push({e,g,f,b:null,t:-9,p:0,gp:0,kick:0,down:false})}}
-function fmBar(b){if(b.hp0||b.tough<=FS.power)return;   // bar only where it helps: buildings too tough to walk through (tough > 破壞力, as in blockedAt)
+function fmBar(b){if(b.hp0||b.tough<=fmTier())return;   // bar only where it helps: buildings too tough to walk through (tough > 破壞力, as in blockedAt)
  let r=null;for(const x of HB)if(x.b===b){r=x;break}
  if(!r){if(b.dead)return;r=HB[0];for(const x of HB)if(!x.b||x.t<r.t){r=x;if(!x.b)break}r.b=b;r.p=r.gp=0;r.f.style.width=r.g.style.width='100%'}   // the bar hit longest ago
  r.t=FX.t;r.down=b.dead;r.kick=1;const p=b.dead?1:fmFall(b);if(p!==r.p){r.p=p;r.f.style.width=((1-p)*100).toFixed(1)+'%'}}
@@ -3891,13 +3951,13 @@ function updFish(dt){if(!fbLive)return;let any=false;const tx=P.x,ty=P.y+20*PS,t
 /* ---------- free mode: 冰霜光環 (ice aura) and 漏網雷達 (radar) ---------- */
 function fmAura(){const R=FREE_CFG.auraR[FS.aura]*PS;if(!R)return;const a0=FM.auraA+=.31;
  const h=hitOf('aura');for(let k=0;k<10;k++){const a=a0+k*.6283,sx=Math.sin(a),sz=Math.cos(a);destroySphere(P.x+sx*R*.68,5,P.z+sz*R*.68,R*.36,30,sx,sz,9,false,h)}
- ring(P.x,P.z,(R-4)/.55,.55,0xb4eeff,.85);for(let k=0;k<14;k++){const a=k/14*6.283+a0,q=R*(k&1?.92:.66);VFX.pillar(P.x+Math.sin(a)*q,P.z+Math.cos(a)*q,R2(7,13)*PS,3*PS,PAL.ice,.6,k%2*.06)}
+ ring(P.x,P.z,(R-4)/.55,.55,0xb4eeff,.85);for(let q=0;q<=FS.aura;q++){const r=R*(.94-q*.24),n=Math.round(r*.3)+4;for(let k=0;k<n;k++){const a=k/n*6.283+a0+q;VFX.pillar(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,VFX.r(7,13)*PS*(1+q*.2),3*PS,q&1?PAL.deep:PAL.ice,.6,(FS.aura-q)*.06)}}
  for(let k=0;k<16;k++){const a=k/16*6.283,sx=Math.sin(a),sz=Math.cos(a);spawnIce(P.x+sx*R*.7,R2(1,4),P.z+sz*R*.7,sx*R2(10,24),R2(8,20),sz*R2(10,24),1.1,.6)}
  tone(1500,2600,.12,'triangle',.035)}
 const radarM=new T.Mesh(groundRing(20,.13,1),new T.MeshBasicMaterial({color:0x7fe3ff,vertexColors:true,transparent:true,opacity:.8,fog:false,depthWrite:false}));radarM.position.y=.9;radarM.visible=false;scene.add(radarM);
 // nearest remaining (not toppled) building, preferring ones the current 破壞力 can break; runs every 0.5 s, not every frame
-function fmNearest(){let best=null,bd=1e18,bh=null,bhd=1e18;
- for(const b of B){if(b.prop||b.counted)continue;const dx=b.cx-P.x,dz=b.cz-P.z,d=dx*dx+dz*dz;if(b.tough<=FS.power){if(d<bd){bd=d;best=b}}else if(d<bhd){bhd=d;bh=b}}return best||bh}
+function fmNearest(){let best=null,bd=1e18,bh=null,bhd=1e18;const t=fmTier();
+ for(const b of B){if(b.prop||b.counted)continue;const dx=b.cx-P.x,dz=b.cz-P.z,d=dx*dx+dz*dz;if(b.tough<=t){if(d<bd){bd=d;best=b}}else if(d<bhd){bhd=d;bh=b}}return best||bh}
 function fmGuide(now,dt){
  if(!FS.radar||!started||P.intro>0||cine){arrowEl.hidden=true;radarM.visible=false;return}
  FM.radT-=dt;if(FM.radT<=0||(FM.rad&&FM.rad.counted)){FM.radT=.5;FM.rad=fmNearest()}
@@ -4123,8 +4183,8 @@ function fmMapMarks(g,X){const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc
 // v4 / eco 2 (pay per voxel). Per stage (FM.stages[n]): fish, skills (each stage is its own run); dead = bitset of toppled buildings; paid =
 // [index, voxels already paid, ...] for buildings that are damaged but still standing (they come back intact after a reload, and their first
 // `paid` voxels then pay nothing: no farming); sig = the layout the indices refer to (city id, building and voxel counts): a stage whose
-// CITIES entry changed since drops its map progress (fish and skills stay). v3 kept one fish / skills for every stage
-const FREE_SAVE_V=4,fmSig=()=>CITY.id+':'+B.length+':'+totalChunks;
+// CITIES entry changed since drops its map progress (fish and skills stay). v3 kept one fish / skills for every stage; v4 had 3-6 levels per skill
+const FREE_SAVE_V=5,fmSig=()=>CITY.id+':'+B.length+':'+totalChunks;
 function fmBits(){const n=B.length,u=new Uint8Array((n+7)>>3);for(let i=0;i<n;i++){const b=B[i];if(b.prop?(b.dead||b.alive===0):b.counted)u[i>>3]|=1<<(i&7)}
  let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function fmPaid(){const o=[];for(let i=0;i<B.length;i++){const b=B[i];if(b.prop||b.counted)continue;const p=Math.max(b.skip|0,b.total-b.alive);if(p>0)o.push(i,p)}return o}
@@ -4137,12 +4197,14 @@ function fmSave(){let r=FM.stages[FM.n];
 // (no fish, skills at their minimum, only stage 1 open) and the old save is removed. A stage whose map data is unusable keeps its fish & skills
 // and drops its map progress only (fmRestore).
 function fmLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('pgfree1')||'null')}catch(_){}if(!d||typeof d!=='object')return;
- if(d.v!==FREE_SAVE_V&&d.v!==3){try{localStorage.removeItem('pgfree1')}catch(_){}return}
+ if(!(d.v>=3&&d.v<=FREE_SAVE_V)){try{localStorage.removeItem('pgfree1')}catch(_){}return}
  FM.unlocked=clamp(d.unlocked|0,1,3);
  FM.stages=d.stages&&typeof d.stages==='object'?d.stages:{};
  if(d.v===3){const r=FM.stages[1]&&typeof FM.stages[1]==='object'?FM.stages[1]:(FM.stages[1]={});
   r.fish=Math.max(0,Math.floor(+d.fish||0));r.skills=d.skills&&typeof d.skills==='object'?d.skills:{};
   {const j=Math.floor(+r.skills.jet)||0;for(let l=0;l<Math.min(j,4);l++)r.fish+=600000*3**l}}   // 蓄力光束 merged into 冰息雷射 (v1.9): refund it
+ if(d.v<5){const mv=v=>v?3*v-2:0,x2=v=>2*v,to={slap:mv,jump:mv,slide:mv,laser:mv,size:x2,speed:x2,power:v=>Math.round(1+(v-1)*1.7),frostBonus:v=>Math.ceil(v*1.5)};   // ten levels (v1.15): to the level that is as strong as the old one
+  for(const r of Object.values(FM.stages))if(r&&r.skills&&typeof r.skills==='object')for(const k in to){const v=Math.floor(+r.skills[k]);if(v>0)r.skills[k]=to[k](v)}}
  fmUse(FM.n)}
 // entering a stage with saved progress: dead buildings vanish instantly (no fx, no fish), fully cleared plots freeze without animation
 function fmRestore(n){const rec=FM.stages[n];FM.time=0;FM.earned=0;FM.cleared=false;let ok=false;
