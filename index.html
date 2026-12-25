@@ -1132,7 +1132,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.15.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.15.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -3674,10 +3674,11 @@ const FREE_CFG={
  sizeStep:.06,speedStep:.04,    // 體型 +6% body scale per level, 移動速度 +4% per level
  auraEvery:4,auraR:[0,26,36,46],// 冰霜光環: seconds between bursts, burst radius per level (x body scale)
  // PRICES: cost(lv -> lv + 1) = start x geo^(lv - min), to two digits: the first level costs `start`, each further one x geo. A move's first upgrade is
- //  cheaper than unlocking it (start x upgrade), so a new move starts to grow at once. Buying everything takes about ten times what a stage pays:
+ //  cheaper than unlocking it (start x upgrade), so a new move starts to grow at once. 冰息, the strongest move, costs by far the most to unlock:
+ //  saving up for it with the other moves in hand is quicker than skipping them. Buying everything takes about ten times what a stage pays:
  //  a player gets a few skills to Lv10 and has to choose which (docs/free-mode-combat.md, 價格曲線; simulated with arch/bot)
- start:{slap:10000,jump:25000,slide:60000,laser:200000,power:150000,size:50000,speed:30000,income:40000,frostBonus:30000,radar:240000,aura:300000},
- geo:{slap:1.7,jump:1.8,slide:1.8,laser:1.8,power:2.2,size:1.7,speed:1.7,income:1.5,frostBonus:1.3,other:2.5},upgrade:.8,
+ start:{slap:10000,jump:25000,slide:60000,laser:500000,power:150000,size:50000,speed:30000,income:40000,frostBonus:30000,radar:240000,aura:300000},
+ geo:{slap:1.7,jump:1.8,slide:1.8,laser:1.25,power:2.2,size:1.7,speed:1.7,income:1.5,frostBonus:1.3,other:2.5},upgrade:{laser:.4,other:.8},
  // HIT FEEDBACK (fmHitTick): a hit on a tough building may break nothing (an office at 破壞力 1 takes ~48 slaps per voxel); it still has to read as
  //  "registered, just tough". crack: a dented voxel's colour = base x (first - (first - last) x HP lost share) x (1 - mottle x per-voxel noise^3):
  //   a visible step at the first damage, darker as HP drops. flash: a hit that dents voxels of a building and breaks at most `lost` of that many
@@ -3736,7 +3737,7 @@ const mvEff=a=>lv=>lv<=0?[['','未解鎖']]:lv===1?[['','可使用']]:[[a==='sli
 const oneEff=(stat,val,none)=>lv=>lv?[[stat,val(lv)]]:[['',none]];
 // economy setting k (start / geo, entry id) of the stage being played: its FREE_CFG.stages[n].econ if it sets one, else the default
 const fmEc=(k,id)=>{const e=(FREE_CFG.stages[FM.n]||{}).econ,o=e&&e[k];return o&&o[id]!==undefined?o[id]:(FREE_CFG[k]||{})[id]};
-const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*(up?FREE_CFG.upgrade:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
+const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*(up?FREE_CFG.upgrade[id]||FREE_CFG.upgrade.other:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
 // evo: {level: what the move does from then on}
 const SKILLS=[
  {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升，越堅固的建築越需要它',min:1,max:10,cost:priceOf('power',1),effect:lv=>[['傷害','×'+(FREE_CFG.powStep**(lv-1)).toFixed(1).replace('.0','')]]},
