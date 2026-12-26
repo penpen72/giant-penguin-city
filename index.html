@@ -147,6 +147,9 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
 #hbar>div{position:absolute;left:0;top:0;padding:3px;border-radius:6px;background:rgba(16,36,58,.75);opacity:0;will-change:transform,opacity}
 #hbar span{display:block;position:relative;width:64px;height:8px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
 #hbar i,#hbar b{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:3px}#hbar i{background:#fff}#hbar b{background:linear-gradient(#ffd27a,#ff7a4d)}
+#wpop span.dmg{font-size:clamp(13px,3.3vw,18px);color:#c4f1ff;text-shadow:0 2px 0 #0f4a8a,0 0 3px #10243a,0 0 1px #10243a}
+#wpop span.heavy{font-size:clamp(17px,4.2vw,24px);color:#e6f8ff;text-shadow:0 2px 0 #1a6fc0,0 0 3px #10243a}
+#wpop span.giant{font-size:clamp(26px,6.4vw,38px);color:#fff;text-shadow:0 3px 0 #1a6fc0,0 0 5px #10243a}
 #wpop span.frost{font-size:clamp(18px,4.4vw,25px);color:#e8f8ff;text-shadow:0 2px 0 #3d8fd1,0 0 4px #10243a,0 0 1px #10243a}
 #msg{top:28%;font-size:clamp(28px,7vw,54px);opacity:0}
 #msg.show{animation:pop 2.2s ease-out}
@@ -395,7 +398,7 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 /* what a level gives: 「範圍 +15% → +30%」, one block per stat */
 .fuEff{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;font-weight:900;line-height:1.5;font-variant-numeric:tabular-nums}
 /* a narrow phone: what a level gives runs the full width under the name and the button */
-@media(max-width:480px){.fuSk{gap:4px 10px}.fuInfo{display:contents}.fuIc{grid-area:1/1/3/2}.fuNm{grid-area:1/2;align-self:end}.fuDesc{grid-area:2/2;align-self:start}.fuBuy{grid-area:1/3/3/4}.fuEff{grid-area:3/1/4/4;justify-content:space-between}.fuWhy{grid-area:4/1/5/4}}
+@media(max-width:480px){.fuSk{gap:4px 10px}.fuInfo{display:contents}.fuIc{grid-area:1/1/3/2}.fuNm{grid-area:1/2;align-self:end}.fuDesc{grid-area:2/2;align-self:start}.fuBuy{grid-area:1/3/3/4}.fuEff{grid-area:3/1/4/4}.fuWhy{grid-area:4/1/5/4}}
 .fuEff span{white-space:nowrap}.fuEff small{margin-right:5px;font-size:12px;font-weight:700;opacity:.65}
 .fuEff u{margin:0 4px;text-decoration:none;opacity:.4}.fuEff em{font-style:normal;color:#d32a4c}
 .fuWhy{font-size:12px;font-weight:900;color:#c4402f}
@@ -715,7 +718,11 @@ laser:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M2 18
 jet:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M2 10h6v4h-6zM0 12h2v8h-2zM8 12h2v2h-2zM4 14h4v2h-4zM2 16h4v2h-4zM8 18h2v2h-2zM2 20h2v2h-2zM6 20h2v2h-2z"/><path fill="#7fd8f0" d="M30 12h2v4h-2zM10 14h20v2h-20zM10 22h22v2h-22zM30 24h2v2h-2z"/><path fill="#dff6ff" d="M10 16h22v2h-22zM10 20h22v2h-22z"/><path fill="#fff" d="M2 14h2v2h-2zM2 18h6v2h-6zM10 18h22v2h-22zM4 20h2v2h-2z"/><path fill="#ff9f43" d="M18 6h2v2h-2zM12 8h2v2h-2zM24 8h2v2h-2zM8 14h2v4h-2zM6 16h2v2h-2zM14 26h2v2h-2zM20 28h2v2h-2z"/><path fill="#ffd23f" d="M20 4h2v2h-2zM14 6h2v2h-2zM26 6h2v2h-2zM22 26h2v2h-2zM16 28h2v2h-2zM28 28h2v2h-2z"/></svg>',
 income:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M16 20h2v2h-2zM26 24h2v2h-2z"/><path fill="#fff" d="M14 20h2v2h-2zM24 24h2v2h-2z"/><path fill="#ff9f43" d="M8 16h8v4h-8zM0 18h2v8h-2zM6 18h2v4h-2zM16 18h4v2h-4zM2 20h4v4h-4zM8 20h6v2h-6zM18 20h8v4h-8zM10 22h8v4h-8zM26 22h4v2h-4zM6 24h4v2h-4zM18 24h6v2h-6zM28 24h4v4h-4zM8 26h8v2h-8zM22 26h6v4h-6zM10 28h2v2h-2zM16 28h6v2h-6zM28 28h2v2h-2zM18 30h8v2h-8z"/><path fill="#ffd23f" d="M6 22h4v2h-4zM16 26h6v2h-6z"/><path fill="#3ecf8e" d="M22 2h4v12h-4zM18 6h4v4h-4zM26 6h4v4h-4z"/></svg>',
 frostBonus:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M20 18h2v2h-2z"/><path fill="#3a8fd0" d="M24 12h2v6h-2zM24 22h2v8h-2zM2 26h22v4h-22z"/><path fill="#7fd8f0" d="M10 10h12v4h-12zM6 12h4v6h-4zM22 12h2v4h-2zM10 14h2v2h-2zM20 14h2v2h-2zM6 22h4v4h-4zM4 24h2v2h-2zM10 24h2v2h-2zM20 24h4v2h-4z"/><path fill="#dff6ff" d="M2 8h18v2h-18zM2 10h2v16h-2z"/><path fill="#fff" d="M22 0h4v12h-4zM20 2h2v8h-2zM26 2h2v8h-2zM18 4h2v4h-2zM28 4h2v4h-2zM4 10h6v2h-6zM4 12h2v4h-2zM18 18h2v2h-2z"/><path fill="#ff9f43" d="M12 14h8v4h-8zM4 16h2v8h-2zM10 16h2v4h-2zM20 16h4v2h-4zM6 18h4v4h-4zM12 18h6v2h-6zM22 18h4v4h-4zM16 20h6v4h-6zM10 22h6v2h-6zM22 22h2v2h-2zM12 24h8v2h-8z"/><path fill="#ffd23f" d="M10 20h6v2h-6z"/></svg>',
+snow:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#7fd8f0" d="M4 0h2v2h-2zM6 2h2v2h-2zM0 4h2v2h-2zM2 6h2v2h-2zM28 16h2v2h-2zM26 18h4v2h-4zM16 20h2v2h-2zM24 20h6v2h-6zM22 22h6v2h-6zM20 24h8v2h-8zM18 26h8v2h-8zM16 28h6v2h-6z"/><path fill="#3a8fd0" d="M2 2h2v2h-2zM4 4h2v2h-2zM8 4h2v2h-2zM6 6h2v2h-2zM14 6h10v2h-10zM4 8h2v2h-2zM12 8h4v2h-4zM22 8h4v2h-4zM10 10h2v2h-2zM26 10h2v2h-2zM8 12h2v2h-2zM28 12h2v2h-2zM6 14h4v2h-4zM28 14h4v2h-4zM6 16h2v2h-2zM30 16h2v2h-2zM6 18h2v2h-2zM30 18h2v2h-2zM6 20h2v2h-2zM30 20h2v2h-2zM6 22h4v2h-4zM28 22h4v2h-4zM8 24h2v2h-2zM28 24h2v2h-2zM10 26h2v2h-2zM26 26h2v2h-2zM12 28h4v2h-4zM22 28h4v2h-4zM14 30h10v2h-10z"/><path fill="#fff" d="M16 8h6v2h-6zM12 10h14v2h-14zM10 12h16v2h-16zM10 14h4v2h-4zM16 14h4v2h-4zM22 14h2v2h-2zM8 16h14v2h-14zM8 18h12v2h-12zM8 20h8v2h-8zM10 22h6v2h-6zM10 24h4v2h-4z"/><path fill="#dff6ff" d="M26 12h2v2h-2zM14 14h2v2h-2zM20 14h2v2h-2zM24 14h4v2h-4zM22 16h6v2h-6zM20 18h6v2h-6zM18 20h6v2h-6zM16 22h6v2h-6zM14 24h6v2h-6zM12 26h6v2h-6z"/></svg>',
 aura:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M14 12h4v4h-4zM12 14h2v4h-2zM18 16h2v2h-2z"/><path fill="#3a8fd0" d="M26 6h2v20h-2zM24 8h2v4h-2zM28 8h2v4h-2zM24 20h2v8h-2zM28 20h2v4h-2zM8 24h4v6h-4zM20 24h4v6h-4zM6 26h2v2h-2zM12 26h8v2h-8z"/><path fill="#7fd8f0" d="M8 2h4v6h-4zM20 2h4v6h-4zM6 4h2v8h-2zM12 4h8v2h-8zM24 4h2v4h-2zM4 6h2v20h-2zM2 8h2v4h-2zM2 20h2v4h-2zM6 20h2v6h-2z"/><path fill="#dff6ff" d="M12 0h2v4h-2zM18 0h2v4h-2zM14 2h4v2h-4zM0 12h4v2h-4zM28 12h4v2h-4zM2 14h2v6h-2zM28 14h2v6h-2zM0 18h2v2h-2zM30 18h2v2h-2zM12 28h8v2h-8zM12 30h2v2h-2zM18 30h2v2h-2z"/><path fill="#fff" d="M14 0h4v2h-4zM0 14h2v4h-2zM30 14h2v4h-2zM14 16h4v4h-4zM14 30h4v2h-4z"/><path fill="#ff9f43" d="M18 14h2v2h-2z"/></svg>',
+chill:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#3a8fd0" d="M14 0h2v2h-2zM12 2h2v2h-2zM16 2h2v2h-2zM12 4h2v2h-2zM16 4h2v2h-2zM10 6h2v2h-2zM16 6h2v2h-2zM10 8h2v2h-2zM16 8h2v2h-2zM22 8h2v2h-2zM4 10h2v2h-2zM10 10h2v2h-2zM16 10h2v2h-2zM20 10h2v2h-2zM24 10h2v2h-2zM2 12h2v2h-2zM6 12h2v2h-2zM10 12h2v2h-2zM16 12h2v2h-2zM20 12h2v2h-2zM24 12h2v2h-2zM2 14h2v2h-2zM6 14h2v2h-2zM10 14h2v2h-2zM18 14h4v2h-4zM26 14h2v2h-2zM2 16h2v2h-2zM8 16h4v2h-4zM18 16h2v2h-2zM26 16h2v2h-2zM0 18h2v2h-2zM8 18h2v2h-2zM18 18h4v2h-4zM28 18h2v2h-2zM0 20h2v2h-2zM10 20h2v2h-2zM18 20h2v2h-2zM28 20h2v2h-2zM0 22h2v2h-2zM10 22h2v2h-2zM20 22h2v2h-2zM28 22h2v2h-2zM0 24h2v2h-2zM20 24h2v2h-2zM28 24h2v2h-2zM2 26h2v2h-2zM10 26h4v2h-4zM20 26h4v2h-4zM28 26h2v2h-2zM4 28h6v2h-6zM14 28h6v2h-6zM24 28h4v2h-4z"/><path fill="#7fd8f0" d="M14 2h2v2h-2zM12 6h2v2h-2zM14 8h2v2h-2zM14 10h2v2h-2zM22 10h2v2h-2zM4 12h2v2h-2zM14 12h2v2h-2zM14 14h4v2h-4zM24 14h2v2h-2zM6 16h2v2h-2zM14 16h4v2h-4zM20 16h2v2h-2zM24 16h2v2h-2zM2 18h2v2h-2zM6 18h2v2h-2zM10 18h2v2h-2zM14 18h4v2h-4zM24 18h4v2h-4zM2 20h2v2h-2zM6 20h4v2h-4zM14 20h4v2h-4zM20 20h2v2h-2zM24 20h4v2h-4zM2 22h2v2h-2zM6 22h4v2h-4zM14 22h6v2h-6zM24 22h4v2h-4zM2 24h2v2h-2zM6 24h6v2h-6zM14 24h6v2h-6zM24 24h4v2h-4zM4 26h6v2h-6zM14 26h6v2h-6zM24 26h4v2h-4z"/><path fill="#ffffff" d="M14 4h2v2h-2zM14 6h2v2h-2zM12 8h2v2h-2zM12 10h2v2h-2zM12 12h2v2h-2zM22 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM22 14h2v2h-2zM4 16h2v2h-2zM12 16h2v2h-2zM22 16h2v2h-2zM4 18h2v2h-2zM12 18h2v2h-2zM22 18h2v2h-2zM4 20h2v2h-2zM12 20h2v2h-2zM22 20h2v2h-2zM4 22h2v2h-2zM12 22h2v2h-2zM22 22h2v2h-2zM4 24h2v2h-2zM12 24h2v2h-2zM22 24h2v2h-2z"/></svg>',
+spread:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#3a8fd0" d="M10 0h12v2h-12zM6 2h4v2h-4zM22 2h4v2h-4zM4 4h2v2h-2zM26 4h2v2h-2zM2 6h2v2h-2zM28 6h2v2h-2zM2 8h2v2h-2zM28 8h2v2h-2zM0 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM30 12h2v2h-2zM0 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM30 16h2v2h-2zM0 18h2v2h-2zM30 18h2v2h-2zM0 20h2v2h-2zM30 20h2v2h-2zM2 22h2v2h-2zM28 22h2v2h-2zM2 24h2v2h-2zM28 24h2v2h-2zM4 26h2v2h-2zM26 26h2v2h-2zM6 28h4v2h-4zM22 28h4v2h-4zM10 30h12v2h-12z"/><path fill="#7fd8f0" d="M10 6h12v2h-12zM8 8h2v2h-2zM22 8h2v2h-2zM6 10h2v2h-2zM24 10h2v2h-2zM6 12h2v2h-2zM24 12h2v2h-2zM6 14h2v2h-2zM24 14h2v2h-2zM6 16h2v2h-2zM24 16h2v2h-2zM6 18h2v2h-2zM24 18h2v2h-2zM6 20h2v2h-2zM24 20h2v2h-2zM8 22h2v2h-2zM22 22h2v2h-2zM10 24h12v2h-12z"/><path fill="#dff6ff" d="M14 10h4v2h-4zM12 12h2v2h-2zM18 12h2v2h-2zM10 14h2v2h-2zM20 14h2v2h-2zM10 16h2v2h-2zM20 16h2v2h-2zM12 18h2v2h-2zM18 18h2v2h-2zM14 20h4v2h-4z"/><path fill="#ffffff" d="M14 12h4v2h-4zM12 14h8v2h-8zM12 16h8v2h-8zM14 18h4v2h-4z"/></svg>',
+rapid:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M12 0h8v2h-8zM14 2h4v2h-4zM28 6h4v2h-4zM14 8h4v2h-4zM28 8h2v2h-2zM6 16h2v2h-2zM24 16h2v2h-2zM14 24h4v2h-4z"/><path fill="#3a8fd0" d="M10 4h12v2h-12zM6 6h4v2h-4zM22 6h4v2h-4zM4 8h2v2h-2zM26 8h2v2h-2zM4 10h2v2h-2zM26 10h2v2h-2zM2 12h2v2h-2zM28 12h2v2h-2zM2 14h2v2h-2zM28 14h2v2h-2zM2 16h2v2h-2zM28 16h2v2h-2zM2 18h2v2h-2zM28 18h2v2h-2zM2 20h2v2h-2zM28 20h2v2h-2zM4 22h2v2h-2zM26 22h2v2h-2zM4 24h2v2h-2zM26 24h2v2h-2zM6 26h4v2h-4zM22 26h4v2h-4zM10 28h12v2h-12z"/><path fill="#dff6ff" d="M10 6h12v2h-12zM6 8h8v2h-8zM18 8h8v2h-8zM6 10h6v2h-6zM20 10h6v2h-6zM4 12h4v2h-4zM24 12h4v2h-4zM4 14h2v2h-2zM26 14h2v2h-2zM4 16h2v2h-2zM26 16h2v2h-2zM4 18h2v2h-2zM26 18h2v2h-2zM4 20h4v2h-4zM24 20h4v2h-4zM6 22h6v2h-6zM20 22h6v2h-6zM6 24h8v2h-8zM18 24h8v2h-8zM10 26h12v2h-12z"/><path fill="#ffffff" d="M12 10h8v2h-8zM8 12h6v2h-6zM16 12h8v2h-8zM6 14h8v2h-8zM16 14h10v2h-10zM8 16h6v2h-6zM20 16h4v2h-4zM6 18h20v2h-20zM8 20h16v2h-16zM12 22h8v2h-8z"/><path fill="#ff4d6d" d="M14 12h2v2h-2zM14 14h2v2h-2zM14 16h6v2h-6z"/></svg>',
 radar:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M10 4h6v10h-6zM6 6h4v14h-4zM4 10h2v12h-2zM10 14h4v14h-4zM18 16h10v6h-10zM14 18h4v10h-4zM18 22h8v4h-8zM6 24h4v2h-4zM18 26h4v2h-4z"/><path fill="#6b7f98" d="M12 0h8v4h-8zM8 2h4v2h-4zM20 2h4v2h-4zM6 4h4v2h-4zM24 4h2v2h-2zM4 6h2v4h-2zM26 6h2v4h-2zM2 8h2v16h-2zM28 8h2v16h-2zM0 12h2v8h-2zM30 12h2v8h-2zM6 20h4v4h-4zM4 22h2v4h-2zM26 22h2v4h-2zM6 26h4v2h-4zM22 26h4v2h-4zM8 28h16v2h-16zM12 30h8v2h-8z"/><path fill="#7fd8f0" d="M16 4h2v10h-2zM24 6h2v10h-2zM26 10h2v6h-2zM18 14h6v2h-6z"/><path fill="#fff" d="M18 4h6v2h-6zM14 14h4v4h-4z"/><path fill="#ffd23f" d="M20 8h2v2h-2z"/><path fill="#ff4d6d" d="M18 6h6v2h-6zM18 8h2v6h-2zM22 8h2v6h-2zM20 10h2v4h-2z"/></svg>',
 fish:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M20 14h2v2h-2z"/><path fill="#fff" d="M18 14h2v2h-2z"/><path fill="#ff9f43" d="M12 10h8v4h-8zM10 12h2v4h-2zM20 12h4v2h-4zM4 14h6v4h-6zM12 14h6v2h-6zM22 14h4v4h-4zM16 16h6v4h-6zM10 18h6v2h-6zM22 18h2v2h-2zM12 20h8v2h-8z"/><path fill="#ffd23f" d="M10 16h6v2h-6z"/></svg>',
 b_body:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M12 14h8v4h-8z"/><path fill="#ff9f43" d="M6 6h2v20h-2zM20 6h2v20h-2zM26 10h2v12h-2z"/><path fill="#ff4d6d" d="M8 6h4v20h-4zM22 6h4v20h-4zM0 10h6v12h-6zM28 10h4v12h-4z"/></svg>',
@@ -892,7 +899,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
       var d = el('span'), old = now.filter(function (o) { return o[0] && o[0] === q[0]; })[0];
       if (q[0]) d.appendChild(el('small', null, q[0]));
       if (next && old && old[1] !== q[1]) { d.appendChild(document.createTextNode(old[1])); d.appendChild(el('u', null, '→')); }
-      d.appendChild(el(next ? 'em' : 'b', null, q[1])); box.appendChild(d);
+      d.appendChild(el(next && !(old && old[1] === q[1]) ? 'em' : 'b', null, q[1])); box.appendChild(d);
     });
   }
 
@@ -902,12 +909,14 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var cb = maxed ? { ok: false, reason: '已滿級' } : (f.canBuy(s.id) || { ok: false, reason: '' });
     var state = maxed ? 'max' : cb.ok ? 'ok' : (/魚/.test(cb.reason || '') ? 'poor' : 'lock');
     r.pg.style.width = state === 'poor' ? Math.min(100, 100 * f.fish / cost).toFixed(1) + '%' : 0;
-    var key = state + '|' + lv + '|' + cost + '|' + (state === 'lock' ? cb.reason : '');
+    var now = s.effect(lv), next = maxed ? null : s.effect(lv + 1), eff = JSON.stringify([now, next]);
+    var key = state + '|' + lv + '|' + cost + '|' + (state === 'lock' ? cb.reason : '') + '|' + eff;
     if (key === r.key) return false;
-    var lvChanged = r.lv !== lv; r.key = key; r.lv = lv;
-    if (lvChanged) {
+    r.key = key;
+    if (r.drawn !== lv + eff) {   // buying a booster changes the numbers of other rows too
+      r.drawn = lv + eff;
       for (var i = 0; i < r.pips.length; i++) r.pips[i].classList.toggle('on', i < lv);
-      drawEff(r.eff, s.effect(lv), maxed ? null : s.effect(lv + 1));
+      drawEff(r.eff, now, next);
     }
     r.root.classList.toggle('fuS-max', maxed);
     var why = state === 'lock' ? (cb.reason || '') : '';
@@ -1132,7 +1141,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.15.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.19.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -2434,7 +2443,7 @@ function blocksGeo(L){const b=new T.BoxGeometry(1,1,1),bp=b.attributes.position.
 // a ring of n blocks, radius 1: standing (faces +z) or lying on the ground (h: height, not scaled when only x and z are)
 const blockRing=(n,w,d)=>blocksGeo(Array.from({length:n},(_,k)=>{const a=k/n*6.2832;return [Math.cos(a),Math.sin(a),0,w,w,d,a]}));
 const groundRing=(n,w,h)=>blocksGeo(Array.from({length:n},(_,k)=>{const a=k/n*6.2832;return [Math.cos(a),Math.sin(a),0,w*.62,w,h,a]})).rotateX(-Math.PI/2);
-const PAL={gold:[0xfffbe0,0xffe680,0xffc21f,0xff8a1a],earth:[0xfff0cf,0xe3bf83,0xb98852,0x7d5b3d],ice:[0xd8f6ff,0x9fe6ff,0x3fbdf5,0x1583d4],ember:[0xfff3c4,0xffb52e,0xff6a1f,0xc9341a],deep:[0xc9f4ff,0x56cdf8,0x1f86e0,0x2a55c8]};   // light to dark: a colour per move
+const PAL={gold:[0xfffbe0,0xffe680,0xffc21f,0xff8a1a],earth:[0xfff0cf,0xe3bf83,0xb98852,0x7d5b3d],ice:[0xd8f6ff,0x9fe6ff,0x3fbdf5,0x1583d4],ember:[0xfff3c4,0xffb52e,0xff6a1f,0xc9341a],deep:[0xc9f4ff,0x56cdf8,0x1f86e0,0x2a55c8],snow:[0xffffff,0xe2f4ff,0xa6dcfa,0x55b4ee],iceball:[0xe9fbff,0x9fe0ff,0x55b9f2,0x1f7fd6]};   // light to dark: a colour per move
 const VFX=(()=>{
  const MAX=4000,ST=18,D=new Float32Array(MAX*ST),FR=Math.random,r=(a,b)=>a+FR()*(b-a),NO={};let n=0,over=0;
  // per cube: 0-2 position, 3-5 speed, 6 gravity, 7 drag, 8-10 size, 11 yaw, 12 pitch, 13 spin, 14 age (< 0: not yet), 15 life, 16 seconds to full size, 17 share of its life before it shrinks
@@ -3661,24 +3670,39 @@ const FREE_CFG={
  lm:{eluan:{size:'small',secs:10},hcgate:{size:'small',secs:10},nmmba:{size:'large',secs:16},cranes:{size:'small',secs:7},nsysu:{size:'large',secs:18},
   dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20}},
  lmDps:{2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
- dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,aura:2,other:1,bomb:60,crash:60,blast:200,
+ dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,
   // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
   //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
   wave:2,edge:4, stone:2,quake:2,wall:4, surf:.5,wake:2,wedge:.5,smash:6, shard:4,flower:8},
- tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,aura:1,other:1,bomb:2,crash:2,blast:3},
- // aura: TODO placeholder until the 冰之力 branch is designed. other: a hit no move owns (falling debris, explosions); not in the spec.
+ tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3},
+ // other: a hit no move owns (falling debris, explosions); not in the spec.
  // bomb / crash / blast: event explosions (EVENTS): a jet's bomb, a downed helicopter or jet, an oil tank going up (breaks any tank)
  cd:{slap:.8,jump:1.5,slide:1.4,laser:.8},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
  // The charged jet is part of the laser skill: same cooldown (its 1 s charge is its own wind-up), unlocked by the skill's first evolution, scales with its level
  cdSpeed:.015,                  // hidden: each 移動速度 level shortens every cooldown by 1.5%
  sizeStep:.06,speedStep:.04,    // 體型 +6% body scale per level, 移動速度 +4% per level
- auraEvery:4,auraR:[0,26,36,46],// 冰霜光環: seconds between bursts, burst radius per level (x body scale)
+ // PASSIVES (冰之力): they act by themselves while the player just walks. Their damage comes from their own level only, not from 破壞力, so the branch is
+ //  a school of its own. A list per number, index = level (fmPassive reads them); each level raises one thing, so every purchase shows.
+ //  snow (雪球): n balls every `every` seconds, each at a random building within `reach`, dmg to everything within r of where it lands (reach, r: x body scale).
+ //  Few targets, heavy hits: it cracks 透天厝 and offices.
+ //  aura (冰霜光環): a spell of cold. It comes by itself, lasts `last` s and hurts everything within r of the penguin by dmg a second (in steps of `tick` s), then rests
+ //   `every` s: steady and wide, never one big blow. Lv4 bite: buildings it touched keep freezing `bite` s more. Lv7 patch: while it lasts, every patch.every s a spot at random within
+ //   patch.out x the range freezes for patch.t s (radius patch.r x the range). Lv10 storm: a spell turns into a blizzard with `chance`: range x storm.r, damage x storm.k.
+ //  snow evolves into heavier and bigger throws, always scattered. Lv4 core: ice inside the ball strikes the middle (core.r of the range) once more, toughness does not lessen it.
+ //   Lv7 twice: the chance of a volley with twice the balls. Lv10 giant: one ball of a volley, giant.r x the range, giant.k x the damage.
+ // The idea of the branch (Penpen): simple for the player, but out of their hands. Passives start by themselves, land where chance has it, and there is a wait in between:
+ //  nothing here may aim, react to a move or be steered. The moves are the main force: at the same level a passive wins by its reach, not by its damage
+ //  (arch/dps/dps.py measures both).
+ passive:{snow:{n:[0,3,4,4,5,5,6,6,7,7,8],dmg:[0,12,12,18,18,18,18,18,18,27,27],r:[0,7,7,7,7,8.5,8.5,8.5,8.5,8.5,8.5],every:[0,3.2,3.2,3.2,3.2,3.2,3.2,2.6,2.6,2.6,2.6],reach:115,tier:2,core:{r:.5,k:1},twice:.3,giant:{r:2,k:3}},
+  aura:{r:[0,26,34,34,34,34,42,42,42,42,50],dmg:[0,3,3,5,5,5,5,7,7,7,7],every:[0,5,5,5,4,4,4,4,3,3,3],last:[0,2,2,2,2,3,3,3,3,4,4],tick:.4,tier:1,bite:1.5,patch:{every:.5,out:1.35,r:.34,t:4},storm:{chance:.3,r:1.5,k:2}}},
+ // the boosters of the branch raise one number of every passive at once: x (1 + step x level); every: divided by it. r also widens snow's reach
+ passiveUp:{dmg:{by:'chill',step:.2},r:{by:'spread',step:.05},every:{by:'rapid',step:.1}},
  // PRICES: cost(lv -> lv + 1) = start x geo^(lv - min), to two digits: the first level costs `start`, each further one x geo. A move's first upgrade is
  //  cheaper than unlocking it (start x upgrade), so a new move starts to grow at once. 冰息, the strongest move, costs by far the most to unlock:
  //  saving up for it with the other moves in hand is quicker than skipping them. Buying everything takes about ten times what a stage pays:
  //  a player gets a few skills to Lv10 and has to choose which (docs/free-mode-combat.md, 價格曲線; simulated with arch/bot)
- start:{slap:10000,jump:25000,slide:60000,laser:500000,power:150000,size:50000,speed:30000,income:40000,frostBonus:30000,radar:240000,aura:300000},
- geo:{slap:1.7,jump:1.8,slide:1.8,laser:1.25,power:2.2,size:1.7,speed:1.7,income:1.5,frostBonus:1.3,other:2.5},upgrade:{laser:.4,other:.8},
+ start:{slap:10000,jump:25000,slide:60000,laser:500000,power:150000,size:50000,speed:30000,income:40000,frostBonus:30000,radar:240000,aura:120000,snow:80000,chill:100000,spread:100000,rapid:100000},
+ geo:{slap:1.7,jump:1.8,slide:1.8,laser:1.25,power:2.2,size:1.7,speed:1.7,income:1.5,frostBonus:1.3,snow:1.35,aura:1.35,chill:1.4,spread:1.4,rapid:1.4,other:2.5},upgrade:{laser:.4,other:.8},
  // HIT FEEDBACK (fmHitTick): a hit on a tough building may break nothing (an office at 破壞力 1 takes ~48 slaps per voxel); it still has to read as
  //  "registered, just tough". crack: a dented voxel's colour = base x (first - (first - last) x HP lost share) x (1 - mottle x per-voxel noise^3):
  //   a visible step at the first damage, darker as HP drops. flash: a hit that dents voxels of a building and breaks at most `lost` of that many
@@ -3688,7 +3712,7 @@ const FREE_CFG={
  //   at most one clang per `gap` s overall); other dents throw grit (grit chance per dented voxel). bar: the building's collapse bar (up to n at
  //   once, the most recently hit), full for hold s after the last hit, then fades over fade s; downFade s after the building falls
  hitFx:{crack:{first:.7,last:.3,mottle:.6},flash:{dur:.11,white:.85,softWhite:.4,lost:.1,every:.12,softEvery:.25,shake:.9,wobble:3},
-  soft:{stomp:1,slide:1,surf:1,wedge:1,jet:1},spark:{tough:2,n:6,size:1.3,life:.6,cols:['#ffffff','#c9ced6','#7d858f']},clang:{f:520,step:1.3,gap:.125},grit:.07,
+  soft:{aura:1,bite:1,patch:1,stomp:1,slide:1,surf:1,wedge:1,jet:1},spark:{tough:2,n:6,size:1.3,life:.6,cols:['#ffffff','#c9ced6','#7d858f']},clang:{f:520,step:1.3,gap:.125},grit:.07,num:{mul:10,step:9,life:.75},   // num: damage numbers of the passives, shown x mul; step: at most that many from one step of cold (each snowball shows all of its own)
   bar:{n:3,hold:2,fade:.5,downFade:.35}},
  // EVENTS (fmEvents): happenings with a banner when they start. Enemies never hurt the penguin and nothing can fail; each one destroyed pays
  //  its bounty once (fmLump: not x 收益倍率, like landmark bounties). list = every stage, stages[n].events = that stage only. Entry:
@@ -3727,7 +3751,7 @@ const FREE_CFG={
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
-const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,evo:'',auraT:4,auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,vox:0,bountyBase:0,
+const FM={n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1,stages:{},cleared:false,clearT:0,clearing:false,evo:'',pasT:{},auraOn:0,storm:false,tickT:0,patchT:0,patches:[],fieldR:0,beat:0,mist:0,bit:new Set(),auraA:0,radT:0,rad:null,lab:'',musLv:1,tok:0,pool:0,vox:0,bountyBase:0,
  acc:0,dirty:false,flAt:0};   // acc: fish earned since the last flush (banked every FREE_CFG.flushMs)
 const MOVES=['slap','jump','slide','laser'];   // move skills (the jet is the laser skill's charged shot)
 const mvSk=a=>a==='jet'?'laser':a;           // the skill (level, cooldown) a move belongs to
@@ -3739,6 +3763,10 @@ const oneEff=(stat,val,none)=>lv=>lv?[[stat,val(lv)]]:[['',none]];
 const fmEc=(k,id)=>{const e=(FREE_CFG.stages[FM.n]||{}).econ,o=e&&e[k];return o&&o[id]!==undefined?o[id]:(FREE_CFG[k]||{})[id]};
 const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*(up?FREE_CFG.upgrade[id]||FREE_CFG.upgrade.other:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
 // evo: {level: what the move does from then on}
+// a passive's shop rows: every number of its FREE_CFG.passive entry that has a list, in this order, as strong as it really is (boosters included)
+const PASSIVE_ROWS={n:['數量',v=>v+' 顆'],r:['範圍',v=>+(v/2).toFixed(1)+' m'],dmg:['傷害',v=>''+Math.round(v)],every:['間隔',v=>+v.toFixed(2)+' 秒'],last:['持續',v=>+v.toFixed(1)+' 秒']};
+const boostEff=(name,k)=>oneEff(name,lv=>'+'+Math.round(lv*FREE_CFG.passiveUp[k].step*100)+'%','無'),PASSIVE_NAMES='雪球和光環',needPassive={any:['snow','aura'],text:'需要先有雪球或冰霜光環'};
+const passiveEff=id=>lv=>{if(!lv)return [['','未解鎖']];const c=FREE_CFG.passive[id];return Object.keys(PASSIVE_ROWS).filter(k=>Array.isArray(c[k])).map(k=>[PASSIVE_ROWS[k][0],PASSIVE_ROWS[k][1](fmPassive(id,k,lv)*(k==='dmg'?(c.tick||1)*FREE_CFG.hitFx.num.mul:1))]).concat(SKD[id].evo[lv]?[['進化',SKD[id].evo[lv]]]:[])};
 const SKILLS=[
  {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升，越堅固的建築越需要它',min:1,max:10,cost:priceOf('power',1),effect:lv=>[['傷害','×'+(FREE_CFG.powStep**(lv-1)).toFixed(1).replace('.0','')]]},
  {id:'size',name:'體型',branch:'體魄',desc:'企鵝變大，踩踏和所有招式的範圍跟著變大',min:0,max:10,cost:priceOf('size'),effect:oneEff('體型',lv=>'+'+Math.round(lv*FREE_CFG.sizeStep*100)+'%','原本大小')},
@@ -3749,7 +3777,11 @@ const SKILLS=[
  {id:'laser',name:'冰息雷射',branch:'招式',key:'L',desc:'點一下：雷射由下往上掃過再引爆',min:0,max:10,evo:{4:'按住可蓄力，射出貫穿光束',7:'冰晶再爆一次，光束變粗',10:'沿線開出冰花，光束更粗'},cost:priceOf('laser'),effect:mvEff('laser')},
  {id:'income',name:'收益倍率',branch:'收穫',desc:'打碎的每一塊都多拿一些魚',min:0,max:10,cost:priceOf('income'),effect:oneEff('魚',lv=>'+'+Math.round(lv*FREE_CFG.incomeStep*100)+'%','原本收益')},
  {id:'frostBonus',name:'冰封獎勵',branch:'收穫',desc:'地塊上的東西全清光、結冰時，額外拿到魚',min:0,max:10,cost:priceOf('frostBonus'),effect:oneEff('每塊冰封地',lv=>'+'+fmtF(FREE_CFG.frostBonus*lv*FM.n),'無')},
- {id:'aura',name:'冰霜光環',branch:'冰之力',desc:'每 '+FREE_CFG.auraEvery+' 秒放出一圈冰霜，凍碎身邊的東西',min:0,max:3,cost:priceOf('aura'),effect:oneEff('半徑',lv=>Math.round(FREE_CFG.auraR[lv]/2)+' m','無')},
+ {id:'snow',name:'雪球',branch:'冰之力',desc:'不時撒出雪球，四處亂砸',min:0,max:10,evo:{4:'冰核在落點再重擊一次',7:'有時一次撒出兩倍',10:'每輪混進一顆巨型雪球'},cost:priceOf('snow'),effect:passiveEff('snow')},
+ {id:'aura',name:'冰霜光環',branch:'冰之力',desc:'不時颳起寒氣，凍碎周圍',min:0,max:10,evo:{4:'寒氣停了，凍傷還會繼續',7:'附近的地面隨機結霜',10:'有時颳成暴風雪'},cost:priceOf('aura'),effect:passiveEff('aura')},
+ {id:'chill',name:'刺骨寒氣',branch:'冰之力',desc:PASSIVE_NAMES+'的傷害提升',min:0,max:10,req:needPassive,cost:priceOf('chill'),effect:boostEff('傷害','dmg')},
+ {id:'spread',name:'寒流擴散',branch:'冰之力',desc:PASSIVE_NAMES+'的範圍變大',min:0,max:10,req:needPassive,cost:priceOf('spread'),effect:boostEff('範圍','r')},
+ {id:'rapid',name:'急速冷凍',branch:'冰之力',desc:PASSIVE_NAMES+'放得更快',min:0,max:10,req:needPassive,cost:priceOf('rapid'),effect:boostEff('速度','every')},
  {id:'radar',name:'漏網雷達',branch:'冰之力',desc:'畫面邊緣的箭頭指向最近一棟還沒倒的建築',min:0,max:1,cost:priceOf('radar'),effect:lv=>[['',lv?'已啟用':'未啟用']]},
 ];
 const SKD={};for(const s of SKILLS){const c=s.cost;s.cost=lv=>lv>=s.max?Infinity:c(lv);SKD[s.id]=s}
@@ -3760,7 +3792,7 @@ function FU(m,...a){const u=window.FREEUI;if(!u)return;if(!fuInited&&typeof u.in
 const FREE=window.FREE={active:false,fish:0,skills:{},SKILLS,stage:{n:1,name:'南部',left:0,total:0},
  canBuy(id){const s=SKD[id];if(!s)return {ok:false,reason:'沒有這個技能'};const lv=FS[id];
   if(lv>=s.max)return {ok:false,reason:'已滿級'};
-  if(s.req&&FS[s.req.id]<s.req.lv)return {ok:false,reason:'需要先解鎖'+SKD[s.req.id].name};
+  if(s.req&&!s.req.any.some(k=>FS[k]>0))return {ok:false,reason:s.req.text};
   if(FREE.fish<s.cost(lv))return {ok:false,reason:'魚不夠'};return {ok:true,reason:''}},
  buy(id){fmFlush(true);if(!FREE.canBuy(id).ok)return false;FREE.fish-=SKD[id].cost(FS[id]);FS[id]++;if(SKD[id].evo&&SKD[id].evo[FS[id]])FM.evo=SKD[id].name;fmApply();updateLocks();FM.radT=0;
   if(FREE.active){ring(P.x,P.z,110,.6,0xffe27a,.9);ring(P.x,P.z,60,.8,0xffffff,.6,.1);for(let i=0;i<24;i++)spawnIce(P.x+R2(-6,6),R2(10,36)*PS,P.z+R2(-6,6),R2(-30,30),R2(10,40),R2(-30,30),1.2,1.1,20,MR()<.5?'#ffe27a':'#ffffff')}
@@ -3785,8 +3817,13 @@ const fmTier=()=>1+Math.floor(Math.log2(FREE_CFG.powStep**(FS.power-1)));   // t
 function fmApply(){applyStats();let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n)}
 /* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
 // damage of one hit (hitOf descriptor; null = debris / explosions) to each voxel of b: the formula in FREE_CFG (DAMAGE)
-function fmDmg(h,b){const c=FREE_CFG,k=h?h.p||h.a:'other',lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0,g=(c.tierOf[k]??c.tierOf[h.a])+1-(b.prop?0:b.tough);
- return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*(g>=0?1:Math.pow(c.penBase,-g))}
+const fmEvo=id=>{const l=FS[id];return (l>=4)+(l>=7)+(l>=10)};   // how often a passive has evolved
+const fmBoost=k=>{const u=FREE_CFG.passiveUp[k];return u?1+u.step*FS[u.by]:1};
+const fmPassive=(id,k,lv=FS[id])=>{const v=FREE_CFG.passive[id][k][lv];return k==='every'?v/fmBoost(k):v*fmBoost(k)};   // number k of passive id (at the level it has), boosters included
+function fmDmg(h,b){const c=FREE_CFG,ps=h&&c.passive[h.a],k=h?h.p||h.a:'other',pen=t=>{const g=t+1-(b.prop?0:b.tough);return g>=0?1:Math.pow(c.penBase,-g)};
+ if(ps)return fmPassive(h.a,'dmg')*(h.k||1)*(h.pierce?1:pen(ps.tier));
+ const lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0;
+ return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*pen(c.tierOf[k]??c.tierOf[h.a])}
 // structure class of b (FREE_CFG STRUCTURE) and the HP of each of its voxels on layer y: hpBase^(tough-1), the ground layer x its class's `ground`
 const fmStruct=b=>FREE_CFG.struct[FREE_CFG.structOf[b.kind]||'normal'];
 // landmark durability (FREE_CFG LANDMARKS): a damage pool; one hit event takes its damage once (a two-block landmark is reached from both blocks)
@@ -3814,7 +3851,7 @@ const FREE_RULES=Object.assign({},MODE_BASE,{
  lmHP:fmLmHP,lmDmg:fmLmDmg,lmPool:true,
  onVox:fmVox,stubFalls:true,onTopple:fmTopple,onFreeze:fmFrost,   // pay per voxel; a building emptied or reduced to a stub counts as toppled
  onKill:e=>fmOnKill(e),onBlast:(cx,cy,cz,r,pow)=>fmOnBlast(cx,cy,cz,r,pow),   // event bounties; tuna boats and scooters (free events)
- leave(){fmHitReset();fmEvReset(false)},
+ leave(){fieldM.visible=false;fmHitReset();fmEvReset(false)},
  tick(dt,rdt,now){fmHitTick(dt,rdt);fmEvents(dt,now)},guide:fmGuide,mood:()=>FREE.stage.total?(1-FREE.stage.left/FREE.stage.total)*.6:0,night:()=>FE.night?FE.night.d.dark:0,musLv:()=>FM.musLv,
  mapStat:(left,tot)=>'剩 '+left.toLocaleString()+' / '+tot.toLocaleString()+' 棟',mapHard:true,mapLmDown:true,mapMarks:(g,X)=>fmMapMarks(g,X)});   // map: buildings left, legend for the sturdier (red) plots
 /* ---------- free mode: economy (fish) ---------- */
@@ -3842,9 +3879,16 @@ function fmFlush(force){if(!FM.acc&&!FM.dirty&&!fmHot.length)return;const now=pe
  FM.dirty=false;emit()}
 // "+n" over the building that paid it: a pool of 10 DOM labels projected every frame. One label per building,
 // merged while it is still young, so steady hitting shows one growing number instead of a stream
-const WP=[],wpV=new T.Vector3();
+const WP=[],wpV=new T.Vector3(),NP=[];
 {const L=document.createElement('div');L.id='wpop';L.setAttribute('aria-hidden','true');const st=$('stage');st.parentNode.insertBefore(L,st.nextSibling);
- for(let i=0;i<10;i++){const e=document.createElement('span');L.appendChild(e);WP.push({e,key:null,v:0,t:9,x:0,y:0,z:0,cls:'',oy:0,sx:-1e4,sy:-1e4})}}
+ const mk=()=>{const e=document.createElement('span');L.appendChild(e);return {e,key:null,v:0,t:9,x:0,y:0,z:0,cls:'',oy:0,sx:-1e4,sy:-1e4}};
+ for(let i=0;i<26;i++)NP.push(mk());for(let i=0;i<16;i++)WP.push(mk())}
+// 冰之力 damage numbers: a pool of their own, so they never push a "+n" out. fmNum notes a hit (once per building and hit event), fmNums shows them once a frame
+const numQ=[];let npI=0;
+function fmNum(b,h){if(b.numEv===h.ev)return;b.numEv=h.ev;numQ.push([b,fmDmg(h,b),h.a==='snow'?(h.k>1?'dmg giant':'dmg heavy'):'dmg'])}
+function fmNums(){if(!numQ.length)return;const F=FREE_CFG.hitFx.num;let cold=F.step;for(let i=numQ.length-1;i>0;i--){const j=VFX.r(0,i+1)|0;[numQ[i],numQ[j]]=[numQ[j],numQ[i]]}
+ for(const [b,d,cls] of numQ){if(cls==='dmg'&&cold--<=0)continue;const p=NP[npI=(npI+1)%NP.length];p.key=b;p.t=0;p.x=b.cx+VFX.r(-.4,.4)*b.w*C;p.y=Math.min(b.h*C,34)*VFX.r(.6,1)+3;p.z=b.cz+VFX.r(-.4,.4)*b.d*C;p.cls=cls;p.oy=0;p.e.className=cls;p.e.textContent=Math.max(1,Math.round(d*F.mul))}
+ numQ.length=0}
 function wPop(key,x,y,z,n,cls){let p=null;for(const q of WP)if(q.key===key&&q.t<.45){p=q;break}
  if(p){p.v+=n;p.t=Math.min(p.t,.12);if(cls)p.cls=cls}
  else{p=WP[0];for(const q of WP)if(q.t>p.t)p=q;p.key=key;p.v=n;p.t=0;p.x=x;p.y=y;p.z=z;p.cls=cls||'';p.oy=0;
@@ -3853,8 +3897,8 @@ function wPop(key,x,y,z,n,cls){let p=null;for(const q of WP)if(q.key===key&&q.t<
   for(let r=0;r<4;r++){let hit=false;for(const q of WP)if(q!==p&&q.t<9&&Math.abs(q.sx-sx)<70&&Math.abs(q.sy-(sy+p.oy))<24){hit=true;break}if(!hit)break;p.oy-=26}
   p.sx=sx;p.sy=sy+p.oy}
  p.e.className=p.cls;p.e.textContent='+'+fmtF(p.v)}
-function updWPop(rdt){const on=FREE.active&&started&&!titleOn&&!cine&&!FM.paused,cam=curCam(),W=innerWidth,H=innerHeight;
- for(const p of WP){if(p.t>=9)continue;p.t+=rdt;const D=p.cls==='big'?1.4:.95;
+function updWPop(rdt){fmNums();const on=FREE.active&&started&&!titleOn&&!cine&&!FM.paused,cam=curCam(),W=innerWidth,H=innerHeight;
+ for(const p of NP.concat(WP)){if(p.t>=9)continue;p.t+=rdt;const D=p.cls==='big'?1.4:p.cls.startsWith('dmg')?FREE_CFG.hitFx.num.life:.95;
   if(!on||p.t>D){p.t=9;p.key=null;p.sx=-1e4;p.e.style.opacity=0;continue}
   wpV.set(p.x,p.y,p.z).project(cam);if(wpV.z>1||Math.abs(wpV.x)>1.15||Math.abs(wpV.y)>1.15){p.e.style.opacity=0;continue}
   const k=p.t/D,sx=(wpV.x*.5+.5)*W,sy=(-wpV.y*.5+.5)*H+p.oy-46*k,sc=k<.1?.55+k*4.5:1;
@@ -3866,7 +3910,8 @@ function updWPop(rdt){const on=FREE.active&&started&&!titleOn&&!cine&&!FM.paused
  fmBars draws the bars. The flash and jiggle rewrite the building's own instance colours / matrices: its voxels are one contiguous run of
  one InstancedMesh, so that is one small upload range and no extra draw call or material. */
 const FX={t:0,f:0,q:[],fl:[],clangAt:-9};   // t: clock (s); f: frame stamp; q: buildings hit this frame; fl: buildings flashing; clangAt: last clang
-function fmOnHit(b,hit,dent,lost,id){if(b.prop)return;
+function fmOnHit(b,hit,dent,lost,id){if(b.prop)return;if(hit&&PASSIVES[hit.a])fmNum(b,hit);
+ if(hit&&hit.a==='aura'){b.rime=Math.min(1,(b.rime||0)+.22);if(hit.p!=='bite'){b.bite=FREE_CFG.passive.aura.bite;FM.bit.add(b)}}
  if(b.fxF!==FX.f){b.fxF=FX.f;b.fxD=0;b.fxL=0;b.fxSoft=true;b.fxPd=1e9;FX.q.push(b)}
  b.fxD+=dent;b.fxL+=lost;
  if(id>=0){const k=id*3,d=Math.abs(chPos[k]-P.x)+Math.abs(chPos[k+2]-P.z)+Math.abs(chPos[k+1]-P.y-10);if(d<b.fxPd){b.fxPd=d;b.fxId=id}}   // sparks fly from the dent nearest the penguin
@@ -3877,8 +3922,8 @@ const fmNoise=id=>(Math.imul(id,2654435761)>>>0)/4294967296;
 function fmCrack(b,id){const q=chHP[id]/fmVoxHP(b,chLy[id]);if(q>=1)return 1;const c=FREE_CFG.hitFx.crack,n=fmNoise(id);
  return (c.first-(c.first-c.last)*(1-q))*(1-c.mottle*n*n*n)}
 // every standing voxel of b: base colour x crack, mixed toward white by w
-function fmPaint(b,w){const e=b.id0+b.total;for(let id=b.id0;id<e;id++){if(!chAlive[id])continue;const f=fmCrack(b,id)*(1-w),k=id*3,m=chM[id],i=chI[id],d=cdirty[m];
- bMesh[m].setColorAt(i,COL.setRGB(chCol[k]*f+w,chCol[k+1]*f+w,chCol[k+2]*f+w));if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}}
+function fmPaint(b,w){const e=b.id0+b.total,z=.75*(b.rime||0);for(let id=b.id0;id<e;id++){if(!chAlive[id])continue;const n=fmNoise(id),y=Math.min(1,z*(.6+.9*n)),f=(1-y)*fmCrack(b,id)*(1-w),q=y*(.85+.3*n)*(1-w),k=id*3,m=chM[id],i=chI[id],d=cdirty[m];
+ bMesh[m].setColorAt(i,COL.setRGB(chCol[k]*f+.62*q+w,chCol[k+1]*f+.98*q+w,chCol[k+2]*f+1.15*q+w));if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}}
 // every standing voxel of b moved by (ox, 0, oz) from where it belongs
 function fmShift(b,ox,oz){const e=b.id0+b.total;for(let id=b.id0;id<e;id++){if(!chAlive[id])continue;const k=id*3,m=chM[id],i=chI[id],d=dirty[m];
  M4.makeTranslation(chPos[k]+ox,chPos[k+1],chPos[k+2]+oz);bMesh[m].setMatrixAt(i,M4);if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}}
@@ -3949,12 +3994,61 @@ function updFish(dt){if(!fbLive)return;let any=false;const tx=P.x,ty=P.y+20*PS,t
   const u=t/fbD[i],e=u*u,k=i*3,x=fbS[k]+(tx-fbS[k])*e,y=fbS[k+1]+(ty-fbS[k+1])*u+Math.sin(u*Math.PI)*30,z=fbS[k+2]+(tz-fbS[k+2])*e,s=1.4*(1-u*.4);
   EUL.set(Math.sin(u*18+i)*.5,u*10+i,0);Q.setFromEuler(EUL);V.set(x,y,z);V2.set(s,s,s);M4.compose(V,Q,V2);fishIM.setMatrixAt(i,M4)}
  fishIM.instanceMatrix.needsUpdate=true;if(!any){fbLive=false;for(let i=0;i<FBN;i++)fishIM.setMatrixAt(i,ZERO)}}
-/* ---------- free mode: 冰霜光環 (ice aura) and 漏網雷達 (radar) ---------- */
-function fmAura(){const R=FREE_CFG.auraR[FS.aura]*PS;if(!R)return;const a0=FM.auraA+=.31;
- const h=hitOf('aura');for(let k=0;k<10;k++){const a=a0+k*.6283,sx=Math.sin(a),sz=Math.cos(a);destroySphere(P.x+sx*R*.68,5,P.z+sz*R*.68,R*.36,30,sx,sz,9,false,h)}
- ring(P.x,P.z,(R-4)/.55,.55,0xb4eeff,.85);for(let q=0;q<=FS.aura;q++){const r=R*(.94-q*.24),n=Math.round(r*.3)+4;for(let k=0;k<n;k++){const a=k/n*6.283+a0+q;VFX.pillar(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r,VFX.r(7,13)*PS*(1+q*.2),3*PS,q&1?PAL.deep:PAL.ice,.6,(FS.aura-q)*.06)}}
- for(let k=0;k<16;k++){const a=k/16*6.283,sx=Math.sin(a),sz=Math.cos(a);spawnIce(P.x+sx*R*.7,R2(1,4),P.z+sz*R*.7,sx*R2(10,24),R2(8,20),sz*R2(10,24),1.1,.6)}
- tone(1500,2600,.12,'triangle',.035)}
+/* ---------- free mode: 冰霜光環 (ice aura), 雪球 (snowballs) and 漏網雷達 (radar) ---------- */
+// 冰霜光環: the field. One mesh of flat ice blocks lies round the penguin, scaled to the range; fmField moves it every frame, fmAura is one tick of cold
+const fieldM=(()=>{const n=72,m=150,im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({transparent:true,opacity:.85}),n+m),o=new T.Object3D(),R=VFX.r;
+ for(let i=0;i<n+m;i++){const rim=i<n,a=rim?i/n*6.2832:R(0,6.2832),d=rim?.94+(i%3)*.03:Math.sqrt(R(.04,.86)),q=rim?R(.035,.06):R(.03,.1),h=rim?[11,5,8,4][i%4]*R(.8,1.2):.5;o.position.set(Math.sin(a)*d,rim?h/2:.5+(i%5)*.06,Math.cos(a)*d);o.rotation.y=a;o.scale.set(q,h,q);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,COL.set((rim?['#38b6f7','#8fe6ff','#5fd0ff','#d5f7ff']:['#ffffff','#dff8ff','#a9e9ff','#74d2f6'])[(i*7)%4]))}
+ im.frustumCulled=false;im.visible=false;im.renderOrder=1;scene.add(im);return im})();
+// one spell: starts by itself (fmUpdate), its first step of cold falls at once
+function fmAura(){const A=FREE_CFG.passive.aura;FM.storm=fmEvo('aura')>2&&MR()<A.storm.chance;FM.auraOn=fmPassive('aura','last');FM.tickT=A.tick;FM.patchT=.15;FM.fieldR=Math.max(FM.fieldR,8*PS);
+ const R=fmFieldR();ring(P.x,P.z,R/.5,.5,0xb4eeff,.9);if(FM.storm){ring(P.x,P.z,R/.7,.7,0xffffff,1,.08);tone(700,180,.8,'sawtooth',.035);shake=Math.max(shake,.5)}else tone(1500,2600,.14,'triangle',.035);fmCold()}
+const fmFieldR=()=>fmPassive('aura','r')*PS*(FM.storm?FREE_CFG.passive.aura.storm.r:1);
+// every frame: the field grows out, goes round, and falls to pieces when the spell is over; frozen spots and frostbite outlast it
+function fmField(dt){const A=FREE_CFG.passive.aura,was=FM.auraOn>0,on=(FM.auraOn-=dt)>0,R=on?fmFieldR():0,st=FM.storm;
+ if(was&&!on)for(let i=0;i<34;i++){const a=i/34*6.283,x=Math.sin(a),z=Math.cos(a),r=FM.fieldR*.95;spawnIce(P.x+x*r,VFX.r(2,9)*PS,P.z+z*r,x*VFX.r(10,34),VFX.r(14,40),z*VFX.r(10,34),VFX.r(1.6,3.6)*PS,.8,95,PAL.ice[i&3])}
+ FM.fieldR=on?FM.fieldR+(R-FM.fieldR)*Math.min(1,dt*9):0;FM.beat*=Math.exp(-dt*5);fieldM.visible=on;
+ if(on){fieldM.position.set(P.x,0,P.z);fieldM.rotation.y+=dt*(st?1.8:.5);fieldM.scale.set(FM.fieldR,PS*(.7+.06*FS.aura+.35*FM.beat),FM.fieldR);
+  // cold air going round, snow driving across in a blizzard
+  FM.mist+=dt*(st?130:46);while(FM.mist>1){FM.mist--;const a=VFX.r(0,6.283);if(st&&VFX.r(0,1)<.6){const d=Math.sqrt(VFX.r(0,1))*R*1.1;VFX.cube(P.x+Math.sin(a)*d-45,VFX.r(45,85)*PS,P.z+Math.cos(a)*d,95,-85*PS,20,VFX.r(1.8,3.8),.9,PAL.snow[VFX.r(0,4)|0],{spin:4,grow:.05,hold:.7})}
+   else{const d=FM.fieldR*VFX.r(.45,1),v=R*.8;VFX.cube(P.x+Math.sin(a)*d,VFX.r(5,26)*PS,P.z+Math.cos(a)*d,Math.cos(a)*v,VFX.r(2,9),-Math.sin(a)*v,VFX.r(1.8,4)*PS,VFX.r(.6,1),PAL.ice[VFX.r(0,4)|0],{spin:3,grow:.2,hold:.4})}}
+  if(fmEvo('aura')>1&&(FM.patchT-=dt)<=0){const E=A.patch,a=MR()*6.283,d=Math.sqrt(MR())*R*E.out,q={x:P.x+Math.sin(a)*d,z:P.z+Math.cos(a)*d,r:R*E.r,t:E.t};FM.patchT=E.every;FM.patches.push(q);
+   for(let i=0;i<9;i++){const b=VFX.r(0,6.283),e=Math.sqrt(VFX.r(0,1))*q.r*.85,w=q.r*VFX.r(.35,.6);spawnDecal(q.x+Math.sin(b)*e,q.z+Math.cos(b)*e,w,w,0,['#eefbff','#c4f1ff','#94e0fb'][i%3],E.t)}
+   for(let i=0;i<5;i++){const b=i/5*6.283;VFX.pillar(q.x+Math.sin(b)*q.r*.6,q.z+Math.cos(b)*q.r*.6,VFX.r(9,16)*PS,3.4*PS,PAL.deep,.55,i*.03)}}}
+ for(let i=FM.patches.length-1;i>=0;i--)if((FM.patches[i].t-=dt)<=0)FM.patches.splice(i,1);
+ for(const b of FM.bit)if((b.bite-=dt)<=0||b.dead||b.counted)FM.bit.delete(b);
+ if((on||FM.patches.length||FM.bit.size)&&(FM.tickT-=dt)<=0){FM.tickT+=A.tick;fmCold()}}
+// one step of cold: the field while it lasts, the frozen spots, and from Lv4 whatever is frostbitten and out of the field
+function fmCold(){const A=FREE_CFG.passive.aura,ev=fmEvo('aura'),on=FM.auraOn>0,R=fmFieldR(),k=A.tick*(FM.storm?A.storm.k:1),a0=FM.auraA+=.31,hard=Math.sqrt(fmPassive('aura','dmg'))*.55,h=hitOf('aura');h.k=k;iceTint=.5;
+ const cold=(p,x,y,z,r)=>{h.p=p;destroySphere(x,y,z,r,14,0,0,9,false,h)};   // one hit event: field, frozen spots and frostbite never add up, dmg a second is what the shop says
+ if(on){FM.beat=1;cold(undefined,P.x,5,P.z,R*.42);for(let i=0;i<10;i++){const a=a0+i*.6283;cold(undefined,P.x+Math.sin(a)*R*.68,5,P.z+Math.cos(a)*R*.68,R*.36)}
+  // crystals push up here and there, more and taller as it bites harder
+  for(let i=0,n=Math.round(R/PS*.2);i<n;i++){const a=VFX.r(0,6.283),d=R*Math.sqrt(VFX.r(.08,.95));VFX.pillar(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,VFX.r(4,9)*PS*(.5+.45*hard),VFX.r(2,3.4)*PS,hard>1.7?PAL.deep:PAL.ice,.5,VFX.r(0,.3))}}
+ for(const p of FM.patches){cold('patch',p.x,5,p.z,p.r);VFX.pillar(p.x+VFX.r(-.6,.6)*p.r,p.z+VFX.r(-.6,.6)*p.r,VFX.r(5,10)*PS*(.5+.4*hard),2.8*PS,PAL.ice,.5,VFX.r(0,.3))}
+ if(ev>0)for(const b of FM.bit){if(on&&b.bite>A.bite-A.tick*1.5)continue;cold('bite',b.cx,Math.min(b.h*C*.3,10),b.cz,Math.max(b.w,b.d)*C*.62);
+  for(let i=0;i<3;i++)spawnIce(b.cx+VFX.r(-.5,.5)*b.w*C,VFX.r(2,Math.min(b.h*C,30)),b.cz+VFX.r(-.5,.5)*b.d*C,VFX.r(-9,9),VFX.r(4,14),VFX.r(-9,9),VFX.r(1,2),.6,40,PAL.ice[i])}
+ iceTint=0;if(on)tone(1900+500*VFX.r(0,1),2500,.05,'triangle',.012)}
+// 雪球: a handful of heavy balls scattered all round at once: each gets its own direction and comes down on some building that way (bare ground when there is none)
+function fmSnow(){const S=FREE_CFG.passive.snow,ev=fmEvo('snow'),R=fmPassive('snow','r')*PS,far=S.reach*fmBoost('r')*PS,n=fmPassive('snow','n')*(ev>1&&MR()<S.twice?2:1),big=ev>2?MR()*n|0:-1,a0=MR()*6.283,w=Math.PI/n+.2,
+  near=B.filter(b=>!b.prop&&!b.counted&&b.alive>0&&Math.hypot(b.cx-P.x,b.cz-P.z)<far);
+ // snowflakes fan out over the head with them and melt on the way down (for the eye only)
+ for(let i=0,m=34+n*4;i<m;i++){const a=i*2.4,v=VFX.r(35,125)*PS;VFX.cube(P.x,P.y+50*PS,P.z,Math.sin(a)*v,VFX.r(95,190)*PS,Math.cos(a)*v,VFX.r(1.6,3.6)*PS,VFX.r(1.1,1.7),PAL.snow[i&3],{g:210*PS,spin:5,grow:.05,hold:.5,dl:VFX.r(0,n*.05)})}
+ VFX.burst(P.x,P.y+52*PS,P.z,11*PS,10,PAL.snow,.3);
+ for(let i=0;i<n;i++)after(i*.05,()=>{const a=a0+(i*2.4/6.2832%1)*6.2832,l=near.filter(b=>!b.counted&&Math.abs(angLerp(0,Math.atan2(b.cx-P.x,b.cz-P.z)-a,1))<w),b=l[MR()*l.length|0];let x,y=1,z;
+  if(b){const dx=P.x-b.cx,dz=P.z-b.cz,d=Math.hypot(dx,dz)||1,e=Math.min(d*.6,Math.max(b.w,b.d)*C*.4);x=b.cx+dx/d*e;z=b.cz+dz/d*e;y=Math.min(b.h*C*.45,11*PS)}   // low on the side facing the penguin: the base gives way
+  else{const d=R2(35,80)*PS;x=P.x+Math.sin(a)*d;z=P.z+Math.cos(a)*d}
+  snowball(x,y,z,i===big?R*S.giant.r:R,ev,i===big?S.giant.k:1)})}
+// one ball: a round heap of cubes on a high arc from above the head (with a blue core from Lv4), an icy tail; it lands with a crater, a splash of snow blocks and a jolt
+function snowball(x,y,z,R,ev,k){const big=k>1,x0=P.x,y0=P.y+(big?62:52)*PS,z0=P.z,D=Math.hypot(x-x0,z-z0)||1,t=(big?1.25:.95)+D/480+R2(0,.3),g=300,vx=(x-x0)/t,vz=(z-z0)/t,vy=(y-y0)/t+g*t/2,s=big?R*.95:R*.9,c=ev>0?PAL.iceball:PAL.snow,o={g,grow:.04,hold:.99},h=hitOf('snow');h.k=k;
+ VFX.cube(x0,y0,z0,vx,vy,vz,s,t,c[1],o);
+ for(const [a,b,d,q] of [[1,0,0,1],[-1,0,0,2],[0,1,0,0],[0,-1,0,3],[0,0,1,1],[0,0,-1,2]])VFX.cube(x0+a*s*.3,y0+b*s*.3,z0+d*s*.3,vx,vy,vz,s*.72,t,c[q],o);
+ for(let q=1;q<13;q++){const u=t*q/13.5;for(let j=0;j<2;j++)VFX.cube(x0+vx*u+VFX.r(-.16,.16)*s,y0+vy*u-g*u*u/2+VFX.r(-.16,.16)*s,z0+vz*u+VFX.r(-.16,.16)*s,0,0,0,s*VFX.r(.26,.44),.34,c[j*3],{dl:u+.045,spin:3,grow:0,hold:.05})}
+ VFX.burst(x0,y0,z0,s*.7,4,c,.2);tone(big?200:300,big?380:520,big?.16:.09,'triangle',big?.03:.015);
+ after(t,()=>{iceTint=.6;destroySphere(x,y,z,R,big?70:50,vx*t/D,vz*t/D,2,false,h);iceTint=0;
+  VFX.burst(x,Math.max(y,R*.3),z,R*.95,Math.round(Math.min(34,R*1.1)),[c[2],c[0],c[1],c[3]],.36);VFX.front(x,z,0,Math.PI,R*.8,R*.42,R*.2,[c[0],c[2],c[3]],.42,{run:R*.2,gap:1.25,jag:.6});
+  for(let i=0;i<(big?22:11);i++)spawnIce(x+VFX.r(-.4,.4)*R,y+VFX.r(0,.6)*R,z+VFX.r(-.4,.4)*R,VFX.r(-46,46),VFX.r(20,big?85:58),VFX.r(-46,46),R*VFX.r(.09,.16),.8,95,c[i&3]);
+  spawnDecal(x,z,R*1.25,R*1.25,VFX.r(0,3),'#4b5468',7);spawnDecal(x,z,R*.95,R*.95,VFX.r(0,3),'#f4fbff',7);shake=Math.max(shake,big?1.1:.4);popSnd(big?.8:.45);if(big){thump(80,.16);ring(x,z,R*3.4,.45,0xffffff,.9)}
+  if(ev>0){const S=FREE_CFG.passive.snow,r=R*S.core.r;after(.12,()=>{const q=hitOf('snow');q.k=k*S.core.k;q.pierce=1;iceTint=.6;destroySphere(x,y*.7,z,r,60,vx*t/D,vz*t/D,9,false,q);iceTint=0;VFX.burst(x,y*.8+2,z,r*2.4,big?20:12,PAL.deep,.34);for(let i=0;i<8;i++){const a=i/8*6.283;VFX.pillar(x+Math.sin(a)*r*1.1,z+Math.cos(a)*r*1.1,r*VFX.r(2.6,4.2),r*.5,PAL.deep,.5)}})}})}
+const PASSIVES={aura:fmAura,snow:fmSnow};   // what each passive does when its clock runs out (fmUpdate)
 const radarM=new T.Mesh(groundRing(20,.13,1),new T.MeshBasicMaterial({color:0x7fe3ff,vertexColors:true,transparent:true,opacity:.8,fog:false,depthWrite:false}));radarM.position.y=.9;radarM.visible=false;scene.add(radarM);
 // nearest remaining (not toppled) building, preferring ones the current 破壞力 can break; runs every 0.5 s, not every frame
 function fmNearest(){let best=null,bd=1e18,bh=null,bhd=1e18;const t=fmTier();
@@ -4185,7 +4279,7 @@ function fmMapMarks(g,X){const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc
 // [index, voxels already paid, ...] for buildings that are damaged but still standing (they come back intact after a reload, and their first
 // `paid` voxels then pay nothing: no farming); sig = the layout the indices refer to (city id, building and voxel counts): a stage whose
 // CITIES entry changed since drops its map progress (fish and skills stay). v3 kept one fish / skills for every stage; v4 had 3-6 levels per skill
-const FREE_SAVE_V=5,fmSig=()=>CITY.id+':'+B.length+':'+totalChunks;
+const FREE_SAVE_V=6,fmSig=()=>CITY.id+':'+B.length+':'+totalChunks;
 function fmBits(){const n=B.length,u=new Uint8Array((n+7)>>3);for(let i=0;i<n;i++){const b=B[i];if(b.prop?(b.dead||b.alive===0):b.counted)u[i>>3]|=1<<(i&7)}
  let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function fmPaid(){const o=[];for(let i=0;i<B.length;i++){const b=B[i];if(b.prop||b.counted)continue;const p=Math.max(b.skip|0,b.total-b.alive);if(p>0)o.push(i,p)}return o}
@@ -4204,8 +4298,10 @@ function fmLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('pgfree1')||'
  if(d.v===3){const r=FM.stages[1]&&typeof FM.stages[1]==='object'?FM.stages[1]:(FM.stages[1]={});
   r.fish=Math.max(0,Math.floor(+d.fish||0));r.skills=d.skills&&typeof d.skills==='object'?d.skills:{};
   {const j=Math.floor(+r.skills.jet)||0;for(let l=0;l<Math.min(j,4);l++)r.fish+=600000*3**l}}   // 蓄力光束 merged into 冰息雷射 (v1.9): refund it
+ const relevel=to=>{for(const r of Object.values(FM.stages))if(r&&r.skills&&typeof r.skills==='object')for(const k in to){const v=Math.floor(+r.skills[k]);if(v>0)r.skills[k]=to[k](v)}};
  if(d.v<5){const mv=v=>v?3*v-2:0,x2=v=>2*v,to={slap:mv,jump:mv,slide:mv,laser:mv,size:x2,speed:x2,power:v=>Math.round(1+(v-1)*1.7),frostBonus:v=>Math.ceil(v*1.5)};   // ten levels (v1.15): to the level that is as strong as the old one
-  for(const r of Object.values(FM.stages))if(r&&r.skills&&typeof r.skills==='object')for(const k in to){const v=Math.floor(+r.skills[k]);if(v>0)r.skills[k]=to[k](v)}}
+  relevel(to)}
+ if(d.v<6)relevel({aura:v=>[1,5,8][Math.min(v,3)-1]});   // 冰霜光環 got ten levels too (v1.17): to the first level that reaches as far
  fmUse(FM.n)}
 // entering a stage with saved progress: dead buildings vanish instantly (no fx, no fish), fully cleared plots freeze without animation
 function fmRestore(n){const rec=FM.stages[n];FM.time=0;FM.earned=0;FM.cleared=false;let ok=false;
@@ -4232,7 +4328,7 @@ function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.acti
  $('tw').classList.add('hide');$('title').classList.add('hide');$('help').classList.add('hide');$('res').classList.add('hide');resOpen=false;setEl.hidden=true;$('sys').classList.remove('open');
  titleOn=false;document.body.classList.remove('title');document.body.classList.add('fm');
  resetSession();
- fmUse(n);setMode(FREE_RULES);FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;FM.auraT=FREE_CFG.auraEvery;
+ fmUse(n);setMode(FREE_RULES);FM.tok++;FM.paused=false;FM.clearT=0;FM.rad=null;FM.radT=0;for(const id in PASSIVES)FM.pasT[id]=0;FM.auraOn=FM.fieldR=FM.tickT=0;FM.patches=[];FM.bit=new Set();
  cityMode=cfg.city;FMK.x=NaN;buildCity(cfg.seed);fmApply();fmRestore(n);FREE.stage.n=n;FREE.stage.name=cfg.name;if(FREE.stage.left===0&&!FM.cleared)FM.clearT=3;
  FM.vox=FM.bountyBase=0;for(const b of B){const f=fishFor(b,0);FM.vox+=f;if(!b.lm)FM.bountyBase+=f}
  FM.pool=FM.vox;for(const k in LM)FM.pool+=fmBounty(LM[k]);   // pool: what clearing the stage pays at 收益倍率 0 (voxels + bounties)
@@ -4255,7 +4351,8 @@ function fmStageClear(){if(!FREE.active)return;fmFlush(true);const n=FM.n,tok=FM
   else{announce('第 '+n+' 關完成！');setTimeout(()=>{if(FREE.active&&FM.tok===tok)FREE.exitToMap()},3500)}},2000)}
 function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);fmBars(rdt);if(!FREE.active)return;fmWade(dt);fmFlush(false);
  if(started&&!FM.paused&&P.intro<=0)FM.time+=rdt;   // play time counts only while actually playing
- if(FS.aura>0&&started&&P.intro<=0&&!cine){FM.auraT-=dt;if(FM.auraT<=0){FM.auraT=FREE_CFG.auraEvery;fmAura()}}
+ if(started&&P.intro<=0&&!cine){fmField(dt);
+  for(const id in PASSIVES)if(FS[id]>0&&(FM.pasT[id]-=dt)<=0){FM.pasT[id]=fmPassive(id,'every')+(FREE_CFG.passive[id].last?fmPassive(id,'last'):0);PASSIVES[id]()}}else if(started)fieldM.visible=false;
  if(FM.clearT>0&&started){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
 // Taiwan map rows (top to bottom: stage 3, 2, 1); a stage past the highest unlocked one stays locked
 const FM_READY=1;
@@ -4291,7 +4388,7 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
  fmEnter,fmExit,fmSave,fishFor,FE,fmEvStart,fmUse,get nightK(){return nightK},get runT(){return runT},fmApply,fmFlush,fmPer,fmBounty,fall:b=>fmFall(b),crack:(b,id)=>fmCrack(b,id),FX,HB,LMS,LMF,LMN,reach,get FCD(){return FCD},get FCDmax(){return FCDmax},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},get marker(){return marker},
  get sess(){return {seqTok,tdHold,shHold,tdQuick,flight,cine:!!cine,cineQ:cineQ.length,cineDoneQ:cineDoneQ.length,marker:marker.visible,radar:radarM.visible,beamKey,beamBtn,keysDown:Object.keys(keys).filter(k=>keys[k]),charge:!chargeEl.hidden,card:cardEl.classList.contains('show'),cardT,hintT,hint:hintEl.classList.contains('show'),hp:!hpEl.hidden,arrow:!arrowEl.hidden,enemies:enemies.length,baseEm:pg.mat.emissive.equals(BASE_EM),practice,
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
- get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
+ get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
  get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
  get TER(){return TER},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
