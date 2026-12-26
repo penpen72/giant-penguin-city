@@ -1404,7 +1404,7 @@ function fmTerrMeshes(Tr,S){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=
 const pick4=(a,r)=>a[Math.floor(r*a.length)];
 function fmTerrVis(on){if(sandM){sandM.visible=shalM.visible=!on}for(const k in TERS)for(const m of TERS[k].meshes)m.visible=on&&TERS[k]===TER}
 // can a spec stand here? every quarter plot it touches must be usable
-function fmSpecOK(s){const x1=s.x0+s.w*C,z1=s.z0+s.d*C,q=LOT/2;let any=false;
+function fmSpecOK(s){if(s.fixed)return true;const x1=s.x0+s.w*C,z1=s.z0+s.d*C,q=LOT/2;let any=false;
  // keep the landing spot on the beach clear of buildings (props are fine)
  const [lx,lz]=CITY.land.to;if(!s.prop&&Math.hypot(Math.max(s.x0-lx,Math.min(0,x1-lx)),Math.max(s.z0-lz,Math.min(0,z1-lz)))<28)return false;
  for(const blk of s.blks||[s.blk]){const i=blk/N|0,j=blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2;
@@ -1761,6 +1761,72 @@ const F2_SHAPE={
 // footprints (voxels: x, z, w, d) that roads stop at: walls and landmarks (steps 3 and 4 fill them in)
 const F2_SOLID=[];
 const F2_LMS={};
+/* buildings only stage 2 has: (x, y, z) -> colour, hollow like every other model. Sizes and districts: docs/free-mode-stages-events.md, 特色建築 */
+const F2C={brick:['#c25a3c','#b04f36','#d06a48','#b8614a'],pal:['#ff5e5b','#ffd23f','#3bceac','#4f7fd9','#ff9f1c','#9b5de5','#f15bb5'],tea:['#d9a878','#c8b0e0','#9ccf8f'],car:['#e0544f','#f4f1ea','#3f8fe0','#ffd23f','#3bceac']};
+const F2M={
+ // 三合院 9 x 8 x 5: a hall at the back, two wings, a yard open to +z
+ sanheyuan:(x,y,z)=>{if(y===0&&x>=3&&x<=5&&z>2)return '#e0c39a';
+  if(z<=2){if(y<=1)return z===2&&x===4?'#3b4254':z===1&&x>0&&x<8?null:(x+y)%3?'#c25a3c':'#e0cfb4';if(y===2)return '#a83a28';if(y===3)return z<=1?'#c24a34':null;return z===0&&(x===0||x===8)?'#7a2a1e':null}
+  if(x>2&&x<6)return null;const c=x<=2?x:8-x;if(y<=1)return c===2&&z===5&&y===0?'#3b4254':c===1&&z>3&&z<7?null:(z+y)%3?'#c25a3c':'#e0cfb4';return y===2?'#a83a28':y===3&&c===1?'#c24a34':null},
+ // 紅磚街屋: one house, 3 x 6 x 7, front (an arcade) to +z, or to -z when flipped
+ brick:(k,flip)=>(x,y,z0)=>{const z=flip?5-z0:z0,c=F2C.brick[k%4];if(z===5)return y<=2?(x===1&&y<2?null:c):y===3?'#f4e6cc':null;
+  if(y<=4){if(x===1&&z>0&&z<4)return null;if(z===4)return x===1&&y<2?'#3b4254':x===1&&y===4?'#8fc3d8':c;return c}return y===5?(z<4?'#8f3f2c':'#f4e6cc'):z===4&&x===1?'#f4e6cc':null},
+ // 彩繪屋 6 x 5 x 4
+ rainbow:k=>(x,y,z)=>{if(y===3)return (x+z)%2?F2C.pal[(x+k)%7]:'#f4f1ea';if(x>0&&x<5&&z>0&&z<4)return null;if(z===4&&x===2&&y<2)return '#3b4254';return (x*5+y*3+z*7+k)%8===0?'#ffffff':F2C.pal[((x>>1)*2+y*3+(z>>1)+k)%7]},
+ // 珍奶店 6 x 6 x 14: a kiosk with a giant cup on its roof
+ boba:k=>(x,y,z)=>{const P=F2C.tea[k%3];if(y<=2){if(x>0&&x<5&&z>0&&z<5)return null;return z===5?(y===2?'#ffd23f':y===1&&x>0&&x<5?'#7fd3e6':'#f4f1ea'):'#f4f1ea'}if(y===3)return '#e0544f';
+  const dx=Math.abs(x-2.5),dz=Math.abs(z-2.5),d=Math.max(dx,dz),cor=dx===2.5&&dz===2.5;if(y<=9){const r=y<=6?1.5:2.5;if(d>r||(r===2.5&&cor))return null;return y<=5?((x*3+z*5+y)%3?'#2e1c12':P):y<9?P:'#fbeeda'}
+  if(y===10)return d<=2.5&&!cor?'#ffffff':null;return x===3&&z===2?(y%2?'#ff4d6d':'#ffffff'):null},
+ // 茶寮 5 x 4 x 4
+ teahut:(x,y,z)=>y<=1?(x>0&&x<4&&z>0&&z<3?null:z===3&&x===2?'#3b4254':'#8a5a3a'):y===2?'#5b7a4a':x>0&&x<4&&z>0&&z<3?'#6d8f58':null,
+ // 歐風民宿 7 x 6 x 9, steep roof
+ lodge:k=>(x,y,z)=>{const c=['#f4f1ea','#f6d9b8','#cfe0ea'][k%3],r=['#b5433a','#3f6f8f','#7a4a3a'][k%3];if(y<=3){if(x>0&&x<6&&z>0&&z<5)return null;if(z===5&&x===3&&y<2)return '#7a4a3a';
+   if((y===1||y===3)&&((z===5&&(x===1||x===5))||(x===6&&(z===1||z===3))))return '#5b9fc4';return ((x===0||x===6)&&(z===0||z===5))||y===2?'#8a5a3a':c}
+  const t=y-4;if(x>=t&&x<=6-t)return (z===0||z===5)&&x>t&&x<6-t?c:x===t||x===6-t||y===7?r:null;return x===5&&z===1&&y<=7?'#8f8a84':null},
+ // 穀倉 9 x 9 x 15: four silos and the lift tower
+ silo:(x,y,z)=>{if(y===0)return '#aeb4bd';for(const cx of [1.5,5.5])for(const cz of [1.5,5.5]){const dx=Math.abs(x-cx),dz=Math.abs(z-cz);if(dx<=1.5&&dz<=1.5){if(y<=11)return dx<1&&dz<1&&y<11?null:y%4?'#efe9da':'#d2c8b4';if(y===12&&dx<1&&dz<1)return '#cfc6b4'}}
+  if(x===8&&z>=2&&z<=5&&y<=14)return y%3===0&&(z===3||z===4)?'#8fb8c9':'#d8d0bf';return y===13&&(z===3||z===4)&&x<8?'#7b8794':null},
+ // 鋸齒廠房 16 x 8 x 7: a saw-tooth roof, glass to one side
+ sawmill:(x,y,z)=>{if(y<=3){if(x>0&&x<15&&z>0&&z<7)return null;return y===3?'#2f6fb5':y===2&&x%4&&z===7?'#7fc3dc':z===7&&x>=6&&x<=8&&y<2?'#59606c':'#dfe3e8'}const u=x%4,h=(3-u)*.7;return y-4<=h&&(y-4>h-1||u===0||z===0||z===7)?(u===0?'#bfe3f0':'#8d95a3'):null},
+ // 大型廠房 17 x 14 x 9
+ fab:(x,y,z)=>{if(y<=5){if(x>0&&x<16&&z>0&&z<13)return null;return y===3&&x%5&&z===13?'#7fc3dc':y===5?'#ff9f43':z===13&&y<2&&(x===3||x===4||x===12||x===13)?'#59606c':(x>>2)%2?'#c3c9d1':'#d8dce2'}
+  if(y===6)return '#9aa1ad';return (z===3||z===4||z===8||z===9)&&[1,2,3].includes(x%5)?(y===7?'#e3e6ea':'#6d7480'):null},
+ // 湖畔飯店 16 x 7 x 13, stepped down to both sides
+ lakehotel:(x,y,z)=>{const h=12-(Math.abs(x-7.5)/3|0)*2;if(y>h)return null;if(y===h)return '#7a4a3a';if(x>0&&x<15&&z>0&&z<6&&y<h-1)return null;if(z===6&&y)return y%2?'#fff3dc':x%3?'#5b9fc4':'#fff3dc';return y===0?'#8d5b45':y%2?'#efe0c2':'#dccaa6'},
+ // 工廠煙囪 2 x 2, h tall
+ stack:h=>(x,y,z)=>y>=h-3&&y<h-1?'#d34c3a':'#d9dde2',
+ // props: a sheep 5 x 3 x 4, a haystack 2 x 2 x 2, tea rows, reeds of the wetland, a pleasure boat 5 x 3 x 3, a lantern line
+ sheep:(x,y,z)=>x===4?(y>=2&&y<=3&&z===1?'#2e2e34':null):y===0?((x===0||x===3)&&z!==1?'#2e2e34':null):y===3&&x===3?null:'#ffffff',
+ hay:()=>'#e6c35a',
+ reeds:(x,y,z)=>(x*3+z*5)%4===0?(y===2?'#c9b06a':'#6f9f5a'):(x+z*2)%5===0&&y<2?'#86b56c':null,
+ yacht:c=>(x,y,z)=>y===0?(x===4?(z===1?'#ffffff':null):'#ffffff'):y===1?(x>=1&&x<=2?c:null):x===1&&z===1?'#8a5a3a':null,
+ // walls: L long, 6 wide, solid from the ground up to where a penguin's chest meets them. `at` turns a model that runs along x into one along z
+ ring:(L,s)=>(x,y,z)=>{const face=z===0||z===5||x===0||x===L-1;if(y<=4)return face?(x%8===3||x%8===4?'#8f96a3':y===1||y===4?'#c3c9d1':'#a7adb8'):null;if(y===5)return face&&(z===0||z===5)?'#c3c9d1':(z===2||z===3)&&x%6<3&&z===2?'#ffffff':'#5b6270';
+   if(z===0||z===5)return y===6?'#3b8f5a':y===7&&x%4===1?'#7fbf95':null;const k=Math.floor(x/9),q=x-k*9-1,lane=(hsh(k,s,91)*2|0)+1;if(hsh(k,s,92)<.45&&(z===lane||z===lane+1)&&q>=0&&q<4&&x<L-1&&z<5)return y===6?F2C.car[hsh(k,s,93)*5|0]:y===7&&q>0&&q<3?'#dfe9f2':null;return null},
+ rail:(L,s)=>(x,y,z)=>{const face=z===0||z===5||x===0||x===L-1;if(y<=4)return face?(x%8===3||x%8===4?'#a8957c':y===1||y===4?'#d8c8b0':'#bca88e'):null;if(y===5)return z===0||z===5?'#d8c8b0':'#8a7a66';if(y===6&&(z===0||z===5))return '#d8c8b0';
+   if(s>0&&z>=1&&z<=4)return y===6?'#2f6fb5':y===7?'#ff9f43':y===8?(x%4?'#20262e':'#f4f1ea'):y===9?'#f4f1ea':null;return null},
+ boxes:(L,s)=>(x,y,z)=>{const k=x>>3,h=hsh(k,s,94)<.5?6:9;if(y>=h)return null;const face=z===0||z===5||x===0||x===L-1||y===h-1||(x%8===0||x%8===7)&&y>=6;if(!face)return null;if(x%8===7&&y%3===2)return '#20262e';const c=contCols[(k*5+(y/3|0)*2+s)%6];return x%2&&y%3===1&&(z===0||z===5)?shadeHex(c,.84):c}};
+const shadeHex=(c,k)=>'#'+COL.set(c).multiplyScalar(k).getHexString();
+const F2_turn=f=>(x,y,z)=>f(z,y,x);   // a model that runs along x, turned to run along z
+/* the walls (voxels from the map's corner): [kind, tough, turned, x, z, length]; 6 thick. The gaps are where a piece is left out: roads 6, 11 and 14 through
+   the ring, road 5 into the port. A piece reaches from the middle of one block to the middle of the next, so felling one opens a road */
+const F2_WALL=(()=>{const o=[],row=(k,t,x,z,cuts)=>cuts.forEach(([a,b],i)=>o.push([k,t,false,a,z,b-a,i])),col=(k,t,x,z,cuts)=>cuts.forEach(([a,b],i)=>o.push([k,t,true,x,a,b-a,i+7]));
+ // cuts a..b at the middle of every block; a gate leaves the piece round road line `gate` out; short ends join their neighbour
+ const seg=(a,b,gate)=>{const r=[];let p=a;for(let c=Math.floor(a/24)*24+12;c<b-11;c+=24){if(c-p<12)continue;if(!(p===gate-12&&c===gate+12))r.push([p,c]);p=c}r.push([p,b]);return r};
+ row('ring',3,0,77,seg(253,404,336));col('ring',3,253,0,[[83,99]]);col('ring',3,398,0,[[83,99]]);row('ring',3,0,99,[[230,259]]);row('ring',3,0,99,[[398,428]]);   // 台74: north side and its two steps
+ col('ring',3,230,0,seg(105,316,144));col('ring',3,422,0,seg(105,316,264));                                                              // ... west and east
+ row('rail',2,0,316,[...seg(230,348),...seg(373,428)]);                                                                                 // the railway viaduct; 台中火車站 stands in the gap
+ row('boxes',2,0,172,seg(75,164,120));col('boxes',2,158,0,seg(178,278));row('boxes',2,0,278,seg(75,164));                                    // containers round the port
+ return o})();
+const F2_KIND={ring:'ringwall',rail:'railwall',boxes:'boxwall'},F2_WH={ring:8,rail:10,boxes:9};
+for(const [k,t,turn,x,z,L] of F2_WALL)F2_SOLID.push(turn?[x,z,6,L]:[x,z,L,6]);
+const F2_HOTELS=[[498,398],[524,402],[474,386],[446,404],[496,456,1],[522,452,1]];for(const [x,z] of F2_HOTELS)F2_SOLID.push([x,z,16,7]);   // 湖畔飯店 on the shore of 日月潭 [x, z, 1 = its front to the north]
+// a spec placed by map voxels; it may stand across roads and unusable plots (fixed), so it lists every block it covers
+function f2At(K,x,z,kind,w,d,h,f,tough,extra){const blks=[];for(let i=Math.floor(x/24);i<=Math.floor((x+w-1)/24);i++)for(let j=Math.floor(z/24);j<=Math.floor((z+d-1)/24);j++)blks.push(i*N+j);
+ K.add(0,0,Object.assign({kind,w,d,h,fn:f,tough,fixed:true,x0:f2V(x),z0:f2V(z),blk:Math.floor((x+w/2)/24)*N+Math.floor((z+d/2)/24),blks},extra))}
+// is a rectangle of the block's lot (lot voxels) free: usable plots, no wall or landmark
+function f2Free(i,j,cx,cz,w,d){const x=i*24+3+cx,z=j*24+3+cz;for(let a=cx/9|0;a<=(cx+w-1)/9;a++)for(let b=cz/9|0;b<=(cz+d-1)/9;b++)if(!TER.plot[(i*N+j)*4+a*2+b])return false;
+ return !F2_SOLID.some(r=>r[0]<x+w+1&&r[0]+r[2]>x-1&&r[1]<z+d+1&&r[1]+r[3]>z-1)}
 /* districts, by the plan. Only hash noise: the seeded buildings stay where they are */
 const f2InRing=(u,v)=>(u>9.8&&u<17.6&&v>4.4&&v<13.2)||(u>10.9&&u<16.6&&v>3.4&&v<=4.4);
 function typeOfF2(i,j){const Tr=TER,u=i+.5,v=j+.5,h=hsh(i,j,57);let n=0;for(let k=0;k<4;k++)n+=Tr.plot[(i*N+j)*4+k]+Tr.way[(i*N+j)*4+k];
@@ -1773,12 +1839,43 @@ function typeOfF2(i,j){const Tr=TER,u=i+.5,v=j+.5,h=hsh(i,j,57);let n=0;for(let 
  if(v>=21.4)return 'cfarm';
  if(i>=9&&j<3)return 'cind';
  return h<.08?'park':'ctown'}
-const F2_FILL={};
-{const town=(p2,p3)=>K=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++){const r=rnd();   // plain towns for now: 透天厝, some 公寓 (p2) and 辦公大樓 (p3)
-   if(r<p3){const w=RI(5,7),d=RI(5,7),h=RI(12,16),v=rnd()<.3?1:0;K.fn(a*9+RI(0,9-w),b*9+RI(0,9-d),'office',w,d,h,F.office(w,d,h,v,pick(v?HOTC:GLASS)),3)}
-   else if(r<p3+p2){const w=RI(4,6),d=RI(4,6);K.std(a*9+RI(0,9-w),b*9+RI(0,9-d),'mid',w,d,RI(6,9),pick(midCols),'#a7a39b',2,null,0)}
-   else if(r<.88){const n=RI(2,3);K.tht(a*9+RI(0,9-3*n),b*9+RI(0,3),n,5,3,5)}if(rnd()<.3)K.tree(a*9+RI(0,8),b*9+8)}};
- Object.assign(F2_FILL,{ctown:town(.12,0),cinn:town(.35,.05),ccity:town(.3,.4),cind:town(.3,.1),cport:town(.3,.1),cold:town(.05,0),cfarm:town(0,0),ctea:town(0,0),clake:town(.2,0),cmead:town(.1,0),cwet:K=>{for(let k=0;k<5;k++)K.tree(RI(0,17),RI(0,17))},cwood:K=>{for(let k=0;k<7;k++)K.tree(RI(0,17),RI(0,17))}})}
+/* how each district of stage 2 builds a block. K: genSpecs' makers; q(a, b) runs once for every free quarter (corner in lot voxels) */
+const F2_FILL=(()=>{
+ const Q=(K,q)=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(f2Free(K.i,K.j,a*9,b*9,9,9))q(a*9,b*9,a,b)};
+ const put=(K,cx,cz,kind,w,d,h,f,t,o)=>{if(f2Free(K.i,K.j,cx,cz,w,d)){K.fn(cx,cz,kind,w,d,h,f,t,o);return true}return false};
+ const san=(K,x,z)=>K.fn(x,z,'sanheyuan',9,8,5,F2M.sanheyuan,1),rain=(K,x,z)=>K.fn(x+RI(0,3),z+RI(0,4),'rainbow',6,5,4,F2M.rainbow(RI(0,6)),1),bob=(K,x,z)=>K.fn(x+RI(0,3),z+RI(0,3),'boba',6,6,14,F2M.boba(RI(0,2)),1);
+ const tht=(K,x,z)=>{const n=RI(2,3);K.tht(x+RI(0,9-3*n),z+RI(0,3),n,5,3,5)},apt=(K,x,z,a=6,b=9)=>{const w=RI(4,6),d=RI(4,6);K.std(x+RI(0,9-w),z+RI(0,9-d),'mid',w,d,RI(a,b),pick(midCols),'#a7a39b',2,null,0)};
+ const off=(K,x,z)=>{const w=RI(5,7),d=RI(5,7),h=RI(12,16),v=rnd()<.25?1:0;K.fn(x+RI(0,9-w),z+RI(0,9-d),'office',w,d,h,F.office(w,d,h,v,pick(v?HOTC:GLASS)),3)};
+ const row=(K,z,flip)=>{const s=RI(0,3);for(let n=0;n<6;n++)put(K,n*3,z,'brick',3,6,7,F2M.brick(n+s,flip),1)};   // a terrace: every house its own building, so it can go down one by one
+ const tree=(K,x,z,p)=>{if(rnd()<p)K.tree(x+RI(0,8),z+8)};
+ // a quarter picked by weights: [[weight, maker], ...]
+ const mix=L=>{const T=L.reduce((s,q)=>s+q[0],0);return (K,x,z)=>{let r=rnd()*T;for(const [w,f] of L){r-=w;if(r<0){f&&f(K,x,z);return}}}};
+ const town=mix([[52,tht],[20,(K,x,z)=>apt(K,x,z,5,7)],[8,bob],[7,rain],[8,san],[8,null]]);
+ const inner=mix([[34,(K,x,z)=>apt(K,x,z)],[20,tht],[11,bob],[10,rain],[4,off],[6,null]]),city=mix([[25,off],[44,(K,x,z)=>apt(K,x,z,7,10)],[11,bob],[12,tht],[8,null]]);
+ const farm=mix([[40,san],[26,tht],[24,null],[5,bob],[3,rain]]),tea=mix([[30,(K,x,z)=>K.fn(x+2,z+3,'teahut',5,4,4,F2M.teahut,1)],[18,san],[12,tht],[40,null]]);
+ const hay=(K,x,z)=>{for(let k=0;k<3;k++)if(rnd()<.7)K.fn(x+k*3,z+RI(1,6),'hay',2,2,2,F2M.hay,0,{prop:true})};
+ return {
+ ctown:K=>Q(K,(x,z)=>{town(K,x,z);tree(K,x,z,.35)}),
+ cold:K=>{row(K,0,false);row(K,12,true);for(let x=1;x<17;x+=5)put(K,x,8,'lantern',3,1,4,(a,b)=>b<3?(a===1?'#8a5a3a':null):a===1?'#8a5a3a':'#e0544f',0,{prop:true})},
+ cfarm:K=>Q(K,(x,z,a,b)=>{const n=K.nSpec();farm(K,x,z);if(K.nSpec()===n)hay(K,x,z)}),
+ ctea:K=>Q(K,(x,z)=>{tea(K,x,z);tree(K,x,z,.25)}),
+ cinn:K=>{if(hsh(K.i,K.j,61)<.3&&f2Free(K.i,K.j,0,12,18,6)){row(K,12,false);for(const x of [0,9])if(f2Free(K.i,K.j,x,0,9,9))inner(K,x,0)}else Q(K,(x,z)=>{inner(K,x,z);tree(K,x,z,.25)})},
+ ccity:K=>Q(K,(x,z)=>{city(K,x,z);tree(K,x,z,.3)}),
+ cind:K=>{if(hsh(K.i,K.j,62)<.26&&put(K,0,2,'fab',17,14,9,F2M.fab,3))return;
+  for(const z of [0,9]){if(rnd()<.62&&put(K,1,z,'sawmill',16,8,7,F2M.sawmill,2))continue;for(const x of [0,9])if(f2Free(K.i,K.j,x,z,9,9)){const r=rnd();if(r<.4)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);else if(r<.6)tht(K,x,z);else if(r<.85){const h=RI(11,15);K.fn(x+RI(0,6),z+RI(0,6),'stack',2,2,h,F2M.stack(h),2)}}}},
+ cport:K=>{if(F2_TANKS.some(t=>t[0]===K.i&&t[1]===K.j)&&put(K,2,2,'oiltank',14,14,12,F.oiltank(TANKC[K.j%3]),4))return;
+  Q(K,(x,z)=>{const r=rnd();if(r<.11)K.fn(x,z,'silo',9,9,15,F2M.silo,3);else if(r<.44)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);
+   else{for(let k=0;k<3;k++)if(rnd()<.75)K.std(x+k*3,z+RI(0,3),'cont',2,5,RI(1,3),pick(contCols),null,1);if(r>.88)K.fn(x+6,z,'crane',3,9,14,F.crane(),2)}})},
+ clake:K=>{Q(K,(x,z)=>{const r=rnd();if(r<.4)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else if(r<.62)K.fn(x+2,z+3,'teahut',5,4,4,F2M.teahut,1);else if(r<.7)bob(K,x,z);tree(K,x,z,.6)})},
+ cmead:K=>{if(hsh(K.i,K.j,63)<.18&&put(K,1,0,'lakehotel',16,7,13,F2M.lakehotel,3)){Q(K,(x,z)=>{if(z)flock(K,x,z)});return}Q(K,(x,z)=>{if(rnd()<.5)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else flock(K,x,z)})},
+ cwood:K=>{for(let k=0;k<7;k++)K.tree(RI(0,17),RI(0,17))},
+ cwet:K=>Q(K,(x,z)=>{K.fn(x+RI(0,3),z+RI(0,3),'reeds',5,5,3,F2M.reeds,0,{prop:true})})};
+ function flock(K,x,z){for(let k=0;k<3;k++)K.fn(x+RI(0,1)+(k&1)*3,z+k*3,'sheep',5,3,4,F2M.sheep,0,{prop:true})}
+})();
+const F2_TANKS=[[4,8],[4,10]];   // 貯油槽 on the quay
+// what stands by map voxels rather than by block: the walls, the hotels by the lake
+function f2Fixed(K){for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,3);
+ F2_WALL.forEach(([k,t,turn,x,z,L,s])=>{const m=F2M[k](L,k==='rail'&&(s===1||s===2)?1:k==='rail'?0:x*7+z*3);f2At(K,x,z,F2_KIND[k],turn?6:L,turn?L:6,F2_WH[k],turn?F2_turn(m):m,t)})}
 // ground of stage 2: district colours on usable plots, paddies, tea rows, mud flats, quay; country roads and the railway; then the street grid
 function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
  const GC={ctown:'#d9d2bd',cinn:'#d8d0c0',ccity:'#dedad0',cind:'#c3c7c6',cport:'#b9bec7',cold:'#d8c8ae',cfarm:'#a9cf6a',ctea:'#a9c97a',clake:'#a9d18a',cmead:'#a5d86e',cwet:'#a9cdb0',park:'#86cc6a'};
@@ -1808,7 +1905,7 @@ const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
 const TINC=[['#4f86c6','#3d6fb0'],['#3fa7a0','#2f8b86'],['#c0673a','#a5532e'],['#e9edf0','#c9d0d6'],['#5b9fd9','#4a86bc'],['#d9a441','#bf8d33']],AWN=['#e0544f','#3f7fd0','#3e9a72','#f2b632','#ff8c42'];
 const GLASS=['#5fa9d2','#4f93c4','#6fc1c9','#7fa7c9','#5b8fa8'],HOTC=['#f3e6d2','#f0d8c8','#e8e0d0','#f6e3c0'],TANKC=['#3fa7a0','#3f7fd0','#e8963c'];
 /* ---------- cities: one CITIES entry per map (the story city, each free stage). buildCity loads CITY = CITIES[cityMode] ---------- */
-// grid = its size (setGrid); land = the way the penguin swims in, from -> to [x, z] (startIntro); shape = its land (fmTerrain; none without ter); typeOf(i,j) district of block i,j; fill = {district: K => builds one block}, for districts genSpecs itself does not know (K: the block's i, j and genSpecs' makers); prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
+// grid = its size (setGrid); land = the way the penguin swims in, from -> to [x, z] (startIntro); shape = its land (fmTerrain; none without ter); typeOf(i,j) district of block i,j; fill = {district: K => builds one block}, for districts genSpecs itself does not know (K: the block's i, j and genSpecs' makers); fixed(K) = specs placed by the map, not by block; walls = kinds the map draws as walls (dark red: too tough to walk through yet); prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
 // ground() ground texture; ter = has the stage terrain (TER: mountains, water, bridges); placeCar(c); lots = parking lots (null = none);
 // plaza = car-free park rect (null = none); carBounce = cars U-turn at road ends (else wrap); wet(x,z) water under a flung car (null = none);
 // mtnH(x,z) solid mountain height (null = flat); keepOut() keep the penguin out of the mountains (null = none);
@@ -1819,8 +1916,8 @@ CITIES[CITY_STORY]={id:'s',grid:GRID0,land:LAND0,typeOf:storyTypeOf,prep:null,sp
  placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:HALF+40,mapTer:storyMapTer,lms:null};
 CITIES[CITY_F1]={id:'f1',grid:{n:20,jb:18,th:640},land:LAND0,shape:F1_SHAPE,typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
  placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:640,mapTer:fmMapTer,lms:F1_LMS};
-CITIES[CITY_F2]={id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,fill:F2_FILL,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF2,ter:true,
- placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:736,mapTer:fmMapTer,lms:F2_LMS};
+CITIES[CITY_F2]={id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,fill:F2_FILL,fixed:f2Fixed,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF2,ter:true,
+ placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:736,mapTer:fmMapTer,walls:['ringwall','railwall','boxwall'],lms:F2_LMS};
 let CITY=CITIES[CITY_STORY];
 function genSpecs(){
  const typeOf=CITY.typeOf;let S=[];if(CITY.prep)CITY.prep();blockType=new Array(N*N);
@@ -1844,7 +1941,7 @@ function genSpecs(){
   if(t==='foil'){fn(2,2,'oiltank',14,14,12,F.oiltank(TANKC[(i+j)%3]),4);fn(0,0,'bund',18,18,1,F.bund(18),0,{prop:true});continue}
   if(t==='eluan'){fn(6,6,'light',6,6,26,F.light(),2,{lm:'eluan'});palm(1,2);palm(14,3);palm(2,14);umb(14,14);continue}
   if(t==='lmx')continue;   // second block of a two-block landmark: built from its first block
-  if(CITY.fill&&CITY.fill[t]){CITY.fill[t]({i,j,t,add,std,fn,tree,palm,umb,tht});continue}
+  if(CITY.fill&&CITY.fill[t]){CITY.fill[t]({i,j,t,add,std,fn,tree,palm,umb,tht,nSpec:()=>S.length});continue}
   if(CITY.lms&&CITY.lms[t]&&F[t]){const L=CITY.lms[t];fn(L.at[0],L.at[1],t,L.w,L.d,L.h,F[t](),L.tough,{lm:t,blks:L.blks.length>1?L.blks.map(([a,b])=>a*N+b):undefined});continue}
   if(t==='light'){fn(6,6,'light',6,6,26,F.light(),1,{lm:'light'});for(let k=0;k<4;k++)std(RI(0,3)+(k&1)*13,(k>>1)*12+RI(0,1),'cont',2,5,RI(1,3),pick(contCols),null,0);continue}
   if(t==='ferris'){fn(7,0,'ferris',3,18,20,F.ferris(),1,{lm:'ferris'});fn(0,1,'tent',6,6,4,F.tent('#e0544f','#ffffff'),0);fn(12,11,'tent',6,6,4,F.tent('#4f7fd9','#ffffff'),0);continue}
@@ -1935,6 +2032,7 @@ function genSpecs(){
    for(let k=0;k<60&&used.size<16;k++){const cx=RI(0,17),cz=RI(0,17);if(Math.hypot(cx-8.5,cz-8.5)<6)continue;
     const key=cx+','+cz;if(used.has(key))continue;used.add(key);tree(cx,cz)}}
  }
+ if(CITY.fixed)CITY.fixed({add:(cx,cz,o)=>S.push(Object.assign({mesh:1,tough:0},o))});
  if(CITY.specOK)S=S.filter(CITY.specOK);   // e.g. free stage 1: drop anything standing in the sea, a river or the hills
  // every quarter-block plot gets at least one object, so every plot can be cleared and turn to ice:
  // the great park gets flower beds or a bench with a lamp, kept to the corner away from the guardian's fountain
@@ -2337,6 +2435,8 @@ function lmBody(b,ids,g,dx,dz){if(g.dir){dx=g.dir[0];dz=g.dir[1]}const how=g.how
 function lmFall(b,ids,dx,dz){const G=LMF[b.lm],parts=G.map(()=>[]);
  for(const id of ids){const [x,y,z]=lmLocal(b,id);parts[G.findIndex(g=>!g.sel||g.sel(x,y,z))].push(id)}
  G.forEach((g,i)=>{if(parts[i].length)lmBody(b,parts[i],g,dx,dz)})}
+// the whole of building b goes over at once, toward (dx, dz)
+function toppleAll(b,dx,dz){if(b.dead||b.counted||b.alive<=0)return;const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);b.dead=true;countTopple(b);makeBody(ids,'top',dx,dz,b)}
 function lmHit(b,cx,cz,soot=.16){
  if(b.lm==='clock'){tone(660,660,1.4,'sine',.12);tone(1320,1320,.9,'sine',.05)}
  const r=b.hp/b.hp0,top=b.h*C;let dx=b.cx-cx,dz=b.cz-cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
@@ -3729,6 +3829,7 @@ function drawMap(){const R=CITY.mapR,cv=$('mapC'),g=cv.getContext('2d'),k=560/(2
   for(const i of c.bis){const b=B[i];if(b.prop||b.counted||b.alive<=0)continue;st++;if(b.tough>cap)hard=true}
   const col=st?(hard?'#d8505e':'#f0a34a'):c.ice?'#cfeefc':null;if(!col)continue;
   g.fillStyle=col;g.fillRect(X(c.x)-q/2+gp,X(c.z)-q/2+gp,q-2*gp,q-2*gp)}
+ if(CITY.walls)for(const b of B)if(CITY.walls.includes(b.kind)&&!b.counted){g.fillStyle='#fff';g.fillRect(X(b.x0)-1,X(b.z0)-1,b.w*C*k+2,b.d*C*k+2);g.fillStyle=b.tough>cap?'#8f1d2c':'#3b4a63';g.fillRect(X(b.x0),X(b.z0),b.w*C*k,b.d*C*k)}
  MODE.mapMarks(g,X);
  g.lineWidth=3;g.font='900 13px "Noto Sans TC",sans-serif';g.textAlign='center';
  for(const key in LM){const b=LM[key];if(!b||(b.counted&&!MODE.mapLmDown))continue;const x=X(b.cx),z=X(b.cz),dn=b.counted,T=CITY.lms&&CITY.lms[key],ny=z+(T&&T.nameBelow?23:-13);
@@ -3788,7 +3889,8 @@ const FREE_CFG={
  //  The structure HP multiplier is extra work, not extra fish: fish per voxel stays vox[tough]. Landmarks (b.hp0) keep their hit-count durability.
  //  Lives here, not in CITIES: it is a free-mode rule (story mode keeps .55 and 1 HP) and holds for a kind on every free stage.
  struct:{fragile:{hp:1,fall:.25},normal:{hp:2,fall:.45},sturdy:{hp:3,fall:.45}},
- structOf:{tin:'fragile',hut:'fragile',shed:'fragile',cont:'fragile',crane:'fragile',mid:'sturdy',ware:'sturdy',office:'sturdy',oiltank:'sturdy'},
+ structOf:{tin:'fragile',hut:'fragile',shed:'fragile',cont:'fragile',crane:'fragile',mid:'sturdy',ware:'sturdy',office:'sturdy',oiltank:'sturdy',
+  rainbow:'fragile',boba:'fragile',teahut:'fragile',stack:'fragile',boxwall:'fragile',silo:'sturdy',fab:'sturdy',lakehotel:'sturdy'},
  // LANDMARKS: no voxel HP; a landmark has one durability pool. Every hit event takes its damage (the DAMAGE formula, penetration against the
  //  landmark's toughness) from the pool once, whatever and however much of it the hit reaches. Each hit knocks off a little of the surface
  //  (lmChip of the voxels it reaches, at most every .35 s, while more than lmKeep of the landmark stands); at 2/3 and 1/3 of the pool a part
@@ -3803,11 +3905,11 @@ const FREE_CFG={
  lm:{eluan:{size:'small',secs:10},hcgate:{size:'small',secs:10},nmmba:{size:'large',secs:16},cranes:{size:'small',secs:7},nsysu:{size:'large',secs:18},
   dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20}},
  lmDps:{2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
- dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,
+ dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,
   // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
   //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
   wave:2,edge:4, stone:2,quake:2,wall:4, surf:.5,wake:2,wedge:.5,smash:6, shard:4,flower:8},
- tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3},
+ tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3,pearl:0},
  // other: a hit no move owns (falling debris, explosions); not in the spec.
  // bomb / crash / blast: event explosions (EVENTS): a jet's bomb, a downed helicopter or jet, an oil tank going up (breaks any tank)
  cd:{slap:.8,jump:1.5,slide:1.4,laser:.8},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
@@ -3884,7 +3986,13 @@ const FREE_CFG={
    {id:'night',chip:{name:'夜市開張',txt:'亮燈攤位　魚 ×3'},kind:'night',name:'夜市開張！',good:true,first:{t:280},every:300,dur:60,dark:1,mult:3},
    // 機車大軍: n scooters stream out of a crossing near the penguin along the roads (life s); each one hit pays bounty
    {id:'scoot',chip:{name:'機車大軍',unit:['機車','台'],out:'散去中'},kind:'scoot',name:'機車大軍來了！',first:{toppled:40},every:300,n:40,life:30,bounty:400}]},
- 2:{name:'中部',seed:4240317,city:CITY_F2,events:[]}}
+ 2:{name:'中部',seed:4240317,city:CITY_F2,
+  events:[   // 中部 only
+   // buildings that do something as they fall (no name: no banner, no chip). Only the first two reach other buildings, and only soft ones
+   {id:'pearl',kind:'pearls',on:'kind:boba',n:6,speed:62,life:2.2,hits:1,r:9},       // 珍奶店: n pearls roll off; each breaks into `hits` buildings of toughness 1 (one shop: 1-9 houses down, arch/f2)
+   {id:'row',kind:'domino',on:'kind:brick',delay:.14},                              // 紅磚街屋: the houses on both sides go down after it, and so on to the end of the terrace
+   {id:'grain',kind:'spill',on:'kind:silo',n:90,cols:['#e6c35a','#d9b244','#f0d27a']},   // 穀倉: grain pours out
+   {id:'paint',kind:'confetti',on:'kind:rainbow',n:46}]}}
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
@@ -3958,6 +4066,7 @@ const fmEvo=id=>{const l=FS[id];return (l>=4)+(l>=7)+(l>=10)};   // how often a 
 const fmBoost=k=>{const u=FREE_CFG.passiveUp[k];return u?1+u.step*FS[u.by]:1};
 const fmPassive=(id,k,lv=FS[id])=>{const v=FREE_CFG.passive[id][k][lv];return k==='every'?v/fmBoost(k):v*fmBoost(k)};   // number k of passive id (at the level it has), boosters included
 function fmDmg(h,b){const c=FREE_CFG,ps=h&&c.passive[h.a],k=h?h.p||h.a:'other',pen=t=>{const g=t+1-(b.prop?0:b.tough);return g>=0?1:Math.pow(c.penBase,-g)};
+ if(h&&h.max&&b.tough>h.max)return 0;   // a hit that only soft buildings feel
  if(ps)return fmPassive(h.a,'dmg')*(h.k||1)*(h.pierce?1:pen(ps.tier));
  const lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0;
  return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*pen(c.tierOf[k]??c.tierOf[h.a])}
@@ -4208,7 +4317,7 @@ function fmGuide(now,dt){
  their bounty rides on the enemy as e.bty and FREE_RULES.onKill pays it); tuna boats, churning ponds, night-market lanterns and scooters are
  this module's own pooled meshes, hit through FREE_RULES.onBlast. Every payout goes through fmLump (FE.paid: fish per entry id). */
 const BOAT_S=1.5;   // tuna boats are modelled 19 long and drawn x1.5 (they must read next to a giant penguin)
-const FE={t:0,chk:0,last:-1e9,tok:0,list:[],st:{},paid:{},boats:null,boatD:null,pond:null,pondFx:null,night:null,lant:null,litId:'',sc:null,scD:null,segs:null,run:{},chipT:0};
+const FE={t:0,chk:0,last:-1e9,tok:0,list:[],st:{},paid:{},boats:null,boatD:null,pond:null,pondFx:null,night:null,lant:null,litId:'',sc:null,scD:null,segs:null,pearl:null,run:{},chipT:0};
 const GLn=k=>-HALF+k*BS;   // world coordinate of road line / crossing k
 function fmLump(id,x,y,z,f,key){f=Math.round(f*FREE_CFG.fishMul);if(f<=0)return;FM.acc+=f;FE.paid[id]=(FE.paid[id]||0)+f;fishBurst(x,y,z,f);wPop(key||id,x,y,z,f,'big')}
 // entering a stage / leaving free mode: no event running, every pooled mesh hidden, the sky back to day
@@ -4216,9 +4325,11 @@ function fmEvReset(on){FE.tok++;FE.t=0;FE.chk=0;FE.last=-1e9;FE.st={};FE.paid={}
  if(FE.boats)for(const b of FE.boats){b.on=false;b.g.visible=false}
  FE.pond=null;if(FE.pondFx){for(const m of FE.pondFx.disc)m.visible=m.userData.r.visible=false;FE.pondFx.im.count=0;for(const f of FE.pondFx.f)f.t=9}
  fmNightEnd();nightK=0;   // the sky blend is updateMood's; leaving at night must not carry the night into the next mode
+ if(FE.pearl){FE.pearl.l.length=0;FE.pearl.im.count=0}
  FE.sc=null;FE.scEv=null;FE.segs=null;if(FE.scD){FE.scD.st.fill(0);for(const m of FE.scD.ms)m.count=0}}
 const fmEvSt=d=>FE.st[d.id]||(FE.st[d.id]={n:0,due:undefined});
-function fmEvStart(d,b){const s=fmEvSt(d);if(FEK[d.kind](d,s.n,b)===false)return;s.n++;FE.last=FE.t;if(d.shot&&b)playShot(b,d.shot);if(d.name)alertMsg(d.name,!!d.good);
+function fmEvStart(d,b){const s=fmEvSt(d);if(FEK[d.kind](d,s.n,b)===false)return;s.n++;if(d.name)FE.last=FE.t;   // the gap keeps banners apart
+ if(d.shot&&b)playShot(b,d.shot);if(d.name)alertMsg(d.name,!!d.good);
  if(d.chip){const r=FE.run[d.id];if(!r||r.end)FE.run[d.id]={d,t0:FE.t,p0:FE.paid[d.id]||0,dur:0,seen:false,end:0,got:''}}}   // a wave on top of a running one shares its chip
 function fmEvSched(){const E=FREE_CFG.events,pc=pctNow();
  for(const d of FE.list){if(d.on)continue;const s=fmEvSt(d);
@@ -4230,6 +4341,7 @@ function fmEvTopple(b){if(!FREE_CFG.events.on)return;
  if(shot)fmEvStart(shot,b);   // the shot first; whatever else this sets off (a tank wave and its siren) waits until it is over
  for(const d of hit)if(d!==shot)whenCineDone(()=>fmEvStart(d,b))}
 function fmEvents(dt,now){if(!started||P.intro>0)return;
+ fmPearls(dt);
  if(cine){updateEnemies(dt,now);return}   // the event clocks stand still during a shot: nobody loses time to it
  if(FREE_CFG.events.on){FE.t+=dt;if((FE.chk-=dt)<=0){FE.chk=.5;fmEvSched()}}
  updateEnemies(dt,now);fmBoats(dt,now);fmPonds(dt);fmNight(dt);fmScoot(dt);
@@ -4274,7 +4386,23 @@ const FEK={
  tuna(d,k){return fmTunaIn(d,Math.min(d.nMax,d.n+(k&1)))},
  pond(d){return fmPondStart(d)},
  night(d){return fmNightStart(d)},
- scoot(d){return fmScootStart(d)}};
+ scoot(d){return fmScootStart(d)},
+ pearls(d,k,b){fmPearlsOut(d,b)},
+ domino(d,k,b){const tok=FE.tok;for(const t of B)if(t.kind===b.kind&&!t.counted&&Math.abs(t.cz-b.cz)<2&&Math.abs(t.cx-b.cx)<b.w*C+2)after(d.delay,()=>{if(tok===FE.tok)toppleAll(t,Math.sign(t.cx-b.cx),0)})},
+ spill(d,k,b){for(let i=0;i<d.n;i++){const a=MR()*6.28,v=R2(8,34);spawnRock(b.cx+R2(-6,6),R2(4,b.h*C*.8),b.cz+R2(-6,6),Math.sin(a)*v,R2(0,16),Math.cos(a)*v,d.cols[i%d.cols.length])}},
+ confetti(d,k,b){for(let i=0;i<d.n;i++){const a=MR()*6.28,v=R2(6,30);spawnIce(b.cx+R2(-5,5),R2(3,8),b.cz+R2(-4,4),Math.sin(a)*v,R2(28,64),Math.cos(a)*v,R2(1.4,2),1.7,34,F2C.pal[i%7])}popSnd(.35)}};
+// 珍奶店: tapioca pearls (each three boxes, a chunky ball) roll out, break into soft buildings, bounce off and roll on. Pooled, FE.pearl
+const PRLN=48;
+function fmPearlsOut(d,b){if(!FE.pearl){const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:'#4a2f20'}),PRLN*3);im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.frustumCulled=false;im.castShadow=true;im.count=0;scene.add(im);FE.pearl={im,l:[]}}
+ const a0=MR()*6.28,L=FE.pearl.l;for(let i=0;i<d.n;i++){if(L.length>=PRLN)L.shift();const a=a0+i/d.n*6.28+R2(-.3,.3);L.push({x:b.cx+Math.sin(a)*7,y:R2(8,16),z:b.cz+Math.cos(a)*7,vy:R2(4,14),dx:Math.sin(a),dz:Math.cos(a),v:d.speed*R2(.8,1.15),t:d.life*R2(.8,1.1),r:0,hits:d.hits,cd:.12,d})}
+ tone(220,90,.25,'sine',.12)}
+function fmPearls(dt){const E=FE.pearl;if(!E)return;const L=E.l;let n=0;
+ for(let i=L.length-1;i>=0;i--){const q=L[i];q.t-=dt;if(q.t<=0||(q.y<=3&&fmWet(q.x,q.z))||fmMtnH(q.x,q.z)>0){if(q.t>0)spawnIce(q.x,3,q.z,0,20,0,1.4,.6);L.splice(i,1);continue}
+  q.vy-=G*dt;q.y+=q.vy*dt;if(q.y<3){q.y=3;q.vy=q.vy<-8?-q.vy*.4:0}q.v*=Math.exp(-.35*dt);q.x+=q.dx*q.v*dt;q.z+=q.dz*q.v*dt;q.r+=q.v*dt/3;q.cd-=dt;
+  if(q.cd<=0&&toughAt(q.x+q.dx*3,3,q.z+q.dz*3)>0){q.cd=.18;destroySphere(q.x+q.dx*5,4,q.z+q.dz*5,q.d.r,26,q.dx,q.dz,1,false,Object.assign(hitOf('pearl'),{max:1}));thump(150,.25);
+   if(--q.hits<=0)q.t=Math.min(q.t,.25);else{const a=Math.atan2(q.dx,q.dz)+R2(.9,2.2)*(MR()<.5?-1:1);q.dx=Math.sin(a);q.dz=Math.cos(a);q.vy=16}}}
+ for(const q of L){EUL.set(q.dz*q.r,0,-q.dx*q.r);Q.setFromEuler(EUL);const k=Math.min(1,q.t*4)*1.15;V.set(q.x,q.y,q.z);for(const [a,b,c] of [[6,4,4],[4,6,4],[4,4,6]]){V2.set(a*k,b*k,c*k);M4.compose(V,Q,V2);E.im.setMatrixAt(n++,M4)}}
+ E.im.count=n;E.im.instanceMatrix.needsUpdate=true}
 // 油槽連鎖爆炸: tank b goes up (fire, smoke, one blast of radius d.r with dmg.blast: it breaks anything, the tank itself included) and every
 // other standing tank within d.chain follows d.delay s later; each tank blows once (b.oil). Whatever the blasts break pays as usual
 function fmOilBlast(d,b){const tok=FE.tok;
@@ -4531,7 +4659,7 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
  get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- get TER(){return TER},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ blockedAt:(x,z,t)=>blockedAt(x,z,t),toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},blockType:(i,j)=>blockType[i*N+j],get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
