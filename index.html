@@ -565,7 +565,7 @@ body.cine #fuHud{opacity:0;pointer-events:none}   /* nothing over a camera shot 
   </svg>
   <div class="twlist">
    <div class="twrow"><b>第 3 關　北部</b><span>新竹・桃園・台北</span><em>摩天樓群，終點是 101 大樓</em><i class="lock">未來開放</i></div>
-   <div class="twrow"><b>第 2 關　中部</b><span>嘉義・雲林・彰化・台中</span><em>公寓與商業大樓</em><i class="lock">未來開放</i></div>
+   <div class="twrow"><b>第 2 關　中部</b><span>彰化・台中・南投</span><em>城牆圍住的市中心</em><i class="lock">未來開放</i><button class="twgo" id="twGo2" hidden>進入</button></div>
    <div class="twrow on"><b>第 1 關　南部</b><span>屏東・高雄・台南</span><em>漁村、透天厝與港口</em><button class="twgo" id="twGo1">進入</button></div>
   </div>
  </div>
@@ -1234,9 +1234,9 @@ const roofs=['#e0544f','#4f7fd9','#3e9a72','#8d5b45','#e8963c','#7a5fc0','#e46aa
 const leaves=['#4fae4a','#5bbd52','#3f9a48','#7cc657','#e58fb0'];
 
 const SHX=0,SHZ=-384,SHR=146;let shieldOn=false;
-// cityMode = which CITIES entry buildCity loads (CITIES / CITY: see above genSpecs): CITY_STORY = the story city, CITY_F1 = free stage 1 (南部);
-// free stages 2/3 add CITY_F2 / CITY_F3. PS = penguin size scale (written by applyStats only);
-const CITY_STORY=0,CITY_F1=1;let cityMode=CITY_STORY,PS=1,seenPS=1;const STORY_SEED=20261202;
+// cityMode = which CITIES entry buildCity loads (CITIES / CITY: see above genSpecs): CITY_STORY = the story city, CITY_F1 / CITY_F2 = free stage 1 (南部) / 2 (中部);
+// stage 3 adds CITY_F3. PS = penguin size scale (written by applyStats only);
+const CITY_STORY=0,CITY_F1=1,CITY_F2=2;let cityMode=CITY_STORY,PS=1,seenPS=1;const STORY_SEED=20261202;
 const LMHP={eluan:3,light:3,ferris:4,power:5,tv:6,gold:10,stadium:4,aqua:3,ship:4,clock:3,hq:4,coaster:3,mall:4};
 const LMB={light:[2,16],ferris:[16,6],power:[2,10],tv:[17,15],stadium:[5,5],aqua:[12,17],ship:[4,19],clock:[1,2],hq:[18,1],coaster:[18,5],mall:[12,8]},LOTS=[[7,14],[13,13],[16,11],[9,9]],PLZ={x0:-HALF+8*BS+ROAD/2,x1:-HALF+12*BS-ROAD/2,z0:-HALF+4*BS+ROAD/2,z1:-HALF+6*BS-ROAD/2};
 function storyTypeOf(i,j){
@@ -1251,16 +1251,23 @@ function storyTypeOf(i,j){
  if((i>=4&&i<=13&&j<=7)||(i>=6&&i<=13&&j<=10))return 'mid';
  return rnd()<.2?'park':'res';
 }
-/* ---------- free mode: stage 1 terrain — coastline, rivers (高屏溪), Central Range foothills ---------- */
-// Built once from a fixed design plus hash noise (it never calls rnd(), so the seeded building layout is untouched).
+/* ---------- free mode: terrain of a stage ---------- */
+// Built once per stage from a fixed design (CITY.shape) plus hash noise (it never calls rnd(), so the seeded building layout is untouched).
+// shape = what one stage's land looks like, asked by fmTerrain and the ground painters only (x, z in world units):
+//  rivers: [{w0, w1 (width at source / mouth), p: [[x, z], ...] control points}] · height(x, z, dR, sea) solid ground of an 8-unit column (0 = flat; sea(): turn
+//  it into water) · cls(x, z, riv) class of a flat 4-unit cell · road(ax, line, m) false = no road on that segment (missing = all) · way(x0, z0, x1, z1) does a path cross this plot (nothing is built on it) ·
+//  tint(x, z, h) 'isl' / 'low' /
+//  '' palette of a mountain column · shoal(x, z) 0..1 a sandbar under shallow water (missing = none) · decks: [{x0, z0, x1, z1, box(put)}] bridges that are not on a road
 // TG: 4-unit grid over ±TGH, cls 0 land / 1 sea / 2 river / 3 mountain or mound.  MG: 8-unit mountain height grid (0 = none).
 // The walk plane stays flat at y=0: mountains and mounds only block, water is the ground texture cut away over a water plane.
-let TER=null,wadeY=0;   // wadeY: how far the penguin has sunk wading (free stage 1 water; reset by resetSession)
+let TER=null,wadeY=0;const TERS={};   // TER: the loaded city's terrain, TERS: every terrain built so far, by city id;
+// wadeY: how far the penguin has sunk wading (reset by resetSession)
 const sstep=t=>t<=0?0:t>=1?1:t*t*(3-2*t),bump=u=>Math.abs(u)>=1?0:(Math.cos(u*Math.PI)+1)/2;
 function hsh(ix,iz,s){let h=(Math.imul(ix,374761393)+Math.imul(iz,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
 function vnoise(x,z,sc,s){const fx=x/sc,fz=z/sc,ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,a=hsh(ix,iz,s),b=hsh(ix+1,iz,s),c=hsh(ix,iz+1,s),d=hsh(ix+1,iz+1,s),su=u*u*(3-2*u),sv=v*v*(3-2*v);
  return a+(b-a)*su+(c-a)*sv+(a-b-c+d)*su*sv}
 const fbm=(x,z,s)=>vnoise(x,z,150,s)*.5+vnoise(x,z,60,s+1)*.3+vnoise(x,z,22,s+2)*.2;
+/* the shape of stage 1 (南部): coastline, rivers (高屏溪), Central Range foothills */
 // coast outline: west coast (a bay, the harbour inlet, then the south-west coast running south-east), the south coast
 // (wide landing beach at x≈0, then the Hengchun peninsula narrowing to the cape under the lighthouse) and the east coast below the mountains
 const coastW=z=>{const s=z-150;return -490+5*Math.sin(z*.05)+4*Math.sin(z*.13+1)+82*bump((z+250)/78)+(s>0?.8*s*s/(s+60)+12*Math.sin(z*.045+2)*sstep(s/60):0)};
@@ -1274,8 +1281,8 @@ const mtnRim=(x,z)=>Math.min(x+505-40*vnoise(z,0,70,71),628-x-50*vnoise(z,0,64,7
 // rivers: [x,z] control points (Catmull-Rom), from the mountains to the sea; widths at source / mouth
 const RIVERS=[{w0:14,w1:26,p:[[118,-620],[106,-500],[88,-400],[58,-312],[92,-226],[48,-136],[-24,-52],[-8,30],[-70,112],[-150,176],[-222,236],[-300,292],[-372,334],[-460,362]]},
  {w0:10,w1:15,p:[[600,-214],[486,-200],[404,-178],[330,-152],[250,-140],[172,-112],[104,-100],[50,-132]]}];
-// is road segment (ax, line, m) the one between the two blocks of a two-block landmark (F1_LMS)? ax 1 = along z at x = line, between blocks m and m+1
-const f1LmRoad=(ax,line,m)=>{for(const k in F1_LMS){const L=F1_LMS[k].blks;if(L.length<2)continue;const [a,b]=L;
+// is road segment (ax, line, m) the one between the two blocks of a two-block landmark (CITY.lms)? ax 1 = along z at x = line, between blocks m and m+1
+const lmRoad=(ax,line,m)=>{for(const k in CITY.lms){const L=CITY.lms[k].blks;if(!L||L.length!==2)continue;const [a,b]=L;
  if(ax&&b[0]===a[0]+1&&b[1]===a[1]&&line===b[0]&&m===a[1])return true;if(!ax&&b[1]===a[1]+1&&b[0]===a[0]&&line===b[1]&&m===a[0])return true}return false};
 const fmLand=(x,z)=>x>coastW(z)&&x<coastE(z)&&z<coastS(x)&&!(x<-344&&z>8&&z<40);   // the harbour inlet (高雄港) is a straight-edged cut
 function fmChamfer(src,n){const D=new Float32Array(n*n);for(let i=0;i<n*n;i++)D[i]=src[i]?0:1e6;const r=1.4142;
@@ -1290,40 +1297,47 @@ const fmFd=(F,x,z)=>{const i=tgI(x,z);return i<0?999:F[i]};
 const fmMtnH=(x,z)=>{if(!TER||!CITY.ter)return 0;const ix=Math.floor((x+TGH)/MGS),iz=Math.floor((z+TGH)/MGS);return ix<0||iz<0||ix>=MGN||iz>=MGN?0:TER.mh[iz*MGN+ix]};
 // wading: sea or river, but not on a bridge deck
 const fmWet=(x,z)=>{if(!TER||!CITY.ter)return false;const i=tgI(x,z);if(i<0)return true;const c=TER.cls[i];return (c===1||c===2)&&!TER.brg[i]};
-function fmTerrain(){if(TER)return TER;
+// the range rises behind a ragged foot line, lower near the west coast, a valley where each river comes out, tapering to the sea at the west, east and
+// far north edges; small foothill mounds / rocky outcrops dot the land just in front (never on roads)
+const onRoad=(x,z)=>{const m=v=>{const r=((v+HALF)%BS+BS)%BS;return Math.min(r,BS-r)};return m(x)<10||m(z)<10};
+const F1_SHAPE={rivers:RIVERS,
+ height(x,z,dR0,sea){
+  // the gorges fade out deep in the range, so there is no view through it to the sea behind
+  const ck=Math.min(sstep((z+610)/80),sstep((610-x)/60)),dRv=ck>.5?dR0:999;if(dRv<6){if(z<-508||x>508)sea();return 0}
+  if(((x-ISLET.x)/ISLET.rx)**2+((z-ISLET.z)/ISLET.rz)**2<1){const e=1-Math.hypot((x-ISLET.x)/ISLET.rx,(z-ISLET.z)/ISLET.rz);return e<.25?6:e<.6?12:18}
+  const rim=mtnRim(x,z);if(rim<0||!fmLand(x,z))return 0;
+  const d=Math.max(mtnN(x)-z,Math.min(x-mtnE(z),(105-z)*.45));
+  if(d>0){const s=Math.min(1,d/170),nz=fbm(x,z,7);
+   let h=Math.min(300,(12+225*Math.pow(s,1.1))*(.58+.8*nz)+80*Math.max(0,vnoise(x,z,95,11)-.6)/.4*s);
+   h*=.3+.7*sstep(rim/80);h*=1-.82*(1-sstep((dR0-8)/80))*ck;return Math.max(6,Math.round(h/6)*6)}
+  if(d>-64&&!onRoad(x,z)){const m=vnoise(x,z,34,21)*(1+d/150);if(m>.62&&dRv>30)return m>.74?18:m>.68?12:6}
+  return 0},
+ cls:(x,z,riv)=>!fmLand(x,z)||x<-500?1:riv?2:z<-508||x>508?1:0,
+ tint:(x,z,h)=>((x-ISLET.x)/ISLET.rx)**2+((z-ISLET.z)/ISLET.rz)**2<1.2?'isl':h<=18&&mtnN(x)-z<0&&Math.min(x-mtnE(z),(105-z)*.45)<0?'low':'',
+ shoal:(x,z)=>{const sb=((x+410)/60)**2+((z+250)/7)**2;return sb<.6?1:sb<1?(1-sb)/.4:0}};
+function fmTerrain(){if(TERS[CITY.id])return TER=TERS[CITY.id];const S=CITY.shape;TER=null;
  const n=TGN,cls=new Uint8Array(n*n),riv=new Uint8Array(n*n),brg=new Uint8Array(n*n),mh=new Float32Array(MGN*MGN),cx=i=>-TGH+(i+.5)*TGS;
  // 1. rivers: stamp discs along the splines
- for(const R of RIVERS){const p=R.p,L=p.length;let tot=0;const pts=[];
+ for(const R of S.rivers){const p=R.p,L=p.length;let tot=0;const pts=[];
   for(let s=0;s<L-1;s++){const a=p[Math.max(0,s-1)],b=p[s],c=p[s+1],d=p[Math.min(L-1,s+2)];
    for(let t=0;t<1;t+=.02){const t2=t*t,t3=t2*t;const f=(k)=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3);pts.push(f(0),f(1))}}
   const np=pts.length/2;
   for(let q=0;q<np;q++){const x=pts[q*2],z=pts[q*2+1],w=(R.w0+(R.w1-R.w0)*q/np)/2*(1+.12*Math.sin(q*.21)),ir=Math.ceil(w/TGS)+1,ix=Math.floor((x+TGH)/TGS),iz=Math.floor((z+TGH)/TGS);
    for(let a=-ir;a<=ir;a++)for(let b=-ir;b<=ir;b++){const u=ix+a,v=iz+b;if(u<0||v<0||u>=n||v>=n)continue;if(Math.hypot(cx(u)-x,cx(v)-z)<=w)riv[v*n+u]=1}}}
  const dR=fmChamfer(riv,n);
- // 2. mountain heights (8-unit columns, multiples of 6): the range rises behind a ragged foot line, lower near the west coast,
- //    a valley where each river comes out, tapering to the sea at the west, east and far north edges; small foothill mounds / rocky outcrops dot the land just in front (never on roads)
- const onRoad=(x,z)=>{const m=v=>{const r=((v+HALF)%BS+BS)%BS;return Math.min(r,BS-r)};return m(x)<10||m(z)<10};
- for(let iz=0;iz<MGN;iz++)for(let ix=0;ix<MGN;ix++){const x=-TGH+(ix+.5)*MGS,z=-TGH+(iz+.5)*MGS;let h=0;
-  // the gorges fade out deep in the range, so there is no view through it to the sea behind
-  const dR0=fmFd(dR,x,z),ck=Math.min(sstep((z+610)/80),sstep((610-x)/60)),dRv=ck>.5?dR0:999;if(dRv<6){if(z<-508||x>508)riv[iz*2*n+ix*2]=riv[iz*2*n+ix*2+1]=riv[(iz*2+1)*n+ix*2]=riv[(iz*2+1)*n+ix*2+1]=1;continue}
-  if(((x-ISLET.x)/ISLET.rx)**2+((z-ISLET.z)/ISLET.rz)**2<1){const e=1-Math.hypot((x-ISLET.x)/ISLET.rx,(z-ISLET.z)/ISLET.rz);mh[iz*MGN+ix]=e<.25?6:e<.6?12:18;continue}
-  const rim=mtnRim(x,z);if(rim<0||!fmLand(x,z))continue;
-  const d=Math.max(mtnN(x)-z,Math.min(x-mtnE(z),(105-z)*.45));
-  if(d>0){const s=Math.min(1,d/170),nz=fbm(x,z,7);
-   h=Math.min(300,(12+225*Math.pow(s,1.1))*(.58+.8*nz)+80*Math.max(0,vnoise(x,z,95,11)-.6)/.4*s);
-   h*=.3+.7*sstep(rim/80);h*=1-.82*(1-sstep((dR0-8)/80))*ck;h=Math.max(6,Math.round(h/6)*6)}
-  else if(d>-64&&!onRoad(x,z)){const m=vnoise(x,z,34,21)*(1+d/150);if(m>.62&&dRv>30)h=m>.74?18:m>.68?12:6}
-  mh[iz*MGN+ix]=h}
+ // 2. solid ground, 8-unit columns
+ for(let iz=0;iz<MGN;iz++)for(let ix=0;ix<MGN;ix++){const x=-TGH+(ix+.5)*MGS,z=-TGH+(iz+.5)*MGS,o=iz*2*n+ix*2;
+  mh[iz*MGN+ix]=S.height(x,z,fmFd(dR,x,z),()=>{riv[o]=riv[o+1]=riv[o+n]=riv[o+n+1]=1})}
  // 3. classes
  for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++){const i=iz*n+ix,x=cx(ix),z=cx(iz),m=mh[(iz>>1)*MGN+(ix>>1)];
-  cls[i]=m>0?3:!fmLand(x,z)||x<-500?1:riv[i]?2:z<-508||x>508?1:0}
+  cls[i]=m>0?3:S.cls(x,z,riv[i])}
  const sea=new Uint8Array(n*n),mt=new Uint8Array(n*n),lnd=new Uint8Array(n*n),rv=new Uint8Array(n*n);
  for(let i=0;i<n*n;i++){sea[i]=cls[i]===1;mt[i]=cls[i]===3;lnd[i]=cls[i]!==1&&cls[i]!==2;rv[i]=cls[i]===2}
- const Tr=TER={cls,brg,mh,dS:fmChamfer(sea,n),dM:fmChamfer(mt,n),dL:fmChamfer(lnd,n),dR:fmChamfer(rv,n),plot:new Uint8Array(N*N*4),segs:[],runs:[],meshes:[]};
+ const Tr=TER=TERS[CITY.id]={cls,brg,mh,dS:fmChamfer(sea,n),dM:fmChamfer(mt,n),dL:fmChamfer(lnd,n),dR:fmChamfer(rv,n),plot:new Uint8Array(N*N*4),way:new Uint8Array(N*N*4),segs:[],runs:[],meshes:[]};
  // 4. usable quarter-block plots: completely dry, flat land with a small margin
  const bad=(x0,z0,x1,z1,o)=>{for(let z=z0;z<z1;z+=2)for(let x=x0;x<x1;x+=2){const c=fmTer(x,z);if(c!==0){o.c[c]=1;if(c===1||c===3)o.bad=1}}};
  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x0=-HALF+i*BS+ROAD/2+a*LOT/2,z0=-HALF+j*BS+ROAD/2+b*LOT/2,o={c:[0,0,0,0]};
-  bad(x0-3,z0-3,x0+LOT/2+3,z0+LOT/2+3,o);Tr.plot[(i*N+j)*4+a*2+b]=o.c[1]||o.c[2]||o.c[3]?0:1}
+  bad(x0-3,z0-3,x0+LOT/2+3,z0+LOT/2+3,o);const q=(i*N+j)*4+a*2+b;Tr.plot[q]=o.c[1]||o.c[2]||o.c[3]?0:1;if(Tr.plot[q]&&S.way&&S.way(x0,z0,x0+LOT/2,z0+LOT/2)){Tr.plot[q]=0;Tr.way[q]=1}}   // way: dry, but a path runs over it
  // 5. roads: a segment between two crossings is dropped if it touches sea or mountain; one that crosses a river gets a bridge
  const G=k=>-HALF+k*BS,xing=new Map();
  const xst=(m,k)=>{const key=m*100+k;if(!xing.has(key)){const o={c:[0,0,0,0]};bad(G(m)-6,G(k)-6,G(m)+6,G(k)+6,o);xing.set(key,o)}return xing.get(key)};
@@ -1332,7 +1346,7 @@ function fmTerrain(){if(TER)return TER;
   for(let line=0;line<=nl;line++){let run=null;
    for(let m=0;m<ns;m++){const e0=ax?xst(line,m):xst(m,line),e1=ax?xst(line,m+1):xst(m+1,line),o={c:[0,0,0,0]};
     if(ax)bad(G(line)-6,G(m)+6,G(line)+6,G(m+1)-6,o);else bad(G(m)+6,G(line)-6,G(m+1)-6,G(line)+6,o);
-    const br=o.c[2]||e0.c[2]||e1.c[2],ok=!o.bad&&!e0.bad&&!e1.bad&&!(br&&line%2)&&!f1LmRoad(ax,line,m);   // bridges only on every other road
+    const br=o.c[2]||e0.c[2]||e1.c[2],ok=!o.bad&&!e0.bad&&!e1.bad&&!(br&&line%2)&&!lmRoad(ax,line,m)&&!(S.road&&!S.road(ax,line,m));   // bridges only on every other road
     let sg=null;if(ok){sg={ax,line,m,br:!!br};if(br){const [lo,hi]=span(ax,line,G(m)-6,G(m+1)+6);sg.b0=Math.max(G(m)-6,lo-5);sg.b1=Math.min(G(m+1)+6,hi+5);if(hi-lo>36)sg=null}}   // no long bridges along a river
     if(sg){Tr.segs.push(sg);
      if(run)run.hi=G(m+1);else run={ax,line,lo:G(m),hi:G(m+1)}}
@@ -1340,15 +1354,16 @@ function fmTerrain(){if(TER)return TER;
    if(run)Tr.runs.push(run)}}
  Tr.runs=Tr.runs.filter(r=>r.hi-r.lo>=BS);Tr.runLen=Tr.runs.reduce((s,r)=>s+r.hi-r.lo,0);
  for(const s of Tr.segs)if(s.br){for(let p=s.b0;p<=s.b1;p+=2)for(let w=-7;w<=7;w+=2){const i=s.ax?tgI(G(s.line)+w,p):tgI(p,G(s.line)+w);if(i>=0)brg[i]=1}}
- fmTerrMeshes(Tr);return Tr}
+ for(const d of S.decks||[])for(let z=d.z0;z<=d.z1;z+=2)for(let x=d.x0;x<=d.x1;x+=2){const i=tgI(x,z);if(i>=0)brg[i]=1}
+ fmTerrMeshes(Tr,S);return Tr}
 // meshes made once per stage: mountain columns, bridges, the water plane, far hinterland
-function fmTerrMeshes(Tr){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=MGN?0:mh[iz*MGN+ix];
+function fmTerrMeshes(Tr,S){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=MGN?0:mh[iz*MGN+ix];
  const CH=40,NCH=Math.ceil(MGN/CH),lists=Array.from({length:NCH*NCH},()=>[]),hx=['#4c9444','#56a04a','#44893e','#5fa850','#3f7f3b'],fx=['#3b7536','#447f3c','#356b33','#4f7a3e'],
   rx=['#8f8d84','#9c978b','#85847c','#a29d90'],px=['#e3e6e6','#eef0ef','#d3d7d6'];
  const band=y=>y>=186?3:y>=114?2:y>=48?1:0;
  for(let iz=0;iz<MGN;iz++)for(let ix=0;ix<MGN;ix++){const h=at(ix,iz);if(!h)continue;
   const x=-TGH+(ix+.5)*MGS,z=-TGH+(iz+.5)*MGS,nm=Math.min(at(ix-1,iz),at(ix+1,iz),at(ix,iz-1),at(ix,iz+1)),r=hsh(ix,iz,41),nn=vnoise(x,z,46,43),L=lists[((iz/CH|0)*NCH)+(ix/CH|0)];
-  const isl=((x-ISLET.x)/ISLET.rx)**2+((z-ISLET.z)/ISLET.rz)**2<1.2,low=h<=18&&mtnN(x)-z<0&&Math.min(x-mtnE(z),(105-z)*.45)<0;
+  const tn=S.tint(x,z,h),isl=tn==='isl',low=tn==='low';
   const col=y=>{const b=band(y);if(isl)return y<=6?'#e3cf8f':pick4(hx,r);if(low)return nn>.6?pick4(rx,r):pick4(['#6fae52','#7dbb5a','#62a24a','#88c060'],r);
    return b===0?pick4(hx,r):b===1?pick4(fx,r):b===2?(nn>.58?'#5f7f48':pick4(rx,r)):pick4(px,r)};
   const sh=band(h)<2&&!low&&!isl?(.84+.26*nn)*(hsh(ix,iz,44)<.2?.8:1):1;L.push(x,h-6,z,6,col(h),sh);
@@ -1370,27 +1385,28 @@ function fmTerrMeshes(Tr){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=MG
    for(const [r0,r1] of cut)for(const sd of [-1,1]){const rl=r1-r0,rc=(r0+r1)/2;put(rc,l+sd*6.3,.05,rl,.5,.9,'#d9dde2');put(rc,l+sd*6.6,1.15,rl,.35,.5,'#f1f3f5');
     for(let p=r0+1;p<=r1-1;p+=5)put(p,l+sd*6.6,.3,.5,1,.5,'#c3c8ce')}
    for(let p=s.b0+2;p<s.b1-2;p+=6)put(p+1.5,l,.06,3,.02,.5,'#f4d35e')}
+  for(const d of S.decks||[])d.box((x,y,z,sx,sy,sz,col)=>B_.push(x,y,z,sx,sy,sz,col));
   const bm=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,.5,0),matPlain,Math.max(1,B_.length/7));bm.setMatrixAt(0,ZERO);bm.setColorAt(0,COL.set('#fff'));
   for(let q=0;q<B_.length/7;q++){const o=q*7;M4.makeScale(B_[o+3],B_[o+4],B_[o+5]);M4.setPosition(B_[o],B_[o+1],B_[o+2]);bm.setMatrixAt(q,M4);bm.setColorAt(q,COL.set(B_[o+6]))}
   bm.castShadow=bm.receiveShadow=true;bm.frustumCulled=false;scene.add(bm);Tr.meshes.push(bm);Tr.brgN=B_.length/7}
  // water plane under the cut-away ground: foam at the shore, turquoise shallows fading to the open-sea blue, a greener river, a sandbar in the bay
- {const S=512,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),im=g.createImageData(S,S),d=im.data,u2=TGH*2/S;
+ {const W=512,cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d'),im=g.createImageData(W,W),d=im.data,u2=TGH*2/W;
   const deep=[92,182,222],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-  for(let v=0;v<S;v++)for(let u=0;u<S;u++){const x=-TGH+(u+.5)*u2,z=-TGH+(v+.5)*u2,c=fmTer(x,z),dl=fmFd(Tr.dL,x,z),q=(v*S+u)*4;let col;
+  for(let v=0;v<W;v++)for(let u=0;u<W;u++){const x=-TGH+(u+.5)*u2,z=-TGH+(v+.5)*u2,c=fmTer(x,z),dl=fmFd(Tr.dL,x,z),q=(v*W+u)*4;let col;
    if(c===2)col=lerp([120,186,178],[82,150,170],sstep(dl/10));
    else if(c!==1)col=[150,214,226];
    else{col=dl<5?[226,246,244]:dl<16?lerp([150,222,230],[118,202,228],(dl-5)/11):lerp([118,202,228],deep,sstep((dl-16)/130))}
-   const sb=((x+410)/60)**2+((z+250)/7)**2;if(c===1&&sb<1)col=sb<.6?[228,212,154]:lerp([228,212,154],col,(sb-.6)/.4);
+   const sb=c===1&&S.shoal?S.shoal(x,z):0;if(sb)col=lerp(col,[228,212,154],sb);
    const w=(vnoise(x,z,18,61)-.5)*10;d[q]=col[0]+w;d[q+1]=col[1]+w;d[q+2]=col[2]+w;d[q+3]=255*sstep((TGH-Math.max(Math.abs(x),Math.abs(z)))/70)}
   g.putImageData(im,0,0);const tex=new T.CanvasTexture(cv);
   const m=new T.Mesh(new T.PlaneGeometry(TGH*2,TGH*2),new T.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-.8;m.renderOrder=-1;m.receiveShadow=true;scene.add(m);Tr.meshes.push(m)}
 }
 const pick4=(a,r)=>a[Math.floor(r*a.length)];
-function fmTerrVis(on){if(sandM){sandM.visible=shalM.visible=!on}if(TER)for(const m of TER.meshes)m.visible=on}
+function fmTerrVis(on){if(sandM){sandM.visible=shalM.visible=!on}for(const k in TERS)for(const m of TERS[k].meshes)m.visible=on&&TERS[k]===TER}
 // can a spec stand here? every quarter plot it touches must be usable
 function fmSpecOK(s){const x1=s.x0+s.w*C,z1=s.z0+s.d*C,q=LOT/2;let any=false;
  // keep the landing spot on the beach clear of buildings (props are fine)
- if(!s.prop&&Math.hypot(Math.max(s.x0,Math.min(0,x1)),Math.max(s.z0-(HALF-26),Math.min(0,z1-(HALF-26))))<28)return false;
+ const [lx,lz]=CITY.land.to;if(!s.prop&&Math.hypot(Math.max(s.x0-lx,Math.min(0,x1-lx)),Math.max(s.z0-lz,Math.min(0,z1-lz)))<28)return false;
  for(const blk of s.blks||[s.blk]){const i=blk/N|0,j=blk%N,bx=-HALF+i*BS+ROAD/2,bz=-HALF+j*BS+ROAD/2;
   for(let a=0;a<2;a++)for(let b=0;b<2;b++){const cx0=bx+a*q,cz0=bz+b*q;if(s.x0<cx0+q-.5&&x1>cx0+.5&&s.z0<cz0+q-.5&&z1>cz0+.5){any=true;if(!TER.plot[blk*4+a*2+b])return false}}}
  if(s.blks)for(let z=s.z0+1;z<z1;z+=2)for(let x=s.x0+1;x<x1;x+=2)if(fmTer(x,z)!==0)return false;
@@ -1701,21 +1717,110 @@ const F={
    return null}},
  crane:()=>(x,y,z)=>{if(x===1&&z===1)return '#f2b632';if(y===12&&x===1)return '#f2b632';if(y===11&&x===1&&z===8)return '#333a44';if(y<1&&z<=2)return '#6b7078';return null},
 };
+/* ==================== free mode stage 2 (中部) ==================== */
+// Drawn on a plan of 24 x 24 blocks (docs/free-mode-stages-events.md). u, v = plan coordinates in blocks from the north-west corner; f2X turns one into
+// world units. Walls, landmarks and rails are placed in voxels from that corner (24 to a block; a lot is voxels 3..20 of its block)
+const f2X=u=>-576+u*48,f2U=x=>(x+576)/48,f2V=q=>-576+q*2;
+const f2Coast=v=>v>6.95&&v<12.05?3.06:2.55+.42*Math.sin(v*.75)+.22*Math.sin(v*1.9+1);   // a straight quay along the port
+const f2Dadu=u=>14.75+.32*Math.sin(u*.62),f2Zhuo=u=>21.75+.28*Math.sin(u*.5+1);          // 大肚溪, 濁水溪
+const F2_LAKE=[21,17.9,1.35,1];   // 日月潭: centre, radii
+// ways through the mountains (blocks): the road up to 清境, over to 日月潭, the road through 南投, the railway's last stretch
+const F2_PASS=[[[17.9,11],[18.6,10.6],[19.3,9.9],[20.2,9.4],[21,8.6]],[[21,8.4],[21.6,9.2],[21.9,10.5],[21.4,12],[21.5,13.6],[21.7,15],[21.2,16.2]],[[12.7,17],[14,16.9],[15.6,17.1],[17,16.5],[18.4,16.4],[19.7,16.7],[20.6,16.5]]];
+// 集集線: from the viaduct's west end down the line of road 9, then east along road 20 to 日月潭 (it stands in for those roads)
+const F2_RAIL=[[9.5,13.3],[9.12,13.5],[9,13.95],[9,19.4],[9.18,19.82],[9.6,20],[18,20],[18.5,19.8],[19.3,18.9]];
+const polyD=(p,u,v)=>{let d=1e9;for(let k=0;k<p.length-1;k++){const [a,b]=p[k],[c,e]=p[k+1],L=(c-a)**2+(e-b)**2,t=clamp(((u-a)*(c-a)+(v-b)*(e-b))/L,0,1);d=Math.min(d,Math.hypot(u-a-(c-a)*t,v-b-(e-b)*t))}return d};
+// how deep (units) a point is inside ground nobody walks over: 大肚台地 and 八卦台地 (low plateaus with gaps where roads 5, 10 / 17 run), the central
+// mountains round 清境 and 日月潭, wooded hills that close the map in the north and south. [depth, kind: 0 plateau, 1 mountain, 2 hill]
+function f2High(x,z){const u=f2U(x),v=f2U(z);
+ if(u<f2Coast(v)+.35||x>690+30*Math.sin(z*.02)||Math.abs(z)>690+24*Math.sin(x*.021)+9*Math.sin(x*.083))return [-1,0];
+ let d=-1,k=0;const put=(e,q)=>{if(e>d){d=e;k=q}};
+ if(v>1.6&&v<13.5&&Math.abs(v-5)>.62&&Math.abs(v-10)>.62)put((.72-Math.abs(u-(8.05+.2*Math.sin(v*.9))))*48,0);
+ if(v>15.6&&v<19.4&&Math.abs(v-17)>.62)put((.68-Math.abs(u-(12.2+.18*Math.sin(v))))*48,0);
+ let m=v<20.7?(u-(18.75+.35*Math.sin(v*.8)+.2*Math.sin(v*2.1)))*48:-1;m=Math.max(m,(u-23.35-.15*Math.sin(v*3))*48);
+ if(m>0){const el=(a,b,r,q)=>(Math.hypot((u-a)/r,(v-b)/q)-1)*Math.min(r,q)*48;
+  m=Math.min(m,el(21.6,7.6,1.75,1.55),el(20.9,17.6,2.5,2.35));for(const p of F2_PASS)m=Math.min(m,(polyD(p,u,v)-.56)*48);m=Math.min(m,(polyD(F2_RAIL,u,v)-.5)*48);put(m,1)}
+ put(-588-z+7*Math.sin(x*.03)+4*Math.sin(x*.11),2);put(z-590+7*Math.sin(x*.027+2)+4*Math.sin(x*.09),2);
+ return [d,k]}
+const F2_SHAPE={
+ rivers:[{w0:18,w1:34,p:[19.75,18,16,14,12,10,8,6,4,2,0,-3].map(u=>[f2X(u),f2X(f2Dadu(u))])},{w0:50,w1:50,p:[27.5,25.5,23.5,21.5,19.5,17.5,15.5,13.5,11.5,9.5,7.5,5.5,3.5,1.5,-.5,-3].map(u=>[f2X(u),f2X(f2Zhuo(u))])}],
+ height(x,z,dR,sea){if(dR<6)return 0;const [d,k]=f2High(x,z);if(d<=0)return 0;
+  if(k===0)return d<9?12:d<18?18:24+(vnoise(x,z,40,81)>.55?6:0);
+  const nz=fbm(x,z,83),s=Math.min(1,d/170);let h=k===1?Math.min(280,(14+215*Math.pow(s,1.1))*(.6+.75*nz)):Math.min(54,8+44*Math.min(1,d/80)*(.5+nz));
+  h*=.25+.75*sstep(Math.min(700-Math.abs(z),730-x)/70);if(dR<40&&k===1)h*=.3+.7*sstep((dR-6)/40);
+  h=Math.min(h,10+.55*d);   // never steeper than the 2.5D view looks down (tan .62 = .71): nothing hides a penguin standing at its foot
+  return Math.max(6,Math.round(h/6)*6)},
+ cls(x,z,riv){const u=f2U(x),v=f2U(z);if(u<f2Coast(v))return 1;if(((u-F2_LAKE[0])/F2_LAKE[2])**2+((v-F2_LAKE[1])/F2_LAKE[3])**2<1||riv)return 2;return Math.abs(x)>604||Math.abs(z)>604?1:0},
+ // no square grid in 南投, 清境 and round 日月潭; only every other road on the 彰化 plain and the south bank; none through a wall, a landmark or the railway
+ road(ax,line,m){const u0=ax?line:m,v0=ax?m:line,u=ax?line:m+.5,v=ax?m+.5:line;
+  if(u>18.4||(u>12.6&&v>15.1&&v<21.2)||(ax&&m>=20))return false;if(v>15.1&&line%2&&line!==23)return false;   // roads stop at 濁水溪: its one bridge is 西螺大橋
+  if(ax?line===9&&m>=13&&m<20:line===20&&m>=8)return false;
+  const x0=(ax?line*24-3:m*24),x1=ax?line*24+3:m*24+24,z0=ax?m*24:line*24-3,z1=ax?m*24+24:line*24+3;return !F2_SOLID.some(r=>r[0]<x1&&r[0]+r[2]>x0&&r[1]<z1&&r[1]+r[3]>z0)},
+ way(x0,z0,x1,z1){const near=(p,w)=>{for(let k=0;k<=2;k++)for(let l=0;l<=2;l++)if(polyD(p,f2U(x0+(x1-x0)*k/2),f2U(z0+(z1-z0)*l/2))*48<w)return true;return false};return near(F2_RAIL,6)||F2_PASS.some(p=>near(p,5))},
+ tint:(x,z,h)=>f2High(x,z)[1]===0||h<=12?'low':'',
+ decks:[{x0:f2X(9)-6,z0:92,x1:f2X(9)+6,z1:150,box(put){const x=f2X(9);put(x,-.75,121,11,.8,58,'#7d8794');for(const s of [-1,1]){put(x+s*5.4,.05,121,.7,1.1,58,'#a7adb8');put(x+s*2,.25,121,.5,.4,58,'#d5dae0')}for(let z=94;z<150;z+=4)put(x,.06,z,7.4,.2,1.4,'#7a5f45')}}]};
+// footprints (voxels: x, z, w, d) that roads stop at: walls and landmarks (steps 3 and 4 fill them in)
+const F2_SOLID=[];
+const F2_LMS={};
+/* districts, by the plan. Only hash noise: the seeded buildings stay where they are */
+const f2InRing=(u,v)=>(u>9.8&&u<17.6&&v>4.4&&v<13.2)||(u>10.9&&u<16.6&&v>3.4&&v<=4.4);
+function typeOfF2(i,j){const Tr=TER,u=i+.5,v=j+.5,h=hsh(i,j,57);let n=0;for(let k=0;k<4;k++)n+=Tr.plot[(i*N+j)*4+k]+Tr.way[(i*N+j)*4+k];
+ if(!n){const c=fmTer(f2X(u),f2X(v));return c===3?'fmtn':c===2?'friv':c===0?'fland':'fsea'}
+ if(v<5&&u<f2Coast(v)+1.1)return 'cwet';
+ if(i>=3&&i<=6&&j>=7&&j<=11)return 'cport';
+ if(f2InRing(u,v))return h<.07?'park':v<6||u<13.6?'ccity':'cinn';
+ if(u>18.5)return ((u-21.6)/1.95)**2+((v-7.6)/1.7)**2<1?'cmead':((u-20.9)/2.7)**2+((v-17.6)/2.55)**2<1?'clake':'cwood';
+ if(v>15&&v<21.4)return u<12?(h<.42?'cold':'cfarm'):'ctea';
+ if(v>=21.4)return 'cfarm';
+ if(i>=9&&j<3)return 'cind';
+ return h<.08?'park':'ctown'}
+const F2_FILL={};
+{const town=(p2,p3)=>K=>{for(let a=0;a<2;a++)for(let b=0;b<2;b++){const r=rnd();   // plain towns for now: 透天厝, some 公寓 (p2) and 辦公大樓 (p3)
+   if(r<p3){const w=RI(5,7),d=RI(5,7),h=RI(12,16),v=rnd()<.3?1:0;K.fn(a*9+RI(0,9-w),b*9+RI(0,9-d),'office',w,d,h,F.office(w,d,h,v,pick(v?HOTC:GLASS)),3)}
+   else if(r<p3+p2){const w=RI(4,6),d=RI(4,6);K.std(a*9+RI(0,9-w),b*9+RI(0,9-d),'mid',w,d,RI(6,9),pick(midCols),'#a7a39b',2,null,0)}
+   else if(r<.88){const n=RI(2,3);K.tht(a*9+RI(0,9-3*n),b*9+RI(0,3),n,5,3,5)}if(rnd()<.3)K.tree(a*9+RI(0,8),b*9+8)}};
+ Object.assign(F2_FILL,{ctown:town(.12,0),cinn:town(.35,.05),ccity:town(.3,.4),cind:town(.3,.1),cport:town(.3,.1),cold:town(.05,0),cfarm:town(0,0),ctea:town(0,0),clake:town(.2,0),cmead:town(.1,0),cwet:K=>{for(let k=0;k<5;k++)K.tree(RI(0,17),RI(0,17))},cwood:K=>{for(let k=0;k<7;k++)K.tree(RI(0,17),RI(0,17))}})}
+// ground of stage 2: district colours on usable plots, paddies, tea rows, mud flats, quay; country roads and the railway; then the street grid
+function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
+ const GC={ctown:'#d9d2bd',cinn:'#d8d0c0',ccity:'#dedad0',cind:'#c3c7c6',cport:'#b9bec7',cold:'#d8c8ae',cfarm:'#a9cf6a',ctea:'#a9c97a',clake:'#a9d18a',cmead:'#a5d86e',cwet:'#a9cdb0',park:'#86cc6a'};
+ const PAD=['#a5d46e','#8fc860','#b9de80','#d9d07a','#98cf68','#86c3a6'];
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const t=blockType[i*N+j],bx=f2X(i)+ROAD/2,bz=f2X(j)+ROAD/2,wide=t==='cfarm'||t==='ctea'||t==='cmead'||t==='cwet';if(!GC[t])continue;
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(!Tr.plot[(i*N+j)*4+a*2+b]&&!Tr.way[(i*N+j)*4+a*2+b])continue;const e=wide?6:0,x0=bx+a*18-(a?0:e),z0=bz+b*18-(b?0:e),w=18+e,d=18+e;
+   g.fillStyle=GC[t];g.fillRect(X(x0),X(z0),w*sc,d*sc);const o=(i*7+j*3+a+b)&1;
+   if(t==='cfarm'){for(let k=0;k<w;k+=3){g.fillStyle=PAD[Math.floor(hsh(i*4+a,j*4+b,k)*PAD.length)];if(o)g.fillRect(X(x0+k),X(z0),3*sc,d*sc);else g.fillRect(X(x0),X(z0+k),w*sc,3*sc)}
+    g.fillStyle='rgba(70,110,45,.4)';for(let k=0;k<=w;k+=3)if(o)g.fillRect(X(x0+k)-1,X(z0),1,d*sc);else g.fillRect(X(x0),X(z0+k)-1,w*sc,1)}
+   if(t==='ctea'){g.fillStyle='rgba(63,138,63,.55)';for(let k=1;k<d;k+=4)g.fillRect(X(x0),X(z0+k),w*sc,2*sc)}
+   if(t==='cmead'){g.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<26;k++)g.fillRect(X(x0)+hsh(i,j,k*2+a*61+b*7)*w*sc,X(z0)+hsh(j,i,k*3+a+b*5)*d*sc,2,2)}
+   if(t==='cwet'){for(let k=0;k<30;k++){g.fillStyle=k%3?'rgba(120,170,160,.6)':'rgba(226,240,232,.8)';g.fillRect(X(x0)+hsh(i,j,k*2+a*61+b*7)*(w-4)*sc,X(z0)+hsh(j,i,k*3+a+b*5)*d*sc,9,2)}}
+   if(t==='cport'){g.fillStyle='rgba(244,211,94,.8)';for(let k=4;k<18;k+=10)g.fillRect(X(x0+k),X(z0),1,d*sc)}
+   if(t==='cind'){g.fillStyle='rgba(0,0,0,.07)';for(let k=0;k<18;k+=6)g.fillRect(X(x0),X(z0+k),w*sc,2)}}
+  if(t==='park'&&[0,1,2,3].every(k=>Tr.plot[(i*N+j)*4+k])){const cx=X(bx+18),cz=X(bz+18);g.fillStyle='#e9dcb8';g.fillRect(cx-2,X(bz),4,36*sc);g.fillRect(X(bx),cz-2,36*sc,4);
+   g.fillStyle='#bfe8f5';g.beginPath();g.ellipse(cx,cz,17,13,0,0,7);g.fill();g.fillStyle='#5fbde6';g.beginPath();g.ellipse(cx,cz,14,10,0,0,7);g.fill()}}
+ const path=(p,w,c)=>{g.strokeStyle=c;g.lineWidth=w*sc;g.lineJoin=g.lineCap='round';g.beginPath();p.forEach(([u,v],k)=>g[k?'lineTo':'moveTo'](X(f2X(u)),X(f2X(v))));g.stroke()};
+ for(const p of F2_PASS){path(p,11,'#b5ab93');path(p,8.5,'#8b8374')}
+ // the railway: ballast, sleepers, two rails
+ {path(F2_RAIL,10,'#a59a86');const P2=F2_RAIL.map(([u,v])=>[f2X(u),f2X(v)]);let left=0;
+  for(let k=0;k<P2.length-1;k++){const [ax,az]=P2[k],[bx,bz]=P2[k+1],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;g.strokeStyle='#7a5f45';g.lineWidth=1.4*sc;g.lineCap='butt';let t=left;
+   for(;t<L;t+=4){const x=ax+dx*t,z=az+dz*t;g.beginPath();g.moveTo(X(x-dz*3.7),X(z+dx*3.7));g.lineTo(X(x+dz*3.7),X(z-dx*3.7));g.stroke()}left=t-L}
+  for(const s of [-2,2]){g.strokeStyle='#dfe3e8';g.lineWidth=1.5;g.lineJoin='round';g.beginPath();P2.forEach(([x,z],k)=>{const q=P2[Math.min(k+1,P2.length-1)],o=P2[Math.max(k-1,0)],L=Math.hypot(q[0]-o[0],q[1]-o[1]),nx=-(q[1]-o[1])/L,nz=(q[0]-o[0])/L;g[k?'lineTo':'moveTo'](X(x+nx*s),X(z+nz*s))});g.stroke()}}
+ gRoads(gc);gDone(gc)}
 const THC=['#f2efe6','#e8d9c0','#d9e4e8','#f0d8c8','#cfd8c4','#e6e0f0','#f3e3b5','#d7c9b8'],BOATC=['#3f7fd0','#e0544f','#3e9a72','#f2b632'];
 const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
 const TINC=[['#4f86c6','#3d6fb0'],['#3fa7a0','#2f8b86'],['#c0673a','#a5532e'],['#e9edf0','#c9d0d6'],['#5b9fd9','#4a86bc'],['#d9a441','#bf8d33']],AWN=['#e0544f','#3f7fd0','#3e9a72','#f2b632','#ff8c42'];
 const GLASS=['#5fa9d2','#4f93c4','#6fc1c9','#7fa7c9','#5b8fa8'],HOTC=['#f3e6d2','#f0d8c8','#e8e0d0','#f6e3c0'],TANKC=['#3fa7a0','#3f7fd0','#e8963c'];
 /* ---------- cities: one CITIES entry per map (the story city, each free stage). buildCity loads CITY = CITIES[cityMode] ---------- */
-// grid = its size (setGrid); typeOf(i,j) district of block i,j; prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
+// grid = its size (setGrid); land = the way the penguin swims in, from -> to [x, z] (startIntro); shape = its land (fmTerrain; none without ter); typeOf(i,j) district of block i,j; fill = {district: K => builds one block}, for districts genSpecs itself does not know (K: the block's i, j and genSpecs' makers); prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
 // ground() ground texture; ter = has the stage terrain (TER: mountains, water, bridges); placeCar(c); lots = parking lots (null = none);
 // plaza = car-free park rect (null = none); carBounce = cars U-turn at road ends (else wrap); wet(x,z) water under a flung car (null = none);
 // mtnH(x,z) solid mountain height (null = flat); keepOut() keep the penguin out of the mountains (null = none);
 // mapR = half-size of the map overlay; mapTer(g,R,k) paints the map background; lms = landmarks built from a table (null = none; F1_LMS)
 const CITIES=[];
-CITIES[CITY_STORY]={id:'s',grid:GRID0,typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
+const LAND0={from:[0,670],to:[0,454]};
+CITIES[CITY_STORY]={id:'s',grid:GRID0,land:LAND0,typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
  placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:HALF+40,mapTer:storyMapTer,lms:null};
-CITIES[CITY_F1]={id:'f1',grid:{n:20,jb:18,th:640},typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
+CITIES[CITY_F1]={id:'f1',grid:{n:20,jb:18,th:640},land:LAND0,shape:F1_SHAPE,typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
  placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:640,mapTer:fmMapTer,lms:F1_LMS};
+CITIES[CITY_F2]={id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,fill:F2_FILL,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF2,ter:true,
+ placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:736,mapTer:fmMapTer,lms:F2_LMS};
 let CITY=CITIES[CITY_STORY];
 function genSpecs(){
  const typeOf=CITY.typeOf;let S=[];if(CITY.prep)CITY.prep();blockType=new Array(N*N);
@@ -1739,7 +1844,8 @@ function genSpecs(){
   if(t==='foil'){fn(2,2,'oiltank',14,14,12,F.oiltank(TANKC[(i+j)%3]),4);fn(0,0,'bund',18,18,1,F.bund(18),0,{prop:true});continue}
   if(t==='eluan'){fn(6,6,'light',6,6,26,F.light(),2,{lm:'eluan'});palm(1,2);palm(14,3);palm(2,14);umb(14,14);continue}
   if(t==='lmx')continue;   // second block of a two-block landmark: built from its first block
-  if(CITY.lms&&CITY.lms[t]){const L=CITY.lms[t];fn(L.at[0],L.at[1],t,L.w,L.d,L.h,F[t](),L.tough,{lm:t,blks:L.blks.length>1?L.blks.map(([a,b])=>a*N+b):undefined});continue}
+  if(CITY.fill&&CITY.fill[t]){CITY.fill[t]({i,j,t,add,std,fn,tree,palm,umb,tht});continue}
+  if(CITY.lms&&CITY.lms[t]&&F[t]){const L=CITY.lms[t];fn(L.at[0],L.at[1],t,L.w,L.d,L.h,F[t](),L.tough,{lm:t,blks:L.blks.length>1?L.blks.map(([a,b])=>a*N+b):undefined});continue}
   if(t==='light'){fn(6,6,'light',6,6,26,F.light(),1,{lm:'light'});for(let k=0;k<4;k++)std(RI(0,3)+(k&1)*13,(k>>1)*12+RI(0,1),'cont',2,5,RI(1,3),pick(contCols),null,0);continue}
   if(t==='ferris'){fn(7,0,'ferris',3,18,20,F.ferris(),1,{lm:'ferris'});fn(0,1,'tent',6,6,4,F.tent('#e0544f','#ffffff'),0);fn(12,11,'tent',6,6,4,F.tent('#4f7fd9','#ffffff'),0);continue}
   if(t==='power'){fn(1,4,'power',16,10,18,F.power(),1,{lm:'power'});fn(1,0,'tank',5,5,4,F.tank(),1);fn(8,0,'tank',5,5,4,F.tank(),1);continue}
@@ -1926,15 +2032,14 @@ function makeGroundStory(){
  groundMesh=new T.Mesh(new T.PlaneGeometry(1024,1024),new T.MeshLambertMaterial({map:tex}));
  groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;scene.add(groundMesh);
 }
-// free mode ground: terrain tint (forest by the hills, sand by the sea, gravel river banks), district colours on usable plots only,
-// striped paddies, fish ponds, the surviving road network; then sea and rivers are cut away (alpha) so the water plane shows through
-function makeGroundF1(){
- const SZ=2048,sc=2,off=512,X=v=>(v+off)*sc,Tr=TER;Tr.ponds=[];   // ponds: the fish ponds painted below ({x, z} water centre, h half size), for free events
- const cv=document.createElement('canvas');cv.width=cv.height=SZ;const g=cv.getContext('2d');
- {const bc=document.createElement('canvas'),mc=document.createElement('canvas');bc.width=bc.height=mc.width=mc.height=512;
-  const bx=bc.getContext('2d'),mx=mc.getContext('2d'),im=bx.createImageData(512,512),mi=mx.createImageData(512,512),d=im.data,md=mi.data;
+// the ground of a city with terrain is painted on one canvas, HALF + 32 units to each side, sc pixels per unit. Its parts, in order: gTint (land by what is near),
+// the stage's own districts, gRoads, gDone (cuts the water away and puts the plane in the scene)
+function gCanvas(){const sc=2,off=HALF+32,SZ=off*2*sc,cv=document.createElement('canvas');cv.width=cv.height=SZ;return {cv,g:cv.getContext('2d'),sc,off,SZ,X:v=>(v+off)*sc}}
+function gTint({g,off,SZ}){const Tr=TER;
+ {const bc=document.createElement('canvas'),mc=document.createElement('canvas');bc.width=bc.height=mc.width=mc.height=off;
+  const bx=bc.getContext('2d'),mx=mc.getContext('2d'),im=bx.createImageData(off,off),mi=mx.createImageData(off,off),d=im.data,md=mi.data;
   const mix=(c,t,k)=>{c[0]+=(t[0]-c[0])*k;c[1]+=(t[1]-c[1])*k;c[2]+=(t[2]-c[2])*k};
-  for(let v=0;v<512;v++)for(let u=0;u<512;u++){const x=-512+u*2+1,z=-512+v*2+1,q=(v*512+u)*4,cl=fmTer(x,z);
+  for(let v=0;v<off;v++)for(let u=0;u<off;u++){const x=-off+u*2+1,z=-off+v*2+1,q=(v*off+u)*4,cl=fmTer(x,z);
    const dm=fmFd(Tr.dM,x,z),ds=fmFd(Tr.dS,x,z),dr=fmFd(Tr.dR,x,z),n1=vnoise(x,z,26,31),n2=vnoise(x,z,7,33);
    const c=[150,198,108];mix(c,[124,182,92],n1*.6);
    mix(c,[78,132,62],(1-sstep(dm/120))*.85);if(dm<40)mix(c,[66,116,54],(1-dm/40)*.6);
@@ -1943,7 +2048,30 @@ function makeGroundF1(){
    if(dr<14)mix(c,dr<5?[188,180,160]:[208,200,178],1-sstep((dr-7)/7));
    if(cl===1)c.splice(0,3,214,189,118);else if(cl===2)c.splice(0,3,188,180,160);else if(cl===3)c.splice(0,3,70,118,58);
    const w=(n2-.5)*14;d[q]=c[0]+w;d[q+1]=c[1]+w;d[q+2]=c[2]+w;d[q+3]=255;md[q+3]=cl===1||cl===2?0:255}
-  bx.putImageData(im,0,0);mx.putImageData(mi,0,0);g.imageSmoothingEnabled=true;g.drawImage(bc,0,0,SZ,SZ);Tr.mask=mc}
+  bx.putImageData(im,0,0);mx.putImageData(mi,0,0);g.imageSmoothingEnabled=true;g.drawImage(bc,0,0,SZ,SZ);Tr.mask=mc}}
+function gRoads({g,sc,X}){const Tr=TER;
+ // roads: only segments that survived the coast and the hills; crossings, centre dashes and crosswalks
+ const road='#596070',Gk=k=>-HALF+k*BS;
+ for(const s of Tr.segs){const l=Gk(s.line),a0=Gk(s.m),a1=Gk(s.m+1);g.fillStyle=road;
+  if(s.ax)g.fillRect(X(l-6),X(a0-6),12*sc,(a1-a0+12)*sc);else g.fillRect(X(a0-6),X(l-6),(a1-a0+12)*sc,12*sc)}
+ for(const s of Tr.segs){const l=Gk(s.line),a0=Gk(s.m)+6,a1=Gk(s.m+1)-6;g.fillStyle='#f4d35e';
+  for(let p=a0+3;p<a1-3;p+=6){if(s.br&&p>s.b0&&p<s.b1)continue;if(s.ax)g.fillRect(X(l)-1,X(p),2,6);else g.fillRect(X(p),X(l)-1,6,2)}
+  g.fillStyle='#eef0f2';
+  for(let t=0;t<5;t++){const o=X(l-5+t*2.2);
+   if(s.ax){if(!(s.br&&s.b0<a0+6))g.fillRect(o,X(a0)+2,3,9);if(!(s.br&&s.b1>a1-6))g.fillRect(o,X(a1)-11,3,9)}
+   else{if(!(s.br&&s.b0<a0+6))g.fillRect(X(a0)+2,o,9,3);if(!(s.br&&s.b1>a1-6))g.fillRect(X(a1)-11,o,9,3)}}}}
+function gDone({cv,g,off,SZ}){const Tr=TER;
+ // cut sea and rivers away
+ g.globalCompositeOperation='destination-in';g.drawImage(Tr.mask,0,0,SZ,SZ);g.globalCompositeOperation='source-over';
+ const tex=new T.CanvasTexture(cv);tex.magFilter=T.NearestFilter;tex.anisotropy=aniso;
+ if(groundMesh){scene.remove(groundMesh);groundMesh.material.map.dispose();groundMesh.material.dispose()}
+ groundMesh=new T.Mesh(new T.PlaneGeometry(off*2,off*2),new T.MeshLambertMaterial({map:tex,alphaTest:.5}));
+ groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;scene.add(groundMesh);}
+// free mode ground: terrain tint (forest by the hills, sand by the sea, gravel river banks), district colours on usable plots only,
+// striped paddies, fish ponds, the surviving road network; then sea and rivers are cut away (alpha) so the water plane shows through
+function makeGroundF1(){
+ const gc=gCanvas(),Tr=TER;Tr.ponds=[];   // ponds: the fish ponds painted below ({x, z} water centre, h half size), for free events
+ const {cv,g,X,sc}=gc;gTint(gc);
  const GC={fbeach:'#e4d092',fvil:'#e3d3a5',fharb:'#b9bcc2',ftown:'#d3cdc1',fapt:'#cfc9bd',ftin:'#cdc4b2',foff:'#c9ccd0',foil:'#b4b7ba',fpond:'#8f9a6e',ffarm:'#9fd36a',park:'#86cc6a',eluan:'#a6d784',
   hcgate:'#c9b48c',nmmba:'#d9e4e8',cranes:'#b9bcc2',nsysu:'#8fc870',dream:'#d3cdc1',weiwu:'#9fd07a',wgstad:'#c9ccd0',t85:'#c9ccd0'};
  const PAD=['#a5d46e','#8fc860','#b9de80','#7fbf9a','#98cf68','#86c3a6'];
@@ -1969,22 +2097,7 @@ function makeGroundF1(){
    g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(cx-14*sc,cz-5*sc,28*sc,10*sc);g.beginPath();g.moveTo(cx,cz-5*sc);g.lineTo(cx,cz+5*sc);g.stroke()}
   if(k==='nsysu'){g.fillStyle='#e9dcb8';g.fillRect(X(x0+28),X(z0+16),(x1-x0-28)*sc,4*sc);g.fillRect(X(x0+28),X(z0),4*sc,(z1-z0)*sc)}
   if(k==='t85'||k==='dream'||k==='nmmba'){g.fillStyle='rgba(255,255,255,.35)';for(let q=x0;q<x1;q+=6)g.fillRect(X(q),X(z0),1,(z1-z0)*sc)}}
- // roads: only segments that survived the coast and the hills; crossings, centre dashes and crosswalks
- const road='#596070',Gk=k=>-HALF+k*BS;
- for(const s of Tr.segs){const l=Gk(s.line),a0=Gk(s.m),a1=Gk(s.m+1);g.fillStyle=road;
-  if(s.ax)g.fillRect(X(l-6),X(a0-6),12*sc,(a1-a0+12)*sc);else g.fillRect(X(a0-6),X(l-6),(a1-a0+12)*sc,12*sc)}
- for(const s of Tr.segs){const l=Gk(s.line),a0=Gk(s.m)+6,a1=Gk(s.m+1)-6;g.fillStyle='#f4d35e';
-  for(let p=a0+3;p<a1-3;p+=6){if(s.br&&p>s.b0&&p<s.b1)continue;if(s.ax)g.fillRect(X(l)-1,X(p),2,6);else g.fillRect(X(p),X(l)-1,6,2)}
-  g.fillStyle='#eef0f2';
-  for(let t=0;t<5;t++){const o=X(l-5+t*2.2);
-   if(s.ax){if(!(s.br&&s.b0<a0+6))g.fillRect(o,X(a0)+2,3,9);if(!(s.br&&s.b1>a1-6))g.fillRect(o,X(a1)-11,3,9)}
-   else{if(!(s.br&&s.b0<a0+6))g.fillRect(X(a0)+2,o,9,3);if(!(s.br&&s.b1>a1-6))g.fillRect(X(a1)-11,o,9,3)}}}
- // cut sea and rivers away
- g.globalCompositeOperation='destination-in';g.drawImage(Tr.mask,0,0,SZ,SZ);g.globalCompositeOperation='source-over';
- const tex=new T.CanvasTexture(cv);tex.magFilter=T.NearestFilter;tex.anisotropy=aniso;
- if(groundMesh){scene.remove(groundMesh);groundMesh.material.map.dispose();groundMesh.material.dispose()}
- groundMesh=new T.Mesh(new T.PlaneGeometry(1024,1024),new T.MeshLambertMaterial({map:tex,alphaTest:.5}));
- groundMesh.rotation.x=-Math.PI/2;groundMesh.receiveShadow=true;scene.add(groundMesh);
+ gRoads(gc);gDone(gc)
 }
 
 /* ---------- pieces (flying chunks) ---------- */
@@ -3187,13 +3300,14 @@ function shieldFlight(f){flight=f;const tw=LM.tv,gd=LM.gold;
   if(e>=.74&&f.card&&!f.shown){f.shown=true;showCard(true)}},null,()=>{if(!f.shown)cardEl.classList.remove('show')});
  whenCineDone(done)}
 /* ---------- landing intro ---------- */
-function startIntro(){playCine(4.4,(u,c,L)=>{const e=smooth((u-.3)/.7),a=Math.PI*(1-e*.92),r=95+70*e;c.position.set(P.x+Math.sin(a)*r+18*(1-e),9+95*e*e,P.z+Math.cos(a)*r);L.set(P.x,16+10*e,P.z-150*e)});
- Object.assign(P,{x:0,z:HALF+190,y:-17,face:Math.PI,intro:4,swim:true,air:false,vy:0,slide:0,slap:0,bState:'idle',spl:0});tgt.set(0,10,HALF+170)}
-function updateIntro(dt,now){
+function startIntro(){const [x0,z0]=CITY.land.from,[x1,z1]=CITY.land.to,L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,f=Math.atan2(dx,dz);
+ playCine(4.4,(u,c,T)=>{const e=smooth((u-.3)/.7),a=f-Math.PI*e*.92,r=95+70*e;c.position.set(P.x+Math.sin(a)*r-dz*18*(1-e),9+95*e*e,P.z+Math.cos(a)*r+dx*18*(1-e));T.set(P.x+dx*150*e,16+10*e,P.z+dz*150*e)});
+ Object.assign(P,{x:x0,z:z0,y:-17,face:f,intro:4,swim:true,air:false,vy:0,slide:0,slap:0,bState:'idle',spl:0});tgt.set(x0+dx*20,10,z0+dz*20)}
+function updateIntro(dt,now){const [x0,z0]=CITY.land.from,[x1,z1]=CITY.land.to,L=Math.hypot(x1-x0,z1-z0);
  P.intro-=dt;const u=1-Math.max(0,P.intro)/4,e=u*u*(3-2*u);
- P.z=HALF+190-e*216;const k=clamp((HALF+165-P.z)/95,0,1);
+ P.x=x0+(x1-x0)*e;P.z=z0+(z1-z0)*e;const k=clamp((L*e-25)/95,0,1);   // k: 0 in deep water .. 1 on the shore
  P.y=-17*(1-k*k*(3-2*k))+Math.sin(now*.009)*1.3*(1-k);P.swim=k<.75;P.speed=P.swim?40:24;
- P.spl-=dt;if(P.spl<=0&&P.z>HALF+78){P.spl=.05;const n=k>.3?5:2;
+ P.spl-=dt;if(P.spl<=0&&L*e<112){P.spl=.05;const n=k>.3?5:2;
   for(let i=0;i<n;i++)spawnIce(P.x+R2(-11,11),0,P.z+R2(-8,12),R2(-14,14),R2(12,34),R2(-4,16),1.2,.8);
   if(MR()<.3)ring(P.x,P.z+6,34,.6,0xffffff,.5)}
  if(P.intro<=0){P.intro=0;P.swim=false;P.y=0;P.speed=0;P.squash=.8;shake=Math.min(3,shake+1);thump(100,.6);
@@ -3769,7 +3883,8 @@ const FREE_CFG={
    // 夜市開張: dusk falls for dur s (the sky dims: night blend `dark`); every standing tin-stall row hangs lanterns and pays x mult while lit
    {id:'night',chip:{name:'夜市開張',txt:'亮燈攤位　魚 ×3'},kind:'night',name:'夜市開張！',good:true,first:{t:280},every:300,dur:60,dark:1,mult:3},
    // 機車大軍: n scooters stream out of a crossing near the penguin along the roads (life s); each one hit pays bounty
-   {id:'scoot',chip:{name:'機車大軍',unit:['機車','台'],out:'散去中'},kind:'scoot',name:'機車大軍來了！',first:{toppled:40},every:300,n:40,life:30,bounty:400}]}}
+   {id:'scoot',chip:{name:'機車大軍',unit:['機車','台'],out:'散去中'},kind:'scoot',name:'機車大軍來了！',first:{toppled:40},every:300,n:40,life:30,bounty:400}]},
+ 2:{name:'中部',seed:4240317,city:CITY_F2,events:[]}}
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
@@ -4348,7 +4463,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&
 addEventListener('pagehide',()=>{if(FREE.active)fmSave()});
 setInterval(()=>{if(FREE.active)fmSave()},10000);
 /* ---------- free mode: entering / leaving a stage, stage clear, Taiwan map ---------- */
-function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.active||n>FM.unlocked)return;
+function fmEnter(n){const cfg=FREE_CFG.stages[n];if(!cfg||!titleReady||FREE.active||!fmOpen(n))return;
  initAudio();if(ac&&ac.state==='suspended')ac.resume();
  $('tw').classList.add('hide');$('title').classList.add('hide');$('help').classList.add('hide');$('res').classList.add('hide');resOpen=false;setEl.hidden=true;$('sys').classList.remove('open');
  titleOn=false;document.body.classList.remove('title');document.body.classList.add('fm');
@@ -4379,16 +4494,17 @@ function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);fmBars(rdt);if(!FREE.active)
  if(started&&P.intro<=0&&!cine){fmField(dt);
   for(const id in PASSIVES)if(FS[id]>0&&(FM.pasT[id]-=dt)<=0){FM.pasT[id]=fmPassive(id,'every')+(FREE_CFG.passive[id].last?fmPassive(id,'last'):0);PASSIVES[id]()}}else if(started)fieldM.visible=false;
  if(FM.clearT>0&&started&&!cine){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
-// Taiwan map rows (top to bottom: stage 3, 2, 1); a stage past the highest unlocked one stays locked
-const FM_READY=1;
-function renderTW(){const rows=document.querySelectorAll('#tw .twrow'),cs=document.querySelectorAll('#tw svg circle'),u=FM.unlocked,rec=FM.stages[1];
- $('twGo1').textContent=rec&&rec.cleared?'再次進入':rec&&rec.time>0?'繼續':'進入';
- const r1=rows[2];let sm=r1.querySelector('small');if(!sm){sm=document.createElement('small');r1.appendChild(sm)}
- sm.textContent=(rec&&rec.cleared?'已制霸':rec&&rec.time>0?'已玩 '+fmtT(rec.time):'')+(rec&&rec.fish>0?'・魚 '+fmtF(rec.fish):'');   // this stage's own fish
- // only stage 1 is built: the others read 未來開放 whatever FM.unlocked says (FM_READY = stages that exist)
- [[1,2],[0,3]].forEach(([ri,n])=>{const r=rows[ri],i=r.querySelector('i'),on=n<=FM_READY&&u>=n;r.classList.toggle('on',on);i.classList.toggle('lock',!on);
-  i.textContent=n>FM_READY?'未來開放':on?'可進入':'通過第 '+(n-1)+' 關後開放';cs[n-1].setAttribute('fill',on?'#ff4d6d':'#8d97a6')})}
-$('twGo1').onclick=()=>fmEnter(1);
+// Taiwan map rows (top to bottom: stage 3, 2, 1); a stage opens once the one before it is cleared. FM_READY: stages that exist (the rest read
+// 未來開放); FM_TRY: stages open from the start while they are being tested
+const FM_READY=2,FM_TRY=2,fmOpen=n=>n<=FM_READY&&n<=Math.max(FM.unlocked,FM_TRY);
+function renderTW(){const rows=document.querySelectorAll('#tw .twrow'),cs=document.querySelectorAll('#tw svg circle');
+ for(let n=1;n<=3;n++){const r=rows[3-n],rec=FM.stages[n],on=fmOpen(n),b=r.querySelector('button'),i=r.querySelector('i');
+  r.classList.toggle('on',on);if(b)b.hidden=!on;if(i){i.hidden=!!b&&on;i.textContent=n>FM_READY?'未來開放':'通過第 '+(n-1)+' 關後開放'}
+  if(b)b.textContent=rec&&rec.cleared?'再次進入':rec&&rec.time>0?'繼續':'進入';
+  let sm=r.querySelector('small');if(!sm){sm=document.createElement('small');r.appendChild(sm)}
+  sm.textContent=on?(rec&&rec.cleared?'已制霸':rec&&rec.time>0?'已玩 '+fmtT(rec.time):'')+(rec&&rec.fish>0?'・魚 '+fmtF(rec.fish):''):'';   // this stage's own fish
+  cs[n-1].setAttribute('fill',on?'#ff4d6d':'#8d97a6')}}
+for(let n=1;n<=FM_READY;n++)$('twGo'+n).onclick=()=>fmEnter(n);
 fmLoad();renderTW();try{const v=JSON.parse(localStorage.getItem('pgskin')||'null');if(v&&Array.isArray(v.seen))skinSeen=v.seen.filter(k=>PENGUINS[k]);if(v&&PENGUINS[v.k]&&v.k!==skin&&skinsOwned().includes(v.k))setSkin(v.k)}catch(_){}LOOKS.label();
 /* ---------- go ---------- */
 buildCity();applyQ();setView(true);glowLayer();updateLocks();renderMission();
