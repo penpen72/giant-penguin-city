@@ -45,18 +45,29 @@ ST（現在的能力） = BASE（基礎） × PENGUINS[造型].stats（造型）
 
 ## 地圖資料：`CITY`
 
-「現在載入的是哪張地圖」是資料，不是規則：`CITIES[CITY_STORY]`、`CITIES[CITY_F1]`，`buildCity` 時載入成 `CITY`（佈局、地形、車子、地圖疊圖）。
+「現在載入的是哪張地圖」是資料，不是規則：`CITIES[CITY_STORY]`、`CITIES[CITY_F1]`、`CITIES[CITY_F2]`，`buildCity` 時載入成 `CITY`（大小、地形、佈局、車子、地圖疊圖）。
+
+- `CITY_BASE` 是所有欄位的預設值和說明；`CITY_FREE` 是自由模式各關共用的部分；每張地圖只寫自己不同的地方
+- 地圖大小由 `setGrid(CITY.grid)` 決定，`N`、`HALF` 等數字只有它會改
+- `shape` 是地形（海、溪、山、路網、橋），`fmTerrain()` 照著算，不知道是哪一關
+- 新的街廓寫在 `fill`（分區 → 怎麼蓋一個街廓），固定位置的東西（城牆、地標、飯店）寫在 `fixed`
+
+### 畫面外不畫
+
+建築方塊依街廓分組，看不到的組不畫（`frustumCulled`）。畫面外的方塊變動先記著，等那一組真的畫到時才送進顯示卡（`upload`、`flushDirty`）；測試 `arch/t_cull.py`。
 
 ## 事件
 
 - 敵人引擎（警車、坦克、直升機、戰鬥機、砲彈、炸彈）是共用的 `updateEnemies`
 - 什麼時候觸發是各模式自己的：故事模式在 `storyEvents`；自由模式是資料表 `FREE_CFG.events.list`（共用）加 `FREE_CFG.stages[n].events`（該關專屬），由 `fmEvents` 執行
-- 相關的 MODE 鉤子：`onKill`（打倒敵人的賞金）、`onBlast`（事件目標被打到）、`night`（夜色）、`mapMarks`（地圖標記）
+- 相關的 MODE 鉤子：`onKill`（打倒敵人的賞金）、`onBlast`（事件目標被打到）、`targetAt`（招式的射線會停在事件目標上）、`night`（夜色）、`mapMarks`（地圖標記）
+- 敵人可以帶自己的規則：`feels(hit)` 哪些攻擊算數、`hurt`、`fell`（恐龍用這個接上共用引擎）
+- 會動的事件目標寫成 `{cx, cz, yaw, move}`，演出的鏡頭就能跟著它
 
 ## 新增一個自由模式關卡
 
 1. 加一筆 `CITIES[CITY_Fn]`（地形、佈局函式）
-2. 加一筆 `FREE_CFG.stages[n] = {name, seed, city}`，需要的話加上該關的 `econ`（價格、起始魚）和 `events`（在地事件）
+2. 加一筆 `FREE_CFG.stages[n] = {name, seed, city}`，需要的話加上該關的 `econ`（價格倍率 `price`、個別價格、起始魚）和 `events`（在地事件）
 3. 關卡選擇頁的 `FM_READY` 改成 n
 
 核心程式不用改。存檔每關帶地圖簽章，改了某關的地圖只會清掉那一關的進度。

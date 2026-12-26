@@ -4083,7 +4083,7 @@ const FREE_CFG={
    {id:'oil',kind:'oil',name:'油槽連鎖爆炸！',on:'kind:oiltank',r:34,chain:90,delay:.8}]},                              // a toppled tank blows (radius r, dmg.blast) and sets off every tank within chain
  // STAGES: stage n = CITIES entry + FIXED seed (saves store building indices, checked against the layout signature). Every stage is its own run
  //  (its own fish and skill levels, FM.stages[n]; nothing carries into the next stage), so a stage may price its shop its own way:
- //  econ (optional) = {fish0: fish at first entry, start / geo: per-skill overrides of start / geo}; anything
+ //  econ (optional) = {price: every price x this, fish0: fish at first entry, start / geo: per-skill overrides of start / geo}; anything
  //  it leaves out uses the defaults above (fmEc). Stage 1 uses the defaults.
  stages:{1:{name:'南部',seed:7310522,city:CITY_F1,
   events:[   // 南部 only
@@ -4100,7 +4100,7 @@ const FREE_CFG={
    {id:'night',chip:{name:'夜市開張',txt:'亮燈攤位　魚 ×3'},kind:'night',name:'夜市開張！',good:true,first:{t:280},every:300,dur:60,dark:1,mult:3},
    // 機車大軍: n scooters stream out of a crossing near the penguin along the roads (life s); each one hit pays bounty
    {id:'scoot',chip:{name:'機車大軍',unit:['機車','台'],out:'散去中'},kind:'scoot',name:'機車大軍來了！',first:{toppled:40},every:300,n:40,life:30,bounty:400}]},
- 2:{name:'中部',seed:4240317,city:CITY_F2,
+ 2:{name:'中部',seed:4240317,city:CITY_F2,econ:{price:1.6},   // the stage holds 1.65 x the fish of 南部: with 南部's prices it was over sooner than 南部 (arch/bot/bot22.py)
   events:[   // 中部 only
    // buildings that do something as they fall (no name: no banner, no chip). Only the first two reach other buildings, and only soft ones
    {id:'pearl',kind:'pearls',on:'kind:boba',n:6,speed:62,life:2.2,hits:1,r:9},       // 珍奶店: n pearls roll off; each breaks into `hits` buildings of toughness 1 (one shop: 1-9 houses down, arch/f2)
@@ -4136,7 +4136,7 @@ const mvEff=a=>lv=>lv<=0?[['','未解鎖']]:lv===1?[['','可使用']]:[[a==='sli
 const oneEff=(stat,val,none)=>lv=>lv?[[stat,val(lv)]]:[['',none]];
 // economy setting k (start / geo, entry id) of the stage being played: its FREE_CFG.stages[n].econ if it sets one, else the default
 const fmEc=(k,id)=>{const e=(FREE_CFG.stages[FM.n]||{}).econ,o=e&&e[k];return o&&o[id]!==undefined?o[id]:(FREE_CFG[k]||{})[id]};
-const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*(up?FREE_CFG.upgrade[id]||FREE_CFG.upgrade.other:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
+const priceOf=(id,min=0)=>lv=>{const up=lv>0&&MOVES.includes(id),c=fmEc('start',id)*((FREE_CFG.stages[FM.n]||{}).econ?.price||1)*(up?FREE_CFG.upgrade[id]||FREE_CFG.upgrade.other:1)*Math.pow(fmEc('geo',id)||fmEc('geo','other'),up?lv-1:lv-min),d=10**(Math.floor(Math.log10(c))-1);return Math.round(c/d)*d};
 // evo: {level: what the move does from then on}
 // a passive's shop rows: every number of its FREE_CFG.passive entry that has a list, in this order, as strong as it really is (boosters included)
 const PASSIVE_ROWS={n:['數量',v=>v+' 顆'],r:['範圍',v=>+(v/2).toFixed(1)+' m'],dmg:['傷害',v=>''+Math.round(v)],every:['間隔',v=>+v.toFixed(2)+' 秒'],last:['持續',v=>+v.toFixed(1)+' 秒']};
@@ -4684,7 +4684,8 @@ function fmRexRoar(E){rexFace(2);tone(150,48,1.1,'sawtooth',.13);tone(95,40,1.2,
 const fmRexClear=(E,x,z)=>{const L=Math.hypot(x-E.cx,z-E.cz);for(let s=14;s<L-10;s+=8){const X=E.cx+(x-E.cx)*s/L,Z=E.cz+(z-E.cz)*s/L;if(toughAt(X,5,Z)>2||fmTer(X,Z)>0)return false}return true};   // nothing it cannot tread down on the straight line to (x, z)
 function fmRexTarget(E){let best=null,bd=1e9;
  const l=[];for(const b of B)if(!b.prop&&!b.lm&&!b.counted&&b.alive>0&&b.tough<=2&&!/wall$/.test(b.kind)){const D=Math.hypot(b.cx-E.cx,b.cz-E.cz);if(D<230&&Math.hypot(b.cx-E.hx,b.cz-E.hz)<E.d.area)l.push([D,b])}
- for(const [D,b] of l.sort((a,b)=>a[0]-b[0]).slice(0,14))if(D<bd&&fmRexClear(E,b.cx,b.cz)){bd=D;best=b}return best}
+ for(const [D,b] of l.sort((a,b)=>a[0]-b[0]).slice(0,14))if(D<bd&&fmRexClear(E,b.cx,b.cz)){bd=D;best=b}
+ if(best)return best;for(let k=0;k<14;k++){const a=MR()*6.28,r=R2(40,130),x=E.cx+Math.sin(a)*r,z=E.cz+Math.cos(a)*r;if(Math.hypot(x-E.hx,z-E.hz)<E.d.area&&toughAt(x,5,z)<=0&&fmTer(x,z)===0&&fmRexClear(E,x,z))return {cx:x,cz:z,roam:true}}return null}   // no soft house left near it: it strolls about
 // one step toward (x, z): round anything too tough to tread down, never into water
 function fmRexWalk(E,x,z,dt){const want=Math.atan2(x-E.cx,z-E.cz);E.sideT-=dt;let a=want;const ok=t=>{for(const k of [14,24]){const X=E.cx+Math.sin(t)*k,Z=E.cz+Math.cos(t)*k;if(toughAt(X,5,Z)>2||fmTer(X,Z)>0)return false}return true};
  if(!ok(want)||E.sideT>0){const s=E.sideT>0?E.side:MR()<.5?1:-1;for(const t of [.5,-.5,1,-1,1.5,-1.5,2.1,-2.1])if(ok(want+t*s)){a=want+t*s;if(E.sideT<=0){E.side=Math.sign(t*s);E.sideT=.8}break}}
@@ -4701,7 +4702,7 @@ function fmRex(dt,now){const E=FE.rex;if(!E)return;const e=E.e,M=FE.rexM,g=M.g,d
   if(t>=2.5&&!E.roar){E.roar=1;fmRexRoar(E)}nod=t>2.5&&t<3.5?-.3:0;if(t>=3.6){E.st='walk';e.rise=0;rexFace(1)}}
  else if(E.st==='walk'||E.st==='back'){
   if(E.st==='walk'&&e.t>=d.dur){E.st='back';E.t=E.tt=E.rest=0}
-  let x=E.hx,z=E.hz;if(E.st==='walk'){E.tt-=dt;if(E.tgt&&E.tgt.counted){E.tgt=null;E.rest=d.rest*R2(.6,1.4)}if(E.rest>0)E.rest-=dt;else if(!E.tgt||E.tt<=0){E.tgt=fmRexTarget(E);E.tt=9;if(!E.tgt){E.st='back';E.t=E.tt=E.rest=0}else if(MR()<.3){fmRexRoar(E);E.open=.7}}if(E.tgt){x=E.tgt.cx;z=E.tgt.cz}}
+  let x=E.hx,z=E.hz;if(E.st==='walk'){E.tt-=dt;if(E.tgt&&(E.tgt.counted||(E.tgt.roam&&Math.hypot(E.tgt.cx-E.cx,E.tgt.cz-E.cz)<14))){E.tgt=null;E.rest=d.rest*R2(.6,1.4)}if(E.rest>0)E.rest-=dt;else if(!E.tgt||E.tt<=0){E.tgt=fmRexTarget(E);E.tt=9;if(!E.tgt)E.rest=2;else if(!E.tgt.roam&&MR()<.3){fmRexRoar(E);E.open=.7}}if(E.tgt){x=E.tgt.cx;z=E.tgt.cz}}
   // home the way it came (a mark every 14 units), cutting corners where it can
   const w=E.way,l=w[w.length-1];if(E.st==='walk'){if(Math.hypot(E.cx-l[0],E.cz-l[1])>14)w.push([E.cx,E.cz])}
   else{if((E.tt-=dt)<=0){E.tt=.4;let k=0;while(k<w.length-1&&!fmRexClear(E,w[k][0],w[k][1]))k++;w.length=k+1}[x,z]=w[w.length-1]}
