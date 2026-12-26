@@ -1152,7 +1152,12 @@ else setTimeout(()=>{try{main()}catch(e){console.error(e);fail('啟動失敗：'
 
 function main(){
 const T=THREE;
-const C=2,N=20,BS=48,ROAD=12,LOT=36,HALF=N*BS/2,G=62,JB=18,ZC=-HALF+JB*BS,RG=4,RB=N/RG;
+const C=2,BS=48,ROAD=12,LOT=36,G=62,RB=4;   // voxel, block, road and lot size; RB: blocks per side of one building mesh
+// the size of the loaded city, written by setGrid only (buildCity calls it with CITIES[..].grid): N x N blocks, HALF = half its width; rows JB and on
+// are beach (no roads), ZC = where they start; RG x RG building meshes. A city with terrain covers +-TGH (TGN / MGN cells: see TGS, MGS)
+const NMAX=24;let N,HALF,JB,ZC,RG,TGH,TGN,MGN;
+function setGrid(g){N=g.n;HALF=N*BS/2;JB=g.jb;ZC=-HALF+JB*BS;RG=Math.ceil(N/RB);TGH=g.th||0;TGN=TGH*2/TGS;MGN=TGH*2/MGS}
+const TGS=4,MGS=8,GRID0={n:20,jb:18};setGrid(GRID0);
 const MR=Math.random,R2=(a,b)=>a+MR()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let seed=20261202;
 const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -1221,7 +1226,7 @@ let chAlive,chB,chM,chI,chLy,chPos,chCol,chHP,chEv,totalChunks=0,totalBld=0;   /
 let destroyed=0,toppled=0,carsFlung=0,milestone=0;
 // this run's results: play time, time to clear, best combo, enemies beaten by type
 let runT=0,clearT=-1,maxCombo=0,killsBy={},resShown=false,resOpen=false,frostTotal=1;
-const dirty=Array.from({length:RG*RG*2},()=>[1e9,-1]),cdirty=Array.from({length:RG*RG*2},()=>[1e9,-1]);   // per mesh: instance range whose matrix / colour changed this frame
+let dirty=[],cdirty=[];   // per mesh (made by buildCity): instance range whose matrix / colour changed this frame
 const towerCols=['#8fd3e8','#a9c7e6','#cfd8e3','#86bfcf','#b8e2da','#e6e9ee','#f0d6b4','#9fb4d8','#c3b8e6'];
 const midCols=['#eab6a2','#f4dba6','#cfe6c8','#f7c6cc','#d9ccf2','#f2e8d6','#e6a98d','#bfe0ef','#f6e3a1'];
 const walls=['#fff5e4','#f8e4c8','#e6f1f8','#fde3e6','#eef6e0','#f3ecff'];
@@ -1250,7 +1255,6 @@ function storyTypeOf(i,j){
 // Built once from a fixed design plus hash noise (it never calls rnd(), so the seeded building layout is untouched).
 // TG: 4-unit grid over ±TGH, cls 0 land / 1 sea / 2 river / 3 mountain or mound.  MG: 8-unit mountain height grid (0 = none).
 // The walk plane stays flat at y=0: mountains and mounds only block, water is the ground texture cut away over a water plane.
-const TGS=4,TGH=640,TGN=320,MGS=8,MGN=160;
 let TER=null,wadeY=0;   // wadeY: how far the penguin has sunk wading (free stage 1 water; reset by resetSession)
 const sstep=t=>t<=0?0:t>=1?1:t*t*(3-2*t),bump=u=>Math.abs(u)>=1?0:(Math.cos(u*Math.PI)+1)/2;
 function hsh(ix,iz,s){let h=(Math.imul(ix,374761393)+Math.imul(iz,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
@@ -1339,7 +1343,7 @@ function fmTerrain(){if(TER)return TER;
  fmTerrMeshes(Tr);return Tr}
 // meshes made once per stage: mountain columns, bridges, the water plane, far hinterland
 function fmTerrMeshes(Tr){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=MGN?0:mh[iz*MGN+ix];
- const CH=40,NCH=MGN/CH,lists=Array.from({length:NCH*NCH},()=>[]),hx=['#4c9444','#56a04a','#44893e','#5fa850','#3f7f3b'],fx=['#3b7536','#447f3c','#356b33','#4f7a3e'],
+ const CH=40,NCH=Math.ceil(MGN/CH),lists=Array.from({length:NCH*NCH},()=>[]),hx=['#4c9444','#56a04a','#44893e','#5fa850','#3f7f3b'],fx=['#3b7536','#447f3c','#356b33','#4f7a3e'],
   rx=['#8f8d84','#9c978b','#85847c','#a29d90'],px=['#e3e6e6','#eef0ef','#d3d7d6'];
  const band=y=>y>=186?3:y>=114?2:y>=48?1:0;
  for(let iz=0;iz<MGN;iz++)for(let ix=0;ix<MGN;ix++){const h=at(ix,iz);if(!h)continue;
@@ -1355,7 +1359,7 @@ function fmTerrMeshes(Tr){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=MG
   geo.boundingSphere=new T.Sphere(new T.Vector3(-TGH+(ci+.5)*sp,top/2,-TGH+(cj+.5)*sp),Math.hypot(sp/2,sp/2,top/2)+8);
   const m=new T.InstancedMesh(geo,matPlain,cnt);m.setColorAt(0,COL.set('#fff'));
   for(let q=0;q<cnt;q++){const o=q*6;M4.makeScale(1,L[o+3],1);M4.setPosition(L[o],L[o+1],L[o+2]);m.setMatrixAt(q,M4);COL.set(L[o+4]).multiplyScalar(L[o+5]*(.94+hsh(q,k,5)*.1));m.setColorAt(q,COL)}
-  m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.castShadow=m.receiveShadow=true;scene.add(m);Tr.meshes.push(m);tot+=cnt});
+  m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.castShadow=m.receiveShadow=m.frustumCulled=true;scene.add(m);Tr.meshes.push(m);tot+=cnt});
  Tr.mtnN=tot;
  // bridges: road-coloured deck with white kerbs, a dashed centre line and pale railings
  {const B_=[],G=k=>-HALF+k*BS;
@@ -1702,16 +1706,16 @@ const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
 const TINC=[['#4f86c6','#3d6fb0'],['#3fa7a0','#2f8b86'],['#c0673a','#a5532e'],['#e9edf0','#c9d0d6'],['#5b9fd9','#4a86bc'],['#d9a441','#bf8d33']],AWN=['#e0544f','#3f7fd0','#3e9a72','#f2b632','#ff8c42'];
 const GLASS=['#5fa9d2','#4f93c4','#6fc1c9','#7fa7c9','#5b8fa8'],HOTC=['#f3e6d2','#f0d8c8','#e8e0d0','#f6e3c0'],TANKC=['#3fa7a0','#3f7fd0','#e8963c'];
 /* ---------- cities: one CITIES entry per map (the story city, each free stage). buildCity loads CITY = CITIES[cityMode] ---------- */
-// typeOf(i,j) district of block i,j; prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
+// grid = its size (setGrid); typeOf(i,j) district of block i,j; prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
 // ground() ground texture; ter = has the stage terrain (TER: mountains, water, bridges); placeCar(c); lots = parking lots (null = none);
 // plaza = car-free park rect (null = none); carBounce = cars U-turn at road ends (else wrap); wet(x,z) water under a flung car (null = none);
 // mtnH(x,z) solid mountain height (null = flat); keepOut() keep the penguin out of the mountains (null = none);
 // mapR = half-size of the map overlay; mapTer(g,R,k) paints the map background; lms = landmarks built from a table (null = none; F1_LMS)
 const CITIES=[];
-CITIES[CITY_STORY]={id:'s',typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
+CITIES[CITY_STORY]={id:'s',grid:GRID0,typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
  placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:HALF+40,mapTer:storyMapTer,lms:null};
-CITIES[CITY_F1]={id:'f1',typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
- placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:TGH,mapTer:fmMapTer,lms:F1_LMS};
+CITIES[CITY_F1]={id:'f1',grid:{n:20,jb:18,th:640},typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
+ placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:640,mapTer:fmMapTer,lms:F1_LMS};
 let CITY=CITIES[CITY_STORY];
 function genSpecs(){
  const typeOf=CITY.typeOf;let S=[];if(CITY.prep)CITY.prep();blockType=new Array(N*N);
@@ -2066,7 +2070,7 @@ function hitCars(cx,cy,cz,r,pow){
 /* ---------- build city ---------- */
 let bodies=[];
 /* ---------- frozen ground: once everything on a quarter-block plot (buildings, trees, umbrellas) is completely gone, that plot turns to ice ---------- */
-const QS=LOT/2,FROSTMAX=N*N*4;let cells=[],frostN=0;const frosting=[];let frostSnd=0;
+const QS=LOT/2,FROSTMAX=NMAX*NMAX*4;let cells=[],frostN=0;const frosting=[];let frostSnd=0;
 const frostIM=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=36;const g=cv.getContext('2d');
  g.fillStyle='#bfe6f8';g.fillRect(0,0,36,36);
  g.fillStyle='#f4fcff';for(const [x,y,w,h] of [[3,4,7,5],[20,2,5,4],[27,15,6,6],[8,22,5,4],[16,29,8,4],[2,31,4,3]])g.fillRect(x,y,w,h);
@@ -2087,19 +2091,20 @@ function updateFrost(dt){for(let k=frosting.length-1;k>=0;k--){const f=frosting[
   M4.makeScale(Math.max(.001,e),1,Math.max(.001,e)).setPosition(f.c.x,.12,f.c.z);frostIM.setMatrixAt(f.i,M4);frostIM.instanceMatrix.needsUpdate=true;if(f.t>=1)frosting.splice(k,1)}}
 function buildCity(newSeed){
  if(newSeed!==undefined)seed=newSeed;
- CITY=CITIES[cityMode];
+ CITY=CITIES[cityMode];setGrid(CITY.grid);
  for(const m of bMesh){scene.remove(m);m.geometry.dispose();if(m.dispose)m.dispose()}
  const specs=genSpecs();makeGround();
- const NM=RG*RG*2,cnt=new Array(NM).fill(0);
+ const NM=RG*RG*2,cnt=new Array(NM).fill(0),bnd=cnt.map(()=>new T.Box3());
  for(const s of specs){const L=[],Lc=[];
   for(let y=0;y<s.h;y++)for(let z=0;z<s.d;z++)for(let x=0;x<s.w;x++){
    if(s.fn){const c=s.fn(x,y,z);if(c){L.push(x,y,z);Lc.push(c)}}else if(s.deco&&y>s.tiers[s.tiers.length-1].top){const c=s.deco(x,y,z);if(c){L.push(x,y,z);Lc.push(c)}}else if(exists(s,x,y,z)){L.push(x,y,z);Lc.push(null)}}
-  s.L=L;s.Lc=Lc;const bi=(s.blk/N|0),bj=s.blk%N;s.mi=((bi/RB|0)*RG+(bj/RB|0))*2+s.mesh;cnt[s.mi]+=L.length/3}
+  s.L=L;s.Lc=Lc;const bi=(s.blk/N|0),bj=s.blk%N;s.mi=((bi/RB|0)*RG+(bj/RB|0))*2+s.mesh;cnt[s.mi]+=L.length/3;
+  bnd[s.mi].expandByPoint(V.set(s.x0,0,s.z0)).expandByPoint(V.set(s.x0+s.w*C,s.h*C,s.z0+s.d*C))}
  const tot=totalChunks=cnt.reduce((a,b)=>a+b,0);
- chAlive=new Uint8Array(tot).fill(1);chB=new Int32Array(tot);chM=new Uint8Array(tot);chI=new Int32Array(tot);chLy=new Uint16Array(tot);chPos=new Float32Array(tot*3);chCol=new Float32Array(tot*3);chHP=new Float32Array(tot);chEv=new Int32Array(tot);for(const d of cdirty){d[0]=1e9;d[1]=-1}
- bMesh=cnt.map((n,k)=>{const geo=boxG.clone(),r=k>>1,ri=r/RG|0,rj=r%RG,span=RB*BS;
-  geo.boundingSphere=new T.Sphere(new T.Vector3(-HALF+(ri+.5)*span,50,-HALF+(rj+.5)*span),span*.75+60);
-  const m=new T.InstancedMesh(geo,(k&1)?matPlain:MATS,Math.max(1,n));m.setMatrixAt(0,ZERO);m.setColorAt(0,COL.set('#fff'));m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=m.receiveShadow=true;scene.add(m);return m});
+ chAlive=new Uint8Array(tot).fill(1);chB=new Int32Array(tot);chM=new Uint8Array(tot);chI=new Int32Array(tot);chLy=new Uint16Array(tot);chPos=new Float32Array(tot*3);chCol=new Float32Array(tot*3);chHP=new Float32Array(tot);chEv=new Int32Array(tot);dirty=cnt.map(()=>[1e9,-1]);cdirty=cnt.map(()=>[1e9,-1]);
+ bMesh=cnt.map((n,k)=>{const geo=boxG.clone();
+  geo.boundingSphere=n?bnd[k].getBoundingSphere(new T.Sphere()):new T.Sphere(new T.Vector3(),1);   // three.js skips a mesh out of view by it (and by default never does for an InstancedMesh)
+  const m=new T.InstancedMesh(geo,(k&1)?matPlain:MATS,Math.max(1,n));m.setMatrixAt(0,ZERO);m.setColorAt(0,COL.set('#fff'));m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.castShadow=m.receiveShadow=m.frustumCulled=true;scene.add(m);return m});
  const mi=new Array(NM).fill(0),vh=MODE.voxHP;let id=0;B=[];LM={};blocks=Array.from({length:N*N},()=>[]);totalBld=0;cells=[];frostN=0;frostTotal=1;frostIM.count=0;frosting.length=0;
  for(const s of specs){
   const b={sh:Math.hypot(s.x0+s.w-SHX,s.z0+s.d-SHZ)<SHR,hp:s.lm?MODE.lmHP(s):0,hp0:s.lm?MODE.lmHP(s):0,stg:0,lastHit:-9,kind:s.kind,land:!!s.land,lm:s.lm,prop:!!s.prop,tough:s.tough||0,x0:s.x0,z0:s.z0,w:s.w,d:s.d,h:s.h,grid:new Int32Array(s.w*s.d*s.h).fill(-1),id0:id,total:s.L.length/3,alive:0,ground:0,groundAlive:0,dead:false,counted:false,cx:s.x0+s.w*C/2,cz:s.z0+s.d*C/2};
