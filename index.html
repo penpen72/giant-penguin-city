@@ -84,6 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;color:var(--in
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(8,14,30,.3) 100%)}
 .lb{position:fixed;left:0;right:0;height:0;background:#05070c;transition:height .35s;z-index:2;pointer-events:none}#lb1{top:0}#lb2{bottom:0}
 body.cine .lb{height:11vh}
+body.cine #alert{top:auto;bottom:calc(11vh + 12px)}   /* like a subtitle: the middle belongs to the picture and its big line */
 #hud,#mis,#sys,#pad,#rot,#joy,#arrow,#lmhp,#hint,#charge,#combo{transition:opacity .3s}
 body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.cine #joy,body.cine #arrow,body.cine #lmhp,body.cine #hint,body.cine #charge,body.cine #combo{opacity:0!important;pointer-events:none}
 #sys #bM{display:none}
@@ -318,8 +319,9 @@ kbd{font:700 12px "Noto Sans TC",sans-serif;background:#eef5fa;border:1px solid 
 
 /* ---------- HUD ---------- */
 #fuHud{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;display:none;align-items:center;gap:10px;width:min(260px,calc(100vw - 134px));padding:8px 8px 9px 12px;
- background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 3px 0 rgba(16,36,58,.18),0 8px 24px rgba(16,36,58,.12);user-select:none;-webkit-user-select:none}
+ background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 3px 0 rgba(16,36,58,.18),0 8px 24px rgba(16,36,58,.12);user-select:none;-webkit-user-select:none;transition:opacity .3s}
 #fuHud.fuOn{display:flex}
+body.cine #fuHud{opacity:0;pointer-events:none}   /* nothing over a camera shot */
 .fuHudRow{flex:1;display:flex;flex-direction:column;gap:2px}
 .fuFish{position:relative;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;line-height:1.2}
 .fuFish .fuFishI{font-size:22px}
@@ -2623,7 +2625,7 @@ let started=false,everStarted=false,camYaw=.7,camPitch=.5,camDist=200,beamKey=fa
 const keys={};
 const dismissCard=()=>{if(cine){skipCine();return}if(cardT>0&&performance.now()-cardAt>500)cardT=.01};
 addEventListener('pointerdown',dismissCard,true);
-addEventListener('keydown',e=>{if(!started)return;dismissCard();keys[e.code]=true;
+addEventListener('keydown',e=>{if(!started)return;if(!e.repeat)dismissCard();keys[e.code]=true;
  if(e.code==='Space'){act('jump');e.preventDefault()}if(e.code==='KeyJ')act('slap');
  if(e.code==='KeyK'||e.code==='ShiftLeft'||e.code==='ShiftRight')act('slide');if(e.code==='KeyL')beamKey=true;
  if(e.code==='KeyV')setView(!iso);if(iso&&e.code==='KeyQ')yawT-=Math.PI/2;if(iso&&e.code==='KeyE')yawT+=Math.PI/2});
@@ -3109,14 +3111,26 @@ function updateShield(dt,now){
 /* ---------- cinematic camera ---------- */
 let cine=null,cineAt=0;const cineQ=[],CL=new T.Vector3();
 const curCam=()=>cine||titleOn||resOpen?camera:iso?ortho:camera,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
-function playCine(dur,upd,slow,onBegin){if(noMotion)return;const c={dur,upd,slow:slow||(()=>1),t:0,onBegin};if(cine)cineQ.push(c);else beginCine(c)}
+function playCine(dur,upd,slow,onBegin,hold){if(noMotion)return;const c={dur,upd,slow:slow||(()=>1),t:0,onBegin,hold:hold??700};   // hold: ms before a tap can skip it
+ if(cine)cineQ.push(c);else beginCine(c)}
 function beginCine(c){cine=c;cineAt=performance.now();if(c.onBegin)c.onBegin();document.body.classList.add('cine');for(const k of clouds)k.visible=true}
 let cineFov=0;
 function endCine(){cine=null;cineFov=0;if(cineQ.length)return beginCine(cineQ.shift());cineDoneQ.splice(0).forEach(f=>f());if(cardEl.classList.contains('dock')&&cardT>0)cardT=4;document.body.classList.remove('cine');camera.fov=55;camera.updateProjectionMatrix();for(const k of clouds)k.visible=!iso}
-function skipCine(){if(cine&&performance.now()-cineAt>700){cineQ.length=0;endCine()}}
+function skipCine(){if(cine&&performance.now()-cineAt>cine.hold){cineQ.length=0;endCine()}}
 function updateCine(rdt){if(!cine)return;cine.t+=rdt;const u=Math.min(1,cine.t/cine.dur);cine.upd(u,camera,CL);
  if(camera.position.y<4)camera.position.y=4;if(shake>.01){camera.position.x+=(MR()-.5)*shake*2;camera.position.y+=(MR()-.5)*shake*2}
  const fv=cineFov||48;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix()}camera.lookAt(CL);if(u>=1)endCine()}
+// a shot written as data: cuts of a target o (a building), played in a row. A cut: {t: seconds, a, r, h, y: [from, to] = angle round the target
+// (0 = the side the penguin stands on), distance, camera height, height looked at, slow: game speed}. The whole shot turns a bit when standing
+// buildings or mountains would hide the target or the penguin. A shot only shows what happens anyway: whoever has motion off, or skips it, misses nothing else
+const SHOT_TURN=[0,.35,-.35,.7,-.7,1.05,-1.05,1.5,-1.5],SHOT_HOLD=1200;   // SHOT_HOLD: the button being mashed when the landmark fell must not skip it
+const shotAt=(o,c,u,a0)=>{const v=k=>c[k][0]+(c[k][1]-c[k][0])*u,a=a0+v('a'),r=v('r');return [o.cx+Math.sin(a)*r,v('h'),o.cz+Math.cos(a)*r,v('y')]};
+function shotHidden(o,c,a0){let n=0;for(const u of [0,.5,1]){const [x,y,z,ly]=shotAt(o,c,u,a0);
+  for(const [tx,ty,tz] of [[o.cx,ly*.6,o.cz],[P.x,34*PS,P.z]])for(let k=0;k<.85;k+=.07){const px=x+(tx-x)*k,py=y+(ty-y)*k,pz=z+(tz-z)*k;
+   if((CITY.mtnH&&py<CITY.mtnH(px,pz))||toughAt(px,py,pz)>0)n+=k?1:9}}return n}
+function playShot(o,cuts){if(noMotion)return;const side=Math.atan2(P.x-o.cx,P.z-o.cz);let a0=side,bn=1e9;
+ for(const d of SHOT_TURN){let n=0;for(const c of cuts)n+=shotHidden(o,c,side+d);if(n<bn){bn=n;a0=side+d}}
+ cuts.forEach((c,i)=>playCine(c.t,(u,cam,L)=>{const [x,y,z,ly]=shotAt(o,c,smooth(u),a0);cam.position.set(x,y,z);L.set(o.cx,ly,o.cz)},()=>c.slow,null,i?0:SHOT_HOLD))}
 let slowT=0;
 // mission transitions: holds keep a shield up until the camera is there to watch it go; seqAfter() timers die on restart
 let seqTok=0,lastFinale=-1e9,tdHold=false,tdQuick=false,shHold=false,flight=null;const cineDoneQ=[];
@@ -3718,7 +3732,8 @@ const FREE_CFG={
  //  its bounty once (fmLump: not x 收益倍率, like landmark bounties). list = every stage, stages[n].events = that stage only. Entry:
  //  {id, kind (FEK handler), name (banner; good = festive blue banner), trigger, numbers}. Trigger: first = condition for the first time
  //  (toppled: buildings toppled, pct: % of voxels destroyed, t: s of play since entering the stage) and then every `every` s of play, or
- //  on = reacts to a toppled building ('lm' any landmark, 'lm:<key>' that one, 'kind:<kind>' a building of that kind). Timed starts wait
+ //  on = reacts to a toppled building ('lm' any landmark, 'lm:<key>' that one, 'kind:<kind>' a building of that kind); shot = camera cuts of that building
+ //  (playShot): only for something the player just brought down, never for a timed event. Timed starts wait
  //  warm s after entering and gap s after the last start (one banner at a time). cap: enemies alive at once. on: false = no events
  //  (tests that count exact fish). chip = the HUD chip while it runs (none: over at once, nothing to follow): name, unit [target, counter]
  //  (「target 剩 n counter」) or a fixed txt, out = text once the time is up and the targets are leaving. The time left is only ever drawn as
@@ -3730,7 +3745,6 @@ const FREE_CFG={
    {id:'news',chip:{name:'新聞直升機',unit:['直升機','架'],out:'撤離中'},kind:'news',name:'新聞直升機來了！',first:{pct:10},every:240,n:3,bounty:10000},
    {id:'tank',chip:{name:'坦克部隊',unit:['坦克','輛'],out:'撤離中'},kind:'tank',name:'坦克部隊出動！',on:'lm',n:4,bounty:15000},                                           // one wave per landmark toppled
    {id:'jet',chip:{name:'戰鬥機空襲',unit:['空襲','波']},kind:'jet',name:'戰鬥機空襲！',first:{pct:30},every:300,passes:3,bounty:30000},                         // passes of 3 jets, 8 s apart; their bombs break buildings (paid as usual)
-   {id:'fw',kind:'fireworks',name:'煙火倉庫被引爆了！',on:'lm:dream',n:54},                                          // once: 夢時代摩天輪 collapses
    {id:'oil',kind:'oil',name:'油槽連鎖爆炸！',on:'kind:oiltank',r:34,chain:90,delay:.8}]},                              // a toppled tank blows (radius r, dmg.blast) and sets off every tank within chain
  // STAGES: stage n = CITIES entry + FIXED seed (saves store building indices, checked against the layout signature). Every stage is its own run
  //  (its own fish and skill levels, FM.stages[n]; nothing carries into the next stage), so a stage may price its shop its own way:
@@ -3738,6 +3752,9 @@ const FREE_CFG={
  //  it leaves out uses the defaults above (fmEc). Stage 1 uses the defaults.
  stages:{1:{name:'南部',seed:7310522,city:CITY_F1,
   events:[   // 南部 only
+   // the two moments of the stage, both once. 南部 is the simple stage that teaches free mode: it stays at two
+   {id:'fw',kind:'fireworks',name:'煙火倉庫被引爆了！',on:'lm:dream',wait:1,gap:.18,n:70,shot:[{t:1.4,a:[1.25,1],r:[165,150],h:[46,40],y:[36,28],slow:1},{t:2.4,a:[.75,.35],r:[175,205],h:[52,66],y:[62,82],slow:.9}]},
+   {id:'last',kind:'fireworks',on:'lm:t85',wait:1,gap:.1,n:30,shot:[{t:1.4,a:[.8,.62],r:[215,195],h:[30,36],y:[84,72],slow:1},{t:1.3,a:[1.6,1.35],r:[215,195],h:[64,48],y:[70,45],slow:.6},{t:1.9,a:[.7,.1],r:[215,270],h:[70,95],y:[62,78],slow:.9}]},
    // 黑鮪魚季（東港）: n tuna longliners sail (sail s) from x = from into the harbour inlet slots, stay stay s, leave; each smashed pays bounty
    {id:'tuna',chip:{name:'黑鮪魚季',unit:['鮪魚船','艘'],out:'離港中'},kind:'tuna',name:'黑鮪魚季開始！',good:true,first:{pct:15},every:360,n:3,nMax:4,sail:12,stay:60,from:-660,bounty:100000,   // ~15x the mean building (6.9k)
    
@@ -4081,7 +4098,7 @@ function fmEvReset(on){FE.tok++;FE.t=0;FE.chk=0;FE.last=-1e9;FE.st={};FE.paid={}
  fmNightEnd();nightK=0;   // the sky blend is updateMood's; leaving at night must not carry the night into the next mode
  FE.sc=null;FE.scEv=null;FE.segs=null;if(FE.scD){FE.scD.st.fill(0);for(const m of FE.scD.ms)m.count=0}}
 const fmEvSt=d=>FE.st[d.id]||(FE.st[d.id]={n:0,due:undefined});
-function fmEvStart(d,b){const s=fmEvSt(d);if(FEK[d.kind](d,s.n,b)===false)return;s.n++;FE.last=FE.t;if(d.name)alertMsg(d.name,!!d.good);
+function fmEvStart(d,b){const s=fmEvSt(d);if(FEK[d.kind](d,s.n,b)===false)return;s.n++;FE.last=FE.t;if(d.shot&&b)playShot(b,d.shot);if(d.name)alertMsg(d.name,!!d.good);
  if(d.chip){const r=FE.run[d.id];if(!r||r.end)FE.run[d.id]={d,t0:FE.t,p0:FE.paid[d.id]||0,dur:0,seen:false,end:0,got:''}}}   // a wave on top of a running one shares its chip
 function fmEvSched(){const E=FREE_CFG.events,pc=pctNow();
  for(const d of FE.list){if(d.on)continue;const s=fmEvSt(d);
@@ -4089,8 +4106,11 @@ function fmEvSched(){const E=FREE_CFG.events,pc=pctNow();
   if(FE.t<s.due||FE.t<E.warm||FE.t-FE.last<E.gap||(FEB[d.kind]&&FEB[d.kind]()))continue;
   s.due=d.every?FE.t+d.every:Infinity;fmEvStart(d);return}}   // at most one start per check
 function fmEvTopple(b){if(!FREE_CFG.events.on)return;
- for(const d of FE.list){const o=d.on;if(o&&(o==='lm'?!!b.lm:o==='lm:'+b.lm||o==='kind:'+b.kind))fmEvStart(d,b)}}
+ const hit=FE.list.filter(d=>{const o=d.on;return o&&(o==='lm'?!!b.lm:o==='lm:'+b.lm||o==='kind:'+b.kind)}),shot=hit.find(d=>d.shot);
+ if(shot)fmEvStart(shot,b);   // the shot first; whatever else this sets off (a tank wave and its siren) waits until it is over
+ for(const d of hit)if(d!==shot)whenCineDone(()=>fmEvStart(d,b))}
 function fmEvents(dt,now){if(!started||P.intro>0)return;
+ if(cine){updateEnemies(dt,now);return}   // the event clocks stand still during a shot: nobody loses time to it
  if(FREE_CFG.events.on){FE.t+=dt;if((FE.chk-=dt)<=0){FE.chk=.5;fmEvSched()}}
  updateEnemies(dt,now);fmBoats(dt,now);fmPonds(dt);fmNight(dt);fmScoot(dt);
  if((FE.chipT-=dt)<=0){FE.chipT=.1;fmChips()}}
@@ -4129,7 +4149,7 @@ const FEK={
  tank(d){const tok=FE.tok;after(3,()=>{if(tok===FE.tok)fmRing('tank',d.n,240,{bty:d.bounty,evid:d.id})})},
  jet(d){const tok=FE.tok;let i=0;const pass=()=>{if(tok!==FE.tok)return;let alive=0;for(const e of enemies)if(!e.dead)alive++;
   if(alive+3<=FREE_CFG.events.cap)jetFly({bty:d.bounty,evid:d.id});if(++i<d.passes)after(JET_GAP,pass)};after(JET_WAIT,pass)},
- fireworks(d,k,b){const tok=FE.tok;for(let i=0;i<d.n;i++)after(1.5+i*.26+MR()*.2,()=>{if(tok===FE.tok)firework(b.cx+R2(-110,110),R2(60,135),b.cz+R2(-110,110))})},
+ fireworks(d,k,b){const tok=FE.tok;for(let i=0;i<d.n;i++)after((d.wait||1.5)+i*(d.gap||.26)+MR()*.2,()=>{if(tok===FE.tok)firework(b.cx+R2(-110,110),R2(60,135),b.cz+R2(-110,110))})},
  oil(d,k,b){if(b.oil)return false;b.oil=1;fmOilBlast(d,b)},
  tuna(d,k){return fmTunaIn(d,Math.min(d.nMax,d.n+(k&1)))},
  pond(d){return fmPondStart(d)},
@@ -4353,7 +4373,7 @@ function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);fmBars(rdt);if(!FREE.active)
  if(started&&!FM.paused&&P.intro<=0)FM.time+=rdt;   // play time counts only while actually playing
  if(started&&P.intro<=0&&!cine){fmField(dt);
   for(const id in PASSIVES)if(FS[id]>0&&(FM.pasT[id]-=dt)<=0){FM.pasT[id]=fmPassive(id,'every')+(FREE_CFG.passive[id].last?fmPassive(id,'last'):0);PASSIVES[id]()}}else if(started)fieldM.visible=false;
- if(FM.clearT>0&&started){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
+ if(FM.clearT>0&&started&&!cine){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
 // Taiwan map rows (top to bottom: stage 3, 2, 1); a stage past the highest unlocked one stays locked
 const FM_READY=1;
 function renderTW(){const rows=document.querySelectorAll('#tw .twrow'),cs=document.querySelectorAll('#tw svg circle'),u=FM.unlocked,rec=FM.stages[1];
@@ -4373,7 +4393,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
  if(titleOn){LOOKS.tick(rdt);const lk=LOOKS.t;P.x=0;P.z=HALF+190;P.y=(-12+Math.sin(now*.004)*1.2)*(1-lk)-1.5*lk;if(LOOKS.on)P.face+=dt*.9;else P.face=angLerp(P.face,Math.atan2(camera.position.x-P.x,camera.position.z-P.z),Math.min(1,dt*(1.2+3*lk)));P.swim=false;P.speed=0;P.spl=(P.spl||0)-dt;if(P.spl<=0){P.spl=1.3;ring(P.x,P.z+4,30,.9,0xffffff,.45)}}
  if(started&&!titleOn)runT+=rdt;
  if(started){if(P.intro>0)updateIntro(dt,now);else updatePenguin(dt)}else{P.speed=0;if(!FM.paused)camYaw+=dt*.1;setHum(false);beamVis(false);marker.visible=false;if(P.bState&&P.bState!=='idle'){P.bState='idle'}chargeEl.hidden=true}
- {const sv=!titleOn&&!(P.intro>0);pg.silMat.visible=sv}
+ {const sv=!titleOn&&!cine&&!(P.intro>0);pg.silMat.visible=sv}
  updateSize(rdt);animPenguin(dt,now);updateBodies(dt);updatePieces(dt);updateDust(dt);updateCars(dt);VFX.update(dt);updateFrost(dt);updateDecals(dt);runLater(dt);updateLandmarks(dt);MODE.tick(dt,rdt,now);updateBolts(dt);updateFx(rdt);updateMood(rdt);updateCamera(rdt);updateCine(rdt);sun.position.copy(tgt).add(SUN);sun.target.position.copy(tgt);SHADOWS.tick();RES.tick(rdt);flushDirty();updateHud(rdt);MODE.guide(now,rdt);fmUpdate(rdt,dt);
  crossEl.hidden=!aiming()||aimK<.5||!started||!!cine;
  const cam=curCam();renderer.render(scene,cam);
