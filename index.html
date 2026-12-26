@@ -700,6 +700,11 @@ rotr:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M20 2h
 };
 // event icons for the HUD chips (16x16 pixel art, same palette; keys = FEK kinds)
 window.FU_EV_ICONS={
+gust:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M6 2h4v2h-4zM4 4h2v2h-2zM10 4h2v2h-2zM6 6h2v2h-2zM12 6h2v2h-2zM8 8h2v2h-2zM14 8h2v2h-2zM10 10h2v2h-2zM16 10h6v2h-6zM12 12h4v2h-4zM20 12h2v2h-2zM12 14h2v2h-2zM20 14h10v2h-10zM12 16h2v2h-2zM18 16h2v2h-2zM30 16h2v2h-2zM14 18h8v2h-8zM26 18h4v2h-4zM8 20h2v2h-2zM14 20h2v2h-2zM18 20h2v2h-2zM22 20h4v2h-4zM6 22h2v2h-2zM12 22h4v2h-4zM18 22h2v2h-2zM4 24h2v2h-2zM10 24h2v2h-2zM14 24h2v2h-2zM18 24h2v2h-2zM4 26h2v2h-2zM8 26h2v2h-2zM14 26h2v2h-2zM18 26h2v2h-2zM4 28h4v2h-4zM14 28h2v2h-2zM18 28h2v2h-2zM14 30h6v2h-6z"/><path fill="#a9b8cc" d="M16 20h2v2h-2zM16 22h2v2h-2zM16 24h2v2h-2zM16 26h2v2h-2zM16 28h2v2h-2z"/><path fill="#7fd8f0" d="M22 6h6v2h-6zM20 8h2v2h-2zM28 8h2v2h-2zM28 10h2v2h-2zM2 12h8v2h-8zM22 12h6v2h-6zM2 18h10v2h-10zM22 24h6v2h-6zM28 26h2v2h-2zM22 28h8v2h-8z"/><path fill="#fff" d="M6 4h4v2h-4zM8 6h4v2h-4zM10 8h4v2h-4zM12 10h4v2h-4zM20 16h10v2h-10zM22 18h4v2h-4zM10 20h4v2h-4zM8 22h4v2h-4zM6 24h4v2h-4zM6 26h2v2h-2z"/><path fill="#ff4d6d" d="M16 12h4v2h-4zM14 14h6v2h-6zM14 16h4v2h-4z"/></svg>',
+train:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M12 4h6v2h-6zM12 6h2v2h-2zM16 6h2v2h-2zM2 8h12v2h-12zM16 8h2v2h-2zM20 8h4v2h-4zM2 10h2v2h-2zM12 10h8v2h-8zM24 10h2v2h-2zM2 12h2v2h-2zM12 12h2v2h-2zM26 12h4v2h-4zM2 14h2v2h-2zM12 14h2v2h-2zM30 14h2v2h-2zM2 16h2v2h-2zM12 16h2v2h-2zM30 16h2v2h-2zM2 18h2v2h-2zM28 18h4v2h-4zM2 20h2v2h-2zM28 20h2v2h-2zM2 22h26v2h-26zM2 24h2v2h-2zM8 24h4v2h-4zM16 24h4v2h-4zM24 24h2v2h-2zM0 26h2v2h-2zM4 26h4v2h-4zM14 26h4v2h-4zM20 26h2v2h-2zM24 26h2v2h-2zM2 28h2v2h-2zM8 28h2v2h-2zM12 28h2v2h-2zM18 28h2v2h-2zM22 28h2v2h-2zM28 28h2v2h-2zM4 30h4v2h-4zM14 30h4v2h-4zM24 30h4v2h-4z"/><path fill="#6b7f98" d="M14 6h2v2h-2zM14 8h2v2h-2zM4 10h8v2h-8zM4 12h2v2h-2zM10 12h2v2h-2zM14 12h12v2h-12zM4 14h2v2h-2zM10 14h2v2h-2zM14 14h2v2h-2zM18 14h4v2h-4zM24 14h4v2h-4zM4 16h8v2h-8zM14 16h14v2h-14zM4 18h12v2h-12zM18 18h4v2h-4zM24 18h4v2h-4z"/><path fill="#a9b8cc" d="M16 14h2v2h-2zM22 14h2v2h-2zM16 18h2v2h-2zM22 18h2v2h-2zM4 24h4v2h-4zM12 24h4v2h-4zM20 24h4v2h-4zM2 26h2v2h-2zM8 26h6v2h-6zM18 26h2v2h-2zM22 26h2v2h-2zM4 28h4v2h-4zM14 28h4v2h-4zM24 28h4v2h-4z"/><path fill="#dff6ff" d="M6 12h4v2h-4zM6 14h4v2h-4z"/><path fill="#fff" d="M6 0h6v2h-6zM2 2h12v2h-12zM4 4h6v2h-6z"/><path fill="#ffd23f" d="M20 10h4v2h-4zM28 14h2v2h-2zM28 16h2v2h-2z"/><path fill="#ff4d6d" d="M4 20h24v2h-24zM28 22h4v2h-4zM28 24h4v2h-4z"/></svg>',
+jam:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M6 4h8v2h-8zM4 6h2v2h-2zM14 6h2v2h-2zM2 8h2v2h-2zM16 8h2v2h-2zM2 10h2v2h-2zM16 10h8v2h-8zM2 12h4v2h-4zM8 12h4v2h-4zM14 12h4v2h-4zM26 12h2v2h-2zM4 14h4v2h-4zM12 14h4v2h-4zM28 14h2v2h-2zM14 16h2v2h-2zM28 16h2v2h-2zM14 18h4v2h-4zM20 18h4v2h-4zM26 18h4v2h-4zM0 20h32v2h-32zM0 26h2v2h-2zM8 26h16v2h-16zM30 26h2v2h-2zM2 28h2v2h-2zM6 28h2v2h-2zM24 28h2v2h-2zM28 28h2v2h-2zM2 30h2v2h-2zM6 30h2v2h-2zM24 30h2v2h-2zM28 30h2v2h-2z"/><path fill="#6b7f98" d="M0 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM12 24h2v2h-2zM16 24h2v2h-2zM20 24h2v2h-2zM24 24h2v2h-2zM28 24h2v2h-2zM2 26h6v2h-6zM24 26h6v2h-6zM4 28h2v2h-2zM26 28h2v2h-2zM4 30h2v2h-2zM26 30h2v2h-2z"/><path fill="#a9b8cc" d="M6 12h2v2h-2zM12 12h2v2h-2zM18 18h2v2h-2zM24 18h2v2h-2zM0 22h32v2h-32zM2 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM14 24h2v2h-2zM18 24h2v2h-2zM22 24h2v2h-2zM26 24h2v2h-2zM30 24h2v2h-2z"/><path fill="#dff6ff" d="M6 6h8v2h-8zM18 12h8v2h-8z"/><path fill="#ffd23f" d="M16 14h12v2h-12zM16 16h12v2h-12z"/><path fill="#ff4d6d" d="M26 0h4v2h-4zM26 2h4v2h-4zM26 4h4v2h-4zM4 8h12v2h-12zM26 8h4v2h-4zM4 10h12v2h-12z"/></svg>',
+sheep:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M4 4h6v2h-6zM12 4h6v2h-6zM2 6h2v2h-2zM10 6h2v2h-2zM18 6h4v2h-4zM0 8h2v2h-2zM22 8h8v2h-8zM0 10h2v2h-2zM30 10h2v2h-2zM0 12h2v2h-2zM30 12h2v2h-2zM0 14h2v2h-2zM30 14h2v2h-2zM0 16h2v2h-2zM22 16h2v2h-2zM28 16h2v2h-2zM0 18h2v2h-2zM22 18h6v2h-6zM2 20h2v2h-2zM20 20h2v2h-2zM4 22h16v2h-16zM4 24h2v2h-2zM8 24h2v2h-2zM14 24h2v2h-2zM18 24h2v2h-2zM4 26h2v2h-2zM8 26h2v2h-2zM14 26h2v2h-2zM18 26h2v2h-2zM4 28h6v2h-6zM14 28h6v2h-6z"/><path fill="#6b7f98" d="M22 10h8v2h-8zM22 12h2v2h-2zM26 12h4v2h-4zM22 14h8v2h-8zM24 16h4v2h-4zM6 24h2v2h-2zM16 24h2v2h-2zM6 26h2v2h-2zM16 26h2v2h-2z"/><path fill="#a9b8cc" d="M6 10h2v2h-2zM14 10h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM8 18h2v2h-2zM16 18h2v2h-2z"/><path fill="#dff6ff" d="M24 12h2v2h-2z"/><path fill="#fff" d="M4 6h6v2h-6zM12 6h6v2h-6zM2 8h20v2h-20zM2 10h4v2h-4zM8 10h6v2h-6zM16 10h6v2h-6zM2 12h20v2h-20zM2 14h2v2h-2zM6 14h6v2h-6zM14 14h8v2h-8zM2 16h20v2h-20zM2 18h6v2h-6zM10 18h6v2h-6zM18 18h4v2h-4zM4 20h16v2h-16z"/></svg>',
+rex:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M8 2h16v2h-16zM6 4h2v2h-2zM24 4h4v2h-4zM4 6h2v2h-2zM28 6h2v2h-2zM4 8h2v2h-2zM24 8h2v2h-2zM28 8h2v2h-2zM4 10h2v2h-2zM28 10h2v2h-2zM2 12h2v2h-2zM28 12h2v2h-2zM2 14h2v2h-2zM10 14h2v2h-2zM24 14h4v2h-4zM0 16h2v2h-2zM10 16h2v2h-2zM22 16h2v2h-2zM0 18h2v2h-2zM22 18h4v2h-4zM0 20h2v2h-2zM26 20h2v2h-2zM0 22h2v2h-2zM24 22h2v2h-2zM0 24h2v2h-2zM14 24h10v2h-10zM2 26h2v2h-2zM14 26h2v2h-2zM2 28h2v2h-2zM14 28h2v2h-2zM4 30h10v2h-10z"/><path fill="#fff" d="M12 12h2v2h-2zM16 12h2v2h-2zM20 12h2v2h-2zM24 12h2v2h-2zM12 18h2v2h-2zM16 18h2v2h-2zM20 18h2v2h-2z"/><path fill="#ffd23f" d="M10 6h2v2h-2zM10 8h2v2h-2z"/><path fill="#ff4d6d" d="M12 6h2v2h-2zM12 8h2v2h-2zM12 14h12v2h-12zM12 16h10v2h-10z"/><path fill="#4fae5c" d="M8 4h16v2h-16zM6 6h4v2h-4zM14 6h14v2h-14zM6 8h4v2h-4zM14 8h10v2h-10zM26 8h2v2h-2zM6 10h22v2h-22zM4 12h8v2h-8zM14 12h2v2h-2zM18 12h2v2h-2zM22 12h2v2h-2zM26 12h2v2h-2zM4 14h6v2h-6zM2 16h8v2h-8zM2 18h10v2h-10zM14 18h2v2h-2zM18 18h2v2h-2zM4 20h22v2h-22zM6 22h18v2h-18zM8 24h6v2h-6zM8 26h6v2h-6zM10 28h4v2h-4z"/><path fill="#2f7d44" d="M2 20h2v2h-2zM2 22h4v2h-4zM2 24h6v2h-6zM4 26h4v2h-4zM4 28h6v2h-6z"/></svg>',
 tuna:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M14 2h2v2h-2zM14 4h2v2h-2zM14 6h2v2h-2zM14 8h2v2h-2zM16 10h2v2h-2zM18 12h2v2h-2zM20 14h2v2h-2z"/><path fill="#ffd23f" d="M16 4h4v2h-4z"/><path fill="#ff4d6d" d="M16 6h4v2h-4zM0 16h30v2h-30z"/><path fill="#3a8fd0" d="M6 8h8v2h-8zM6 10h2v2h-2zM12 10h2v2h-2zM6 12h8v2h-8zM0 18h30v2h-30zM2 20h6v2h-6zM12 20h6v2h-6zM22 20h6v2h-6zM2 22h26v2h-26zM4 24h22v2h-22z"/><path fill="#dff6ff" d="M8 10h4v2h-4z"/><path fill="#a9b8cc" d="M6 14h8v2h-8z"/><path fill="#fff" d="M8 20h4v2h-4zM18 20h4v2h-4z"/><path fill="#7fd8f0" d="M0 26h4v2h-4zM6 26h4v2h-4zM12 26h4v2h-4zM18 26h4v2h-4zM24 26h4v2h-4zM30 26h2v2h-2zM2 28h4v2h-4zM10 28h4v2h-4zM18 28h4v2h-4zM26 28h4v2h-4z"/></svg>',
 pond:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M14 2h8v2h-8zM10 4h4v2h-4zM22 4h2v2h-2zM8 6h2v2h-2zM20 6h2v2h-2zM24 6h2v2h-2zM6 8h2v2h-2zM26 8h2v2h-2zM4 10h2v2h-2zM24 10h2v2h-2zM2 12h2v2h-2zM16 12h8v2h-8zM2 14h2v2h-2zM12 14h4v2h-4zM0 16h2v2h-2zM4 16h2v2h-2zM10 16h2v2h-2zM0 18h2v2h-2zM6 18h4v2h-4zM2 20h4v2h-4z"/><path fill="#3a8fd0" d="M14 4h8v2h-8zM10 6h10v2h-10zM22 6h2v2h-2zM8 8h18v2h-18zM6 10h8v2h-8zM4 12h6v2h-6zM4 14h4v2h-4zM2 16h2v2h-2zM6 16h2v2h-2zM2 18h4v2h-4z"/><path fill="#a9b8cc" d="M14 10h10v2h-10zM10 12h6v2h-6zM8 14h4v2h-4zM8 16h2v2h-2z"/><path fill="#7fd8f0" d="M16 18h2v2h-2zM28 18h2v2h-2zM14 20h4v2h-4zM24 20h2v2h-2zM28 20h4v2h-4zM8 22h2v2h-2zM4 24h24v2h-24zM2 26h2v2h-2zM8 26h6v2h-6zM18 26h6v2h-6zM26 26h4v2h-4zM4 28h24v2h-24z"/><path fill="#dff6ff" d="M4 26h4v2h-4zM14 26h4v2h-4zM24 26h2v2h-2z"/></svg>',
 night:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#10243a" d="M14 0h4v2h-4zM14 2h4v2h-4zM10 4h12v2h-12zM10 24h12v2h-12z"/><path fill="#ff4d6d" d="M8 6h16v2h-16zM6 8h4v2h-4zM22 8h4v2h-4zM4 10h6v2h-6zM22 10h6v2h-6zM4 12h4v2h-4zM24 12h4v2h-4zM4 14h4v2h-4zM24 14h4v2h-4zM4 16h4v2h-4zM24 16h4v2h-4zM4 18h6v2h-6zM22 18h6v2h-6zM6 20h4v2h-4zM22 20h4v2h-4zM8 22h16v2h-16z"/><path fill="#ff9f43" d="M10 8h2v2h-2zM14 8h2v2h-2zM18 8h2v2h-2zM12 10h2v2h-2zM18 10h2v2h-2zM10 12h2v2h-2zM20 12h2v2h-2zM10 14h2v2h-2zM20 14h2v2h-2zM10 16h2v2h-2zM20 16h2v2h-2zM12 18h2v2h-2zM18 18h2v2h-2zM10 20h2v2h-2zM14 20h2v2h-2zM18 20h2v2h-2z"/><path fill="#ffd23f" d="M12 8h2v2h-2zM16 8h2v2h-2zM20 8h2v2h-2zM10 10h2v2h-2zM14 10h4v2h-4zM20 10h2v2h-2zM8 12h2v2h-2zM12 12h8v2h-8zM22 12h2v2h-2zM8 14h2v2h-2zM12 14h8v2h-8zM22 14h2v2h-2zM8 16h2v2h-2zM12 16h8v2h-8zM22 16h2v2h-2zM10 18h2v2h-2zM14 18h4v2h-4zM20 18h2v2h-2zM12 20h2v2h-2zM16 20h2v2h-2zM20 20h2v2h-2zM12 26h2v2h-2zM16 26h2v2h-2zM20 26h2v2h-2zM12 28h2v2h-2zM16 28h2v2h-2zM20 28h2v2h-2zM16 30h2v2h-2z"/></svg>',
@@ -1837,6 +1842,12 @@ Object.assign(F2M,{
   if(z>=16&&z<=26&&A<=3){if(y>=16&&y<=19&&!(y===19&&(z>23||A===3||z<17))){if(A===3&&(z===20||z===21)&&y===18)return awake?(z===20?'#ffd23f':'#d8433b'):'#24421f';if(y===16&&z>=20&&(A===3||A===1)&&z%2)return '#ffffff';return z===26&&A===1&&y===18?'#24421f':st}
    const lo=15-open;if(y>=lo-1&&y<=lo&&A<=2&&z>=17&&z<=25)return y===lo&&A<=1&&z>=19?'#d8433b':y===lo&&z%2===0&&z>=20?'#ffffff':g;if(open&&y>lo&&y<16&&(z===17||z===18)&&A<=2)return '#a8322b'}
   return null},
+ // what the events bring (fmTrain, fmFlock). A steam engine 7 x 13 x 18 and a coach 7 x 8 x 15, facing +z; a sheep 5 x 4 x 3, facing +x
+ loco:(x,y,z)=>{const X=Math.abs(x-3);if(y<=1&&X===3&&z%4<3&&z<16)return y===1||z%4!==1?'#d8433b':'#20262e';if(y===1&&X<=2)return '#20262e';if(y===2)return X===3||z===17?'#d8433b':'#2b313b';
+  if(z>=6&&y>=3&&y<=7&&X*X+(y-5)**2<=6.5)return z===17&&X===0&&y===5?'#ffd23f':z%4===1?'#3a424e':'#20262e';if((z===14||z===15)&&X<=1&&y>=8&&y<=11)return y<11?'#20262e':'#3a424e';if((z===10||z===11)&&X<=1&&y===8)return '#c9a227';
+  if(z<=5&&y>=3&&y<=9)return y===9||(X===3&&!(y>=5&&y<=7&&z>=2&&z<=4))||((z===0||z===5)&&!(y>=5&&y<=7&&X<=1))?'#20262e':null;return z===17&&y===3&&X<=2?'#d8433b':null},
+ coach:c=>(x,y,z)=>{const X=Math.abs(x-3);if(y===0)return X===2&&(z%9===2||z%9===3)?'#20262e':null;if(y===1)return '#3a424e';if(y<=6)return y===5&&z%3&&X===3?'#ffe9a8':y<4?c:'#f4f1ea';return y===7&&X<=2?'#59606c':null},
+ sheep:(x,y,z)=>{if(x<=3&&y>=1&&!(y===3&&x===3))return (x+y+z)%4?'#ffffff':'#e4e8ec';if(y===0)return (x===0||x===3)&&z!==1?'#2e2e34':null;return x===4&&z===1&&(y===2||y===3)?'#2e2e34':null},
  // 西螺大橋 8 x 43 x 10, along z: red trusses over a grey deck
  xiluo:(x,y0,z)=>{const y=y0+2,pier=z%14<2||z>=41;if(y<4)return pier&&x>=1&&x<=6?'#b9b3a6':null;if(y===4)return x>=1&&x<=6?'#6b7280':'#d8433b';const s=z%14,t=Math.min(s,14-s),top=8+Math.min(3,t>>1);
   if(x===0||x===7)return y===top||(y<top&&(s%4===0||y-4===s%4))?((y+z)%5?'#d8433b':'#b93029'):null;return y===11&&(s===6||s===8)?'#d8433b':null},
@@ -1968,19 +1979,23 @@ const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
 const TINC=[['#4f86c6','#3d6fb0'],['#3fa7a0','#2f8b86'],['#c0673a','#a5532e'],['#e9edf0','#c9d0d6'],['#5b9fd9','#4a86bc'],['#d9a441','#bf8d33']],AWN=['#e0544f','#3f7fd0','#3e9a72','#f2b632','#ff8c42'];
 const GLASS=['#5fa9d2','#4f93c4','#6fc1c9','#7fa7c9','#5b8fa8'],HOTC=['#f3e6d2','#f0d8c8','#e8e0d0','#f6e3c0'],TANKC=['#3fa7a0','#3f7fd0','#e8963c'];
 /* ---------- cities: one CITIES entry per map (the story city, each free stage). buildCity loads CITY = CITIES[cityMode] ---------- */
-// grid = its size (setGrid); land = the way the penguin swims in, from -> to [x, z] (startIntro); shape = its land (fmTerrain; none without ter); typeOf(i,j) district of block i,j; fill = {district: K => builds one block}, for districts genSpecs itself does not know (K: the block's i, j and genSpecs' makers); fixed(K) = specs placed by the map, not by block; walls = kinds the map draws as walls (dark red: too tough to walk through yet); prep() before generation (terrain); specOK(spec) keep a spec (null = all); plot() usable quarter-plot mask (null = all);
-// ground() ground texture; ter = has the stage terrain (TER: mountains, water, bridges); placeCar(c); lots = parking lots (null = none);
-// plaza = car-free park rect (null = none); carBounce = cars U-turn at road ends (else wrap); wet(x,z) water under a flung car (null = none);
-// mtnH(x,z) solid mountain height (null = flat); keepOut() keep the penguin out of the mountains (null = none);
-// mapR = half-size of the map overlay; mapTer(g,R,k) paints the map background; lms = landmarks built from a table (null = none; F1_LMS)
-const CITIES=[];
-const LAND0={from:[0,670],to:[0,454]};
-CITIES[CITY_STORY]={id:'s',grid:GRID0,land:LAND0,typeOf:storyTypeOf,prep:null,specOK:null,plot:null,ground:makeGroundStory,ter:false,
- placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:HALF+40,mapTer:storyMapTer,lms:null};
-CITIES[CITY_F1]={id:'f1',grid:{n:20,jb:18,th:640},land:LAND0,shape:F1_SHAPE,typeOf:typeOfF1,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF1,ter:true,   // fixed design + hash noise: never calls rnd()
- placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:640,mapTer:fmMapTer,lms:F1_LMS};
-CITIES[CITY_F2]={id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,fill:F2_FILL,fixed:f2Fixed,prep:fmTerrain,specOK:fmSpecOK,plot:()=>TER.plot,ground:makeGroundF2,ter:true,
- placeCar:fmPlaceCar,lots:null,plaza:null,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapR:736,mapTer:fmMapTer,walls:['ringwall','railwall','boxwall'],lms:F2_LMS};
+// Every entry = CITY_BASE + what is its own.
+//  grid its size (setGrid) · land the way the penguin swims in, from -> to [x, z] (startIntro) · typeOf(i,j) district of block i, j · prep() before generation (terrain) ·
+//  shape its land (fmTerrain; null: no terrain) · ter it has the stage terrain (TER: mountains, water, bridges) · ground() ground texture ·
+//  fill {district: K => builds one block} for districts genSpecs itself does not know (K: the block's i, j and genSpecs' makers) · fixed(K) specs placed by the map, not by block ·
+//  lms landmarks built from a table · specOK(spec) keep a spec (null: all) · plot() usable quarter-plot mask (null: all) · lots parking lots · plaza car-free park rect ·
+//  placeCar(c) · carBounce cars U-turn at road ends (else wrap) · wet(x,z) water under a flung car · mtnH(x,z) solid mountain height (null: flat) ·
+//  keepOut() keep the penguin out of the mountains · mapR half-size of the map overlay · mapTer(g,R,k) paints the map background ·
+//  walls kinds the map draws as walls (dark red: too tough to walk through yet)
+const CITY_BASE={id:'',grid:null,land:null,typeOf:null,prep:null,shape:null,ter:false,ground:null,fill:null,fixed:null,lms:null,specOK:null,plot:null,lots:null,plaza:null,
+ placeCar:null,carBounce:false,wet:null,mtnH:null,keepOut:null,mapR:0,mapTer:null,walls:null};
+const CITIES=[],LAND0={from:[0,670],to:[0,454]};
+CITIES[CITY_STORY]=Object.assign({},CITY_BASE,{id:'s',grid:GRID0,land:LAND0,typeOf:storyTypeOf,ground:makeGroundStory,placeCar:storyPlaceCar,lots:LOTS,plaza:PLZ,mapR:HALF+40,mapTer:storyMapTer});
+// the free stages share the terrain and what follows from it. Fixed design + hash noise: never calls rnd()
+const CITY_FREE=Object.assign({},CITY_BASE,{prep:fmTerrain,ter:true,specOK:fmSpecOK,plot:()=>TER.plot,placeCar:fmPlaceCar,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapTer:fmMapTer});
+CITIES[CITY_F1]=Object.assign({},CITY_FREE,{id:'f1',grid:{n:20,jb:18,th:640},land:LAND0,shape:F1_SHAPE,typeOf:typeOfF1,ground:makeGroundF1,mapR:640,lms:F1_LMS});
+CITIES[CITY_F2]=Object.assign({},CITY_FREE,{id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,ground:makeGroundF2,fill:F2_FILL,fixed:f2Fixed,mapR:736,
+ walls:['ringwall','railwall','boxwall'],lms:F2_LMS});
 let CITY=CITIES[CITY_STORY];
 function genSpecs(){
  const typeOf=CITY.typeOf;let S=[];if(CITY.prep)CITY.prep();blockType=new Array(N*N);
@@ -2415,7 +2430,7 @@ function tintVox(id,f){const k=id*3,m=chM[id],i=chI[id],d=cdirty[m];bMesh[m].set
 let hitN=0;const hitOf=(a,p)=>({a,p,ev:++hitN});
 
 function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false,hit=null){
- let killed=0;const touched=[],skip=MODE.skip,dmg=MODE.dmg,oh=MODE.onHit,lmd=MODE.lmDmg,ev=hit?hit.ev:++hitN;if(!debris)hitEnemies(cx,cy,cz,r);
+ let killed=0;const touched=[],skip=MODE.skip,dmg=MODE.dmg,oh=MODE.onHit,lmd=MODE.lmDmg,ev=hit?hit.ev:++hitN;if(!debris)hitEnemies(cx,cy,cz,r,hit);
  const ci=v=>clamp(Math.floor((v+HALF)/BS),0,N-1);
  const i0=ci(cx-r),i1=ci(cx+r),j0=ci(cz-r),j1=ci(cz+r),r2=(r+.9)*(r+.9);
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const bi of blocks[i*N+j]){
@@ -2508,18 +2523,18 @@ const LMF={
  ropeway:[{sel:(x,y,z)=>x>8&&x<42,how:'top',dir:[0,1],at:0},{sel:(x,y,z)=>x>=42&&x<78,how:'top',dir:[0,1],at:.45},{at:.7}],
  nmns:[{sel:(x,y,z)=>x<=13&&y>=3,at:0},{sel:(x,y,z)=>z<=7,how:'top',at:.35},{at:.7}],
  opera:[{sel:(x,y,z)=>x>=10&&x<20,at:0},{sel:(x,y,z)=>x<10,how:'top',dir:[-1,0],at:.35},{how:'top',dir:[1,0],at:.6}],
- sky7:[{sel:(x,y,z)=>y>3&&inTw(0,x),how:'top',dir:[1,0],at:0},{sel:(x,y,z)=>y>3,how:'top',dir:[1,0],at:.7},{at:1.1}]};
+ sky7:[{sel:(x,y,z)=>y>3&&inTw(0,x),how:'top',dir:[-1,0],at:0,fast:5},{sel:(x,y,z)=>y>38,how:'top',dir:[1,0],at:.7,fast:5},{sel:(x,y,z)=>y>3,how:'top',dir:[1,0],at:1.5,fast:4},{at:1.9}]};   // the side tower, the main one at its waist, its lower half
 const lmLocal=(b,id)=>{const k=id*3;return [Math.round((chPos[k]-C/2-b.x0)/C),chLy[id],Math.round((chPos[k+2]-C/2-b.z0)/C)]};
 // a piece of landmark b (voxel ids) breaking off: g.how 'drop' (default: falls, tumbling), 'top' (topples about its own foot), 'roll' (a wheel:
-// rolls off along x, then falls); g.dir [dx,dz] a fixed direction (e.g. toward the sea), else away from the hit (dx, dz); g.at: seconds it waits
+// rolls off along x, then falls); g.dir [dx,dz] a fixed direction (e.g. toward the sea), else away from the hit (dx, dz); g.at: seconds it waits; g.fast: how much quicker than its height makes it (a tower would take 5 s)
 function lmBody(b,ids,g,dx,dz){if(g.dir){dx=g.dir[0];dz=g.dir[1]}const how=g.how||'drop';let pv=b;
  if(how==='roll'){dx=dx<0?-1:1;dz=0}
  if(how==='top'){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const id of ids){const k=id*3;x0=Math.min(x0,chPos[k]);x1=Math.max(x1,chPos[k]);z0=Math.min(z0,chPos[k+2]);z1=Math.max(z1,chPos[k+2])}
   pv={cx:(x0+x1)/2,cz:(z0+z1)/2,w:(x1-x0)/C+1,d:(z1-z0)/C+1}}
- makeBody(ids,how==='top'?'top':'drop',dx,dz,pv);const y=bodies[bodies.length-1];if(g.at)y.wait=g.at;
+ makeBody(ids,how==='top'?'top':'drop',dx,dz,pv);const y=bodies[bodies.length-1];if(g.at)y.wait=g.at;y.fast=g.fast||1;
  if(how==='roll'){y.vx=dx*22;y.vz=0;y.hold=.8;y.w=1.6;y.thMax=9}}   // rolls on the roof for .8 s, then drops off; a full turn or two before it shatters
 function lmFall(b,ids,dx,dz){const G=LMF[b.lm],parts=G.map(()=>[]);
- for(const id of ids){const [x,y,z]=lmLocal(b,id);parts[G.findIndex(g=>!g.sel||g.sel(x,y,z))].push(id)}
+ for(const id of ids){const [x,y,z]=lmLocal(b,id);if(b.gone&&b.gone(x,y,z)){killChunk(id);continue}parts[G.findIndex(g=>!g.sel||g.sel(x,y,z))].push(id)}
  G.forEach((g,i)=>{if(parts[i].length)lmBody(b,parts[i],g,dx,dz)})}
 // the whole of building b goes over at once, toward (dx, dz)
 function toppleAll(b,dx,dz){if(b.dead||b.counted||b.alive<=0)return;const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);b.dead=true;countTopple(b);makeBody(ids,'top',dx,dz,b)}
@@ -2584,7 +2599,7 @@ function makeBody(ids,mode,dx,dz,b){
  let px,py,pz;
  if(mode==='top'){const ext=(Math.abs(dx)*b.w+Math.abs(dz)*b.d)*C/2;px=b.cx+dx*ext;pz=b.cz+dz*ext;py=minY-C/2}
  else{px=sx/n;py=sy/n;pz=sz/n}
- const body={n,slots:new Int32Array(n),loc:new Float32Array(n*3),px,py,pz,ty:0,vy:0,th:0,w:mode==='top'?.12:R2(.2,.6),ax:dz,az:-dx,dx,dz,mode,hTop:maxY+C/2-py};
+ const body={b,n,slots:new Int32Array(n),loc:new Float32Array(n*3),px,py,pz,ty:0,vy:0,th:0,w:mode==='top'?.12:R2(.2,.6),ax:dz,az:-dx,dx,dz,mode,hTop:maxY+C/2-py};
  for(let k=0;k<n;k++){const id=ids[k];killChunk(id);const s=alloc();body.slots[k]=s;
   body.loc[k*3]=chPos[id*3]-px;body.loc[k*3+1]=chPos[id*3+1]-py;body.loc[k*3+2]=chPos[id*3+2]-pz;
   if(s>=0){pState[s]=2;pieceColor(s,id)}}
@@ -2593,7 +2608,7 @@ function makeBody(ids,mode,dx,dz,b){
 }
 function updateBodies(dt){
  for(let k=bodies.length-1;k>=0;k--){const b=bodies[k];
-  const al=b.mode==='top'?(.3+1.7*Math.sin(b.th))*32/Math.max(10,b.hTop):1.4,bd=b.wait>0?(b.wait-=dt,0):dt;   // wait: a later piece of a landmark collapse stands still
+  const al=b.mode==='top'?(.3+1.7*Math.sin(b.th))*32/Math.max(10,b.hTop)*(b.fast||1):1.4,bd=b.wait>0?(b.wait-=dt,0):dt;   // wait: a later piece of a landmark collapse stands still
   b.w+=al*bd;b.th+=b.w*bd;if(b.hold>0)b.hold-=bd;else if(b.mode==='drop'){b.vy-=G*bd;b.ty+=b.vy*bd}if(b.vx){b.px+=b.vx*bd;b.pz+=b.vz*bd}   // hold: rolls along before it drops
   AX.set(b.ax,0,b.az);Q.setFromAxisAngle(AX,b.th);let minY=1e9;
   for(let n=0;n<b.n;n++){const s=b.slots[n];if(s<0||pState[s]!==2)continue;
@@ -2882,7 +2897,7 @@ const REQ={slap:1,jump:2,slide:3,laser:4,jet:5};
   mapLmDown the map keeps toppled landmarks, drawn as conquered
   stubFalls emptied buildings and stubs topple and count · onTopple(b) a building counted as toppled · onFreeze(c) a plot froze
   onKill(e) an enemy was destroyed (hitEnemies; the shared enemy engine) · onBlast(cx,cy,cz,r,pow) every destroySphere, after buildings and cars:
-   things only this mode has (free: tuna boats, scooters)
+   things only this mode has (free: tuna boats, scooters …) · targetAt(x,y,z,pad) one of those a shot stops at (enemyAt), or null
   onLand() the landing intro ended · onResume() play resumed (help page / title) · leave() another mode takes over
   tick(dt,rdt,now) per-frame mode logic · guide(now,dt) on-screen guide · hudTick() every .15 s · hud() redraw the mode HUD
   mood() sky target 0..1 · night() night-sky blend target 0..1 (over mood) · musLv() music layers · musWin() win theme · resBtn() results button
@@ -2894,7 +2909,7 @@ function lmCount(b,hit,ev,cx,cz){const t=performance.now()/1000;if(t-b.lastHit>.
 const MODE_BASE={
  can:a=>true,locked:NOP,rank:a=>null,form:a=>1,price:a=>null,ready:a=>true,cdFrac:a=>0,used:NOP,done:NOP,tier:t=>t,grow:()=>({}),blockHint:'',
  skip:null,dmg:null,voxHP:null,onHit:null,footing:()=>.55,lmHP:s=>LMHP[s.lm],lmDmg:lmCount,lmPool:false,onVox:null,stubFalls:false,onTopple:NOP,onFreeze:NOP,
- onKill:NOP,onBlast:NOP,onLand:NOP,onResume:NOP,leave:NOP,tick:NOP,guide:NOP,hudTick:NOP,hud:NOP,
+ onKill:NOP,onBlast:NOP,targetAt:()=>null,onLand:NOP,onResume:NOP,leave:NOP,tick:NOP,guide:NOP,hudTick:NOP,hud:NOP,
  mood:()=>0,night:()=>0,musLv:()=>0,musWin:()=>false,resBtn:()=>false,mapStat:(left,tot)=>'',mapHard:false,mapLmDown:false,mapMarks:NOP};
 const STORY=Object.assign({},MODE_BASE,{
  can:a=>practice||stage>=REQ[a],locked:()=>hint('這一招還沒解鎖——完成左上角的任務'),
@@ -3424,17 +3439,26 @@ function skipCine(){if(cine&&performance.now()-cineAt>cine.hold){cineQ.length=0;
 function updateCine(rdt){if(!cine)return;cine.t+=rdt;const u=Math.min(1,cine.t/cine.dur);cine.upd(u,camera,CL);
  if(camera.position.y<4)camera.position.y=4;if(shake>.01){camera.position.x+=(MR()-.5)*shake*2;camera.position.y+=(MR()-.5)*shake*2}
  const fv=cineFov||48;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix()}camera.lookAt(CL);if(u>=1)endCine()}
-// a shot written as data: cuts of a target o (a building), played in a row. A cut: {t: seconds, a, r, h, y: [from, to] = angle round the target
-// (0 = the side the penguin stands on), distance, camera height, height looked at, slow: game speed}. The whole shot turns a bit when standing
-// buildings or mountains would hide the target or the penguin. A shot only shows what happens anyway: whoever has motion off, or skips it, misses nothing else
-const SHOT_TURN=[0,.35,-.35,.7,-.7,1.05,-1.05,1.5,-1.5],SHOT_HOLD=1200;   // SHOT_HOLD: the button being mashed when the landmark fell must not skip it
-const shotAt=(o,c,u,a0)=>{const v=k=>c[k][0]+(c[k][1]-c[k][0])*u,a=a0+v('a'),r=v('r');return [o.cx+Math.sin(a)*r,v('h'),o.cz+Math.cos(a)*r,v('y')]};
-function shotHidden(o,c,a0){let n=0;for(const u of [0,.5,1]){const [x,y,z,ly]=shotAt(o,c,u,a0);
-  for(const [tx,ty,tz] of [[o.cx,ly*.6,o.cz],[P.x,34*PS,P.z]])for(let k=0;k<.85;k+=.07){const px=x+(tx-x)*k,py=y+(ty-y)*k,pz=z+(tz-z)*k;
-   if((CITY.mtnH&&py<CITY.mtnH(px,pz))||toughAt(px,py,pz)>0)n+=k?1:9}}return n}
-function playShot(o,cuts){if(noMotion)return;const side=Math.atan2(P.x-o.cx,P.z-o.cz);let a0=side,bn=1e9;
- for(const d of SHOT_TURN){let n=0;for(const c of cuts)n+=shotHidden(o,c,side+d);if(n<bn){bn=n;a0=side+d}}
- cuts.forEach((c,i)=>playCine(c.t,(u,cam,L)=>{const [x,y,z,ly]=shotAt(o,c,smooth(u),a0);cam.position.set(x,y,z);L.set(o.cx,ly,o.cz)},()=>c.slow,null,i?0:SHOT_HOLD))}
+// a shot written as data: cuts played in a row, set off by a fallen building b. A cut: {t: seconds, slow: game speed, y: height looked at, and where the camera is}:
+//  an orbit (a: angle, r: distance, h: camera height) or a way (pos: [x, height, z] from b). A list of numbers is run through from its first value to its last.
+//  of: what it looks at, and turns round: none = b (angle 0 = the side the penguin stands on) · 'it' = what the event brought (it: {cx, cz, yaw}, may move; angle 0 = the way it
+//  faces, fwd: units in front of its middle) · a landmark's key. Every kind of cut has a few variants (SHOT_VAR: turned a bit, mirrored, narrower); the one is taken in which the least
+//  stands before the target and the penguin.
+// A shot only shows what happens anyway: whoever has motion off, or skips it, misses nothing else
+const SHOT_TURN=[0,.35,-.35,.7,-.7,1.05,-1.05,1.5,-1.5],SHOT_VAR={it:[1,-1,.5,-.5,1.4,-1.4],way:[1,-1]},shotKind=c=>c.pos?'way':c.of==='it'?'it':'b',SHOT_HOLD=1200;   // SHOT_HOLD: the button being mashed when the landmark fell must not skip it
+const along=(v,u)=>{const n=v.length-1,k=Math.min(n-1,Math.floor(u*n)),f=u*n-k,p=v[Math.max(0,k-1)],a=v[k],b=v[k+1],q=v[Math.min(n,k+2)];return n<2?a+(b-a)*f:.5*(2*a+(b-p)*f+(2*p-5*a+4*b-q)*f*f+(3*a-p-3*b+q)*f*f*f)};
+// {x, h, z: camera, tx, y, tz: looked at}; turn: the variant: the angle of b's side; a factor on the angles ('it') or on x (a way)
+function shotAt(b,c,u,turn,it){const o=c.of==='it'?it:c.of?LM[c.of]:b,y=along(c.y,u);
+ if(c.pos){const w=k=>along(c.pos.map(p=>p[k]),u);return {x:b.cx+w(0)*turn,h:w(1),z:b.cz+w(2),tx:o.cx,y,tz:o.cz}}
+ const m=c.of==='it',a=m?it.yaw+turn*along(c.a,u):turn+along(c.a,u),r=along(c.r,u),f=m&&c.fwd||0,tx=o.cx+(f&&Math.sin(it.yaw)*f),tz=o.cz+(f&&Math.cos(it.yaw)*f);
+ return {x:tx+Math.sin(a)*r,h:along(c.h,u),z:tz+Math.cos(a)*r,tx,y,tz}}
+function shotHidden(b,c,turn,it){let n=0;for(const u of [0,.5,1]){const s=shotAt(b,c,u,turn,it);
+  for(const [tx,ty,tz,me] of [[s.tx,s.y*.6,s.tz,0],[P.x,34*PS,P.z,1]])for(let k=0;k<.85;k+=.07){const px=s.x+(tx-s.x)*k,py=s.h+(ty-s.h)*k,pz=s.z+(tz-s.z)*k;
+   if((CITY.mtnH&&py<CITY.mtnH(px,pz))||toughAt(px,py,pz)>0||(!me&&py<66*PS&&Math.hypot(px-P.x,pz-P.z)<21*PS))n+=k?1:9}}return n}
+function playShot(b,cuts,it){if(noMotion)return;const side=Math.atan2(P.x-b.cx,P.z-b.cz);
+ const V=Object.assign({b:SHOT_TURN.map(d=>side+d)},SHOT_VAR),turn={};
+ for(const k in V){let m=1e9;for(const d of V[k]){let n=0;for(const c of cuts)if(shotKind(c)===k)n+=shotHidden(b,c,d,it);if(n<m){m=n;turn[k]=d}}}
+ cuts.forEach((c,i)=>playCine(c.t,(u,cam,L)=>{const s=shotAt(b,c,smooth(u),turn[shotKind(c)],it);cam.position.set(s.x,s.h,s.z);L.set(s.tx,s.y,s.tz)},()=>c.slow,null,i?0:SHOT_HOLD))}
 let slowT=0;
 // mission transitions: holds keep a shield up until the camera is there to watch it go; seqAfter() timers die on restart
 let seqTok=0,lastFinale=-1e9,tdHold=false,tdQuick=false,shHold=false,flight=null;const cineDoneQ=[];
@@ -3452,7 +3476,6 @@ function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
  if(b.lm==='dream'||b.lm==='wgstad')for(let k=0;k<4;k++)setTimeout(()=>firework(x+R2(-30,30),R2(70,110),z+R2(-30,30)),300+k*300);
  if(b.lm==='xiluo'||b.lm==='ropeway')for(let k=0;k<5;k++)ring(x+R2(-30,30)*(b.w>b.d?1:.2),z+R2(-30,30)*(b.d>b.w?1:.2),70,.9,0xffffff,.8,.3+k*.25);
  if(b.lm==='gaomei')for(let k=0;k<3;k++)ring(x-60+R2(-14,14),z+R2(-40,40),70,.9,0xffffff,.8,.7+k*.4);
- if(b.lm==='sky7')for(let k=0;k<6;k++)setTimeout(()=>firework(x+R2(-50,50),R2(120,180),z+R2(-30,30)),400+k*260);
  if(b.lm==='cranes')for(let k=0;k<3;k++)ring(x+R2(-16,16),z-30+R2(-6,6),70,.9,0xffffff,.8,.6+k*.4);
  if(b.lm==='t85')for(let k=0;k<6;k++)setTimeout(()=>firework(x+R2(-50,50),R2(120,180),z+R2(-30,30)),400+k*260);
  slowT=1.3;screenFlash(.5);shake=3.5;punch=1;rumble(1);lastCrash=0;crashSnd(1,500,1.6);
@@ -3677,16 +3700,17 @@ function spawnEnemy(type,x,z,o){
  g.position.set(e.x,e.y,e.z);scene.add(g);enemies.push(e);return e}
 function removeEnemy(e){e.dead=true;scene.remove(e.g);if(e.beam)scene.remove(e.beam)}
 function clearEnemies(){for(const e of enemies)removeEnemy(e);enemies=[];kills=0;shellHits=0;robotUp=robotDead=false;robot=null;for(const k in ev)delete ev[k]}
-function enemyAt(x,y,z,pad=2){for(const e of enemies){if(e.dead||e.fall||e.dying)continue;const dx=x-e.x,dy=y-e.y-e.cy,dz=z-e.z;if(dx*dx+dy*dy+dz*dz<(e.r+pad)**2)return e}return null}
-function hitEnemies(cx,cy,cz,r){const now=performance.now();
+function enemyAt(x,y,z,pad=2){for(const e of enemies){if(e.dead||e.fall||e.dying)continue;const dx=x-e.x,dy=y-e.y-e.cy,dz=z-e.z;if(dx*dx+dy*dy+dz*dz<(e.r+pad)**2)return e}return MODE.targetAt(x,y,z,pad)}
+// feels(hit): which hits count for it (none: all) · hurt(e), fell(e): its own reaction to a hit / the last hit
+function hitEnemies(cx,cy,cz,r,hit){const now=performance.now();
  for(const e of enemies){if(e.dead||e.fall||e.dying||e.rise>0)continue;const dx=cx-e.x,dy=cy-e.y-e.cy,dz=cz-e.z;if(dx*dx+dy*dy+dz*dz>(r+e.r)**2)continue;
-  if(now-e.lh<300)continue;e.lh=now;e.hp--;
+  if(e.feels&&!e.feels(hit))continue;if(now-e.lh<300)continue;e.lh=now;e.hp--;
   if(e.hp>0){const y=e.y+e.cy;boom(e.x+R2(-e.r,e.r)*.5,y+R2(-8,8),e.z+R2(-e.r,e.r)*.5,e.type==='robot'?.9:.5);hitStop=Math.max(hitStop,.05);
    if(e.type==='robot'){hint('守護機器人　耐久 '+e.hp+' / 12',1.8);
     if(e.hp<=8&&e.aL.visible){e.aL.visible=false;boom(e.x-19,50,e.z,1.2);for(let i=0;i<14;i++)spawnRock(e.x-19,R2(30,58),e.z,R2(-30,30),R2(10,40),R2(-30,30),'#6b7686');announce('機器人的手臂掉了！')}
     if(e.hp<=4&&e.aR.visible){e.aR.visible=false;boom(e.x+19,50,e.z,1.2);for(let i=0;i<14;i++)spawnRock(e.x+19,R2(30,58),e.z,R2(-30,30),R2(10,40),R2(-30,30),'#6b7686');announce('另一隻手也掉了！')}}
-   continue}
-  kills++;killsBy[e.type]=(killsBy[e.type]||0)+1;MODE.onKill(e);
+   if(e.hurt)e.hurt(e);continue}
+  kills++;killsBy[e.type]=(killsBy[e.type]||0)+1;MODE.onKill(e);if(e.fell){e.fell(e);continue}
   if(e.type==='robot'){e.dying=2.8;announce('機器人失控了！');const rx=e.x,rz=e.z;
    playCine(4.6,(u,c,L)=>{const k=Math.min(2,Math.floor(u*3.3)),a=[.6,2.6,4.6][k]+u*.5,rad=[120,95,155][k];c.position.set(rx+Math.sin(a)*rad,[18,78,42][k],rz+Math.cos(a)*rad);L.set(rx,42,rz)});continue}
   if(e.type==='heli'||e.type==='jet'){e.fall=true;e.vy=8;boom(e.x,e.y,e.z,.8);continue}
@@ -3995,11 +4019,11 @@ const FREE_CFG={
   dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20},
   jiji:{size:'small',secs:8},xiluo:{size:'small',secs:10},gaomei:{size:'small',secs:8},tcsta:{size:'small',secs:12},round:{size:'large',secs:14},green:{size:'small',secs:12},ropeway:{size:'small',secs:12},nmns:{size:'large',secs:16},opera:{size:'large',secs:18},sky7:{size:'large',secs:22}},
  lmDps:{1:6,2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
- dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,
+ dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,blown:2,rex:40,
   // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
   //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
   wave:2,edge:4, stone:2,quake:2,wall:4, surf:.5,wake:2,wedge:.5,smash:6, shard:4,flower:8},
- tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3,pearl:0},
+ tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3,pearl:0,blown:1,rex:1},
  // other: a hit no move owns (falling debris, explosions); not in the spec.
  // bomb / crash / blast: event explosions (EVENTS): a jet's bomb, a downed helicopter or jet, an oil tank going up (breaks any tank)
  cd:{slap:.8,jump:1.5,slide:1.4,laser:.8},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
@@ -4082,7 +4106,23 @@ const FREE_CFG={
    {id:'pearl',kind:'pearls',on:'kind:boba',n:6,speed:62,life:2.2,hits:1,r:9},       // 珍奶店: n pearls roll off; each breaks into `hits` buildings of toughness 1 (one shop: 1-9 houses down, arch/f2)
    {id:'row',kind:'domino',on:'kind:brick',delay:.14},                              // 紅磚街屋: the houses on both sides go down after it, and so on to the end of the terrace
    {id:'grain',kind:'spill',on:'kind:silo',n:90,cols:['#e6c35a','#d9b244','#f0d27a']},   // 穀倉: grain pours out
-   {id:'paint',kind:'confetti',on:'kind:rainbow',n:46}]}}
+   {id:'paint',kind:'confetti',on:'kind:rainbow',n:46},
+   // the four moments of the stage, each once, when its landmark falls: the engine shed, the station (the south gate), the museum, the tower
+   // 蒸汽火車: engine + 4 coaches down the railway at speed; the first from the shed, then one every `every` s. stop: s at the terminus by the lake, then it backs up to the city; brake: how a car that lost its engine slows down; rest: s the chip still counts those
+   {id:'train',chip:{name:'蒸汽火車',unit:['火車','節']},kind:'train',name:'蒸汽火車來了！',good:true,on:'lm:round',every:270,speed:26,stop:4,brake:9,rest:40,head:80000,bounty:40000,
+    shot:[{of:'it',t:1.1,a:[.3,.5],r:[58,48],h:[15,15],y:[13,12],slow:1},{of:'it',t:1.4,a:[.95,1.9],r:[56,70],h:[20,26],y:[11,9],slow:1},{of:'it',t:1.1,a:[2.5,2.75],r:[80,150],h:[34,70],y:[12,2],slow:1}]},
+   {id:'gate',kind:'view',on:'lm:tcsta',shot:[{of:'sky7',t:3.4,pos:[[-40,26,125],[-17,15,34],[-7,24,-30],[0,64,-88],[-6,92,-138]],y:[40,42,50,62,66],slow:1}]},
+   // 恐龍出沒: once. hits it takes (12 like the guardian robot), dur: s it walks about, home: s it has to get back, rest: s it looks round after a house, area: how far from home it goes, r: its tread
+   {id:'rex',chip:{name:'恐龍出沒',txt:'正在踩房子',out:'回去睡覺'},kind:'rex',name:'恐龍醒了！',on:'lm:nmns',hits:12,bounty:300000,dur:90,home:30,speed:21,rest:1.8,area:260,r:10,
+    shot:[{of:'it',fwd:18,t:1.4,a:[-1,-.75],r:[52,42],h:[17,15],y:[12,13],slow:1},{of:'it',t:1.1,a:[-.85,-.6],r:[90,96],h:[36,40],y:[14,26],slow:1},{of:'it',t:1.4,a:[-.42,-.25],r:[104,94],h:[38,34],y:[30,33],slow:1}]},
+   {id:'last2',kind:'fireworks',on:'lm:sky7',wait:2.1,gap:.09,n:34,shot:[{t:1.2,a:[.75,.6],r:[235,220],h:[34,40],y:[84,74],slow:1},{t:1.3,a:[1.5,1.25],r:[235,215],h:[58,70],y:[84,60],slow:1},{t:2.3,a:[.6,.05],r:[225,280],h:[86,112],y:[52,84],slow:.9}]},
+   // 高美大風: s of wind from the sea; buildings in area [u0, v0, u1, v1] take mult x damage, felled ones fly (vx, vy) and hit what they land on (radius r), chain times in a row
+   {id:'gust',chip:{name:'高美大風',txt:'海線建築　傷害 ×3'},kind:'gust',name:'高美大風來了！',first:{t:150},every:330,dur:50,mult:3,area:[0,0,9.5,14.5],chain:3,vx:56,vy:27,r:12},
+   // 羊群下山: n sheep run from 清境 to 日月潭 and graze there until dur s are over
+   {id:'sheep',chip:{name:'羊群下山',unit:['羊','隻'],out:'回家中'},kind:'sheep',name:'羊群下山！',good:true,first:{t:270},every:330,n:30,speed:27,dur:55,bounty:3000},
+   // 台74 大塞車: n cars on the standing ring road nearest the penguin for dur s
+   {id:'jam',chip:{name:'台74 大塞車',unit:['車子','台'],out:'散去中'},kind:'jam',name:'台74 大塞車！',first:{pct:12},every:330,n:40,dur:45,bounty:2500}
+]}}
 };
 {const q=+new URLSearchParams(location.search).get('fishmul');if(q>0)FREE_CFG.fishMul=q}
 /* ---------- free mode: state, skills and the window.FREE contract ---------- */
@@ -4157,9 +4197,10 @@ const fmBoost=k=>{const u=FREE_CFG.passiveUp[k];return u?1+u.step*FS[u.by]:1};
 const fmPassive=(id,k,lv=FS[id])=>{const v=FREE_CFG.passive[id][k][lv];return k==='every'?v/fmBoost(k):v*fmBoost(k)};   // number k of passive id (at the level it has), boosters included
 function fmDmg(h,b){const c=FREE_CFG,ps=h&&c.passive[h.a],k=h?h.p||h.a:'other',pen=t=>{const g=t+1-(b.prop?0:b.tough);return g>=0?1:Math.pow(c.penBase,-g)};
  if(h&&h.max&&b.tough>h.max)return 0;   // a hit that only soft buildings feel
- if(ps)return fmPassive(h.a,'dmg')*(h.k||1)*(h.pierce?1:pen(ps.tier));
+ const g=b.gust||1;   // 高美大風
+ if(ps)return fmPassive(h.a,'dmg')*(h.k||1)*(h.pierce?1:pen(ps.tier))*g;
  const lv=h&&c.moveStep[h.a]!==undefined?Math.max(0,FS[mvSk(h.a)]-1):0;
- return ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*pen(c.tierOf[k]??c.tierOf[h.a])}
+ return g*ST.damage*c.dmg[k]*(1+c.dmgStep*lv)*Math.pow(c.powStep,FS.power-1)*pen(c.tierOf[k]??c.tierOf[h.a])}
 // structure class of b (FREE_CFG STRUCTURE) and the HP of each of its voxels on layer y: hpBase^(tough-1), the ground layer x its class's `ground`
 const fmStruct=b=>FREE_CFG.struct[FREE_CFG.structOf[b.kind]||'normal'];
 // landmark durability (FREE_CFG LANDMARKS): a damage pool; one hit event takes its damage once (a two-block landmark is reached from both blocks)
@@ -4186,7 +4227,7 @@ const FREE_RULES=Object.assign({},MODE_BASE,{
  dmg:fmDmg,voxHP:fmVoxHP,onHit:fmOnHit,footing:b=>1-fmStruct(b).fall,   // every building is breakable: sturdier ones have more HP per voxel
  lmHP:fmLmHP,lmDmg:fmLmDmg,lmPool:true,
  onVox:fmVox,stubFalls:true,onTopple:fmTopple,onFreeze:fmFrost,   // pay per voxel; a building emptied or reduced to a stub counts as toppled
- onKill:e=>fmOnKill(e),onBlast:(cx,cy,cz,r,pow)=>fmOnBlast(cx,cy,cz,r,pow),   // event bounties; tuna boats and scooters (free events)
+ onKill:e=>fmOnKill(e),onBlast:(cx,cy,cz,r,pow)=>fmOnBlast(cx,cy,cz,r,pow),targetAt:(x,y,z,pad)=>fmTargetAt(x,y,z,pad),   // event bounties; tuna boats and scooters (free events)
  leave(){fieldM.visible=false;fmHitReset();fmEvReset(false)},
  tick(dt,rdt,now){fmHitTick(dt,rdt);fmEvents(dt,now)},guide:fmGuide,mood:()=>FREE.stage.total?(1-FREE.stage.left/FREE.stage.total)*.6:0,night:()=>FE.night?FE.night.d.dark:0,musLv:()=>FM.musLv,
  mapStat:(left,tot)=>'剩 '+left.toLocaleString()+' / '+tot.toLocaleString()+' 棟',mapHard:true,mapLmDown:true,mapMarks:(g,X)=>fmMapMarks(g,X)});   // map: buildings left, legend for the sturdier (red) plots
@@ -4201,7 +4242,7 @@ function fishFor(b,inc=FS.income){return b.total*fmPerVox(b,inc)}
 // killChunk calls this (FREE_RULES.onVox) for every destroyed voxel in free mode. b.skip = voxels already paid before a reload (they pay nothing now).
 // No DOM and no allocation here: the fish go into FM.acc and are banked by fmFlush at most every flushMs.
 const fmHot=[];
-function fmVox(b){if(b.total-b.alive<=(b.skip|0))return;let v=fmPerVox(b);if(v<=0)return;if(b.lit)v=fmLitVox(v,b);FM.acc+=v;if(!b.fp){b.fp=0;fmHot.push(b)}b.fp+=v}
+function fmVox(b){if(b.total-b.alive<=(b.skip|0))return;let v=fmPerVox(b);if(v<=0)return;if(b.lit)v=fmLitVox(v,b);FM.acc+=v;if(FE.payId)FE.paid[FE.payId]=(FE.paid[FE.payId]||0)+v;if(!b.fp){b.fp=0;fmHot.push(b)}b.fp+=v}
 function fmTopple(b){if(b.prop)return;b.popBig=performance.now();FREE.stage.left=Math.max(0,FREE.stage.left-1);FM.dirty=true;
  if(b.lm){const f=fmBounty(b);if(f>0){FM.acc+=f;const y=Math.min(b.h*C,90)+18;fishBurst(b.cx,y,b.cz,f);wPop('lm',b.cx,y,b.cz,f,'big')}}
  if(FREE.stage.left===0&&!FM.clearing){FM.clearing=true;FM.clearT=2.5}
@@ -4407,7 +4448,8 @@ function fmGuide(now,dt){
  their bounty rides on the enemy as e.bty and FREE_RULES.onKill pays it); tuna boats, churning ponds, night-market lanterns and scooters are
  this module's own pooled meshes, hit through FREE_RULES.onBlast. Every payout goes through fmLump (FE.paid: fish per entry id). */
 const BOAT_S=1.5;   // tuna boats are modelled 19 long and drawn x1.5 (they must read next to a giant penguin)
-const FE={t:0,chk:0,last:-1e9,tok:0,list:[],st:{},paid:{},boats:null,boatD:null,pond:null,pondFx:null,night:null,lant:null,litId:'',sc:null,scD:null,segs:null,pearl:null,run:{},chipT:0};
+const FE={t:0,chk:0,last:-1e9,tok:0,list:[],st:{},paid:{},boats:null,boatD:null,pond:null,pondFx:null,night:null,lant:null,litId:'',sc:null,scD:null,segs:null,pearl:null,run:{},chipT:0,
+ gust:null,gustM:null,mill:null,train:null,jam:null,jamM:null,flock:null,flockM:null,rex:null,rexM:null,star:null,payId:''};   // star: what a running shot follows; payId: voxels broken right now count as this event's fish
 const GLn=k=>-HALF+k*BS;   // world coordinate of road line / crossing k
 function fmLump(id,x,y,z,f,key){f=Math.round(f*FREE_CFG.fishMul);if(f<=0)return;FM.acc+=f;FE.paid[id]=(FE.paid[id]||0)+f;fishBurst(x,y,z,f);wPop(key||id,x,y,z,f,'big')}
 // entering a stage / leaving free mode: no event running, every pooled mesh hidden, the sky back to day
@@ -4416,25 +4458,28 @@ function fmEvReset(on){FE.tok++;FE.t=0;FE.chk=0;FE.last=-1e9;FE.st={};FE.paid={}
  FE.pond=null;if(FE.pondFx){for(const m of FE.pondFx.disc)m.visible=m.userData.r.visible=false;FE.pondFx.im.count=0;for(const f of FE.pondFx.f)f.t=9}
  fmNightEnd();nightK=0;   // the sky blend is updateMood's; leaving at night must not carry the night into the next mode
  if(FE.pearl){FE.pearl.l.length=0;FE.pearl.im.count=0}
+ FE.star=null;fmF2Reset();
  FE.sc=null;FE.scEv=null;FE.segs=null;if(FE.scD){FE.scD.st.fill(0);for(const m of FE.scD.ms)m.count=0}}
 const fmEvSt=d=>FE.st[d.id]||(FE.st[d.id]={n:0,due:undefined});
-function fmEvStart(d,b){const s=fmEvSt(d);if(FEK[d.kind](d,s.n,b)===false)return;s.n++;if(d.name)FE.last=FE.t;   // the gap keeps banners apart
- if(d.shot&&b)playShot(b,d.shot);if(d.name)alertMsg(d.name,!!d.good);
+function fmEvStart(d,b){const s=fmEvSt(d),it=FEK[d.kind](d,s.n,b);if(it===false)return;s.n++;if(d.on&&d.every)s.due=FE.t+d.every;if(d.name)FE.last=FE.t;   // the gap keeps banners apart
+ if(d.shot&&b){FE.star=it&&it.move?it:null;playShot(b,d.shot,it)}if(d.name)alertMsg(d.name,!!d.good);
  if(d.chip){const r=FE.run[d.id];if(!r||r.end)FE.run[d.id]={d,t0:FE.t,p0:FE.paid[d.id]||0,dur:0,seen:false,end:0,got:''}}}   // a wave on top of a running one shares its chip
 function fmEvSched(){const E=FREE_CFG.events,pc=pctNow();
- for(const d of FE.list){if(d.on)continue;const s=fmEvSt(d);
+ for(const d of FE.list){if(d.on&&!d.every)continue;const s=fmEvSt(d);
+  if(d.on&&s.due===undefined){const b=LM[d.on.slice(3)];if(b&&b.counted)s.due=FE.t+d.every;continue}   // set off by a landmark that fell before the game was reloaded: carry on
   if(s.due===undefined){const f=d.first||{};if((f.toppled===undefined||toppled>=f.toppled)&&(f.pct===undefined||pc>=f.pct)&&(f.t===undefined||FE.t>=f.t))s.due=FE.t;else continue}
   if(FE.t<s.due||FE.t<E.warm||FE.t-FE.last<E.gap||(FEB[d.kind]&&FEB[d.kind]()))continue;
   s.due=d.every?FE.t+d.every:Infinity;fmEvStart(d);return}}   // at most one start per check
-function fmEvTopple(b){if(!FREE_CFG.events.on)return;
+function fmEvTopple(b){if(b.gust&&FE.gust)fmBlow(b);if(!FREE_CFG.events.on)return;
  const hit=FE.list.filter(d=>{const o=d.on;return o&&(o==='lm'?!!b.lm:o==='lm:'+b.lm||o==='kind:'+b.kind)}),shot=hit.find(d=>d.shot);
  if(shot)fmEvStart(shot,b);   // the shot first; whatever else this sets off (a tank wave and its siren) waits until it is over
  for(const d of hit)if(d!==shot)whenCineDone(()=>fmEvStart(d,b))}
 function fmEvents(dt,now){if(!started||P.intro>0)return;
- fmPearls(dt);
- if(cine){updateEnemies(dt,now);return}   // the event clocks stand still during a shot: nobody loses time to it
+ fmPearls(dt);fmMills(dt);
+ if(cine){updateEnemies(dt,now);if(FE.star)FE.star.move(dt,now);return}   // the event clocks stand still during a shot: nobody loses time to it
+ FE.star=null;
  if(FREE_CFG.events.on){FE.t+=dt;if((FE.chk-=dt)<=0){FE.chk=.5;fmEvSched()}}
- updateEnemies(dt,now);fmBoats(dt,now);fmPonds(dt);fmNight(dt);fmScoot(dt);
+ updateEnemies(dt,now);fmBoats(dt,now);fmPonds(dt);fmNight(dt);fmScoot(dt);fmGust(dt);fmTrain(dt);fmJam(dt);fmFlock(dt,now);fmRex(dt,now);
  if((FE.chipT-=dt)<=0){FE.chipT=.1;fmChips()}}
 // enemies: n of type on a ring of radius rad round the penguin, ground units only on dry land (pulled in toward the penguin, else skipped); at most cap alive
 function fmRing(type,n,rad,o){let alive=0;for(const e of enemies)if(!e.dead)alive++;n=Math.min(n,FREE_CFG.events.cap-alive);if(n<=0)return 0;
@@ -4447,7 +4492,11 @@ function fmRing(type,n,rad,o){let alive=0;for(const e of enemies)if(!e.dead)aliv
 // there. fmChips (10x a second) turns every run into {id, icon, name, text, k (0-1 of its time left), st} for FREEUI.events
 const JET_WAIT=1.5,JET_GAP=8,JET_FLY=5;   // first pass after WAIT, one every GAP, each crosses the map in ~FLY s
 const enemySt=d=>{let n=0,L=-99;for(const e of enemies)if(!e.dead&&!e.fall&&e.evid===d.id){n++;L=Math.max(L,e.life-e.t)}return n?[n,L]:null};
-const FES={police:enemySt,news:enemySt,tank:enemySt,
+const FES={police:enemySt,news:enemySt,tank:enemySt,rex:enemySt,
+ gust:d=>FE.gust?[1,d.dur-FE.gust.t]:null,
+ train(d){const E=FE.train;if(!E||!E.on)return null;const n=E.cars.filter(q=>q.up).length,e=E.cars[0];return n&&(e.up||E.still<d.rest)?[n,e.up?(E.dir>0?(2*RAILT.len-e.s)/d.speed+E.wait:e.s/d.speed)+2:d.rest-E.still]:null},
+ jam(d){const E=FE.jam;if(!E)return null;const n=E.cars.filter(c=>c.st<3).length;return n?[n,d.dur-E.t]:null},
+ sheep(d){const E=FE.flock;if(!E)return null;const n=E.l.filter(q=>q.st===1||q.st===2).length;return n?[n,d.dur-E.t]:null},
  jet(d,t){const L=JET_WAIT+JET_GAP*(d.passes-1)+JET_FLY-t;return L>0?[d.passes-clamp(Math.floor((t-JET_WAIT)/JET_GAP),0,d.passes-1),L]:null},
  tuna(d){let n=0,L=-99;for(const b of FE.boats)if(b.on&&b.st!=='sink'){n++;L=Math.max(L,b.st==='in'?d.sail-b.t+d.stay:b.st==='moor'?d.stay-b.t:b.st==='turn'?-b.t:-3-b.t)}return n?[n,L]:null},
  pond(d){const E=FE.pond;if(!E)return null;let n=0;for(const q of E.list)if(!q.done)n++;return n?[n,d.dur-E.t]:null},
@@ -4464,8 +4513,10 @@ function fmChips(){const c=FREE_CFG.events.chips,out=[];
   if(r.end){if(FE.t>=r.end){delete FE.run[id];continue}o.st='end';o.text=r.got}
   out.push(o)}
  FU('events',out)}
-const FEB={tuna:()=>!!(FE.boats&&FE.boats.some(b=>b.on)),pond:()=>!!FE.pond,night:()=>!!FE.night,scoot:()=>!!FE.sc};   // busy: the last one still running
-const FEK={
+const FEB={tuna:()=>!!(FE.boats&&FE.boats.some(b=>b.on)),pond:()=>!!FE.pond,night:()=>!!FE.night,scoot:()=>!!FE.sc,
+ gust:()=>!!FE.gust,train:()=>!!(FE.train&&FE.train.on&&!FE.train.still),jam:()=>!!FE.jam,sheep:()=>!!FE.flock,rex:()=>!!FE.rex};   // busy: the last one still running
+const FEK={   // may return what a shot can follow ({cx, cz, yaw, move})
+ gust:d=>fmGustStart(d),train:(d,k,b)=>fmTrainStart(d,b),jam:d=>fmJamStart(d),sheep:d=>fmFlockStart(d),rex:(d,k,b)=>fmRexStart(d,b),
  police(d,k){fmRing('police',Math.min(d.nMax,d.n+d.nStep*k),210,{bty:d.bounty,evid:d.id})},
  news(d){fmRing('heli',d.n,260,{life:40,news:1,bty:d.bounty,evid:d.id})},
  tank(d){const tok=FE.tok;after(3,()=>{if(tok===FE.tok)fmRing('tank',d.n,240,{bty:d.bounty,evid:d.id})})},
@@ -4476,7 +4527,7 @@ const FEK={
  tuna(d,k){return fmTunaIn(d,Math.min(d.nMax,d.n+(k&1)))},
  pond(d){return fmPondStart(d)},
  night(d){return fmNightStart(d)},
- scoot(d){return fmScootStart(d)},
+ scoot(d){return fmScootStart(d)},view:NOP,   // nothing but its shot
  pearls(d,k,b){fmPearlsOut(d,b)},
  domino(d,k,b){const tok=FE.tok;for(const t of B)if(t.kind===b.kind&&!t.counted&&Math.abs(t.cz-b.cz)<2&&Math.abs(t.cx-b.cx)<b.w*C+2)after(d.delay,()=>{if(tok===FE.tok)toppleAll(t,Math.sign(t.cx-b.cx),0)})},
  spill(d,k,b){for(let i=0;i<d.n;i++){const a=MR()*6.28,v=R2(8,34);spawnRock(b.cx+R2(-6,6),R2(4,b.h*C*.8),b.cz+R2(-6,6),Math.sin(a)*v,R2(0,16),Math.cos(a)*v,d.cols[i%d.cols.length])}},
@@ -4493,6 +4544,178 @@ function fmPearls(dt){const E=FE.pearl;if(!E)return;const L=E.l;let n=0;
    if(--q.hits<=0)q.t=Math.min(q.t,.25);else{const a=Math.atan2(q.dx,q.dz)+R2(.9,2.2)*(MR()<.5?-1:1);q.dx=Math.sin(a);q.dz=Math.cos(a);q.vy=16}}}
  for(const q of L){EUL.set(q.dz*q.r,0,-q.dx*q.r);Q.setFromEuler(EUL);const k=Math.min(1,q.t*4)*1.15;V.set(q.x,q.y,q.z);for(const [a,b,c] of [[6,4,4],[4,6,4],[4,4,6]]){V2.set(a*k,b*k,c*k);M4.compose(V,Q,V2);E.im.setMatrixAt(n++,M4)}}
  E.im.count=n;E.im.instanceMatrix.needsUpdate=true}
+/* ---------- free mode: 中部's events ----------
+ Entries of the same table. Each keeps its own state: FE.gust (高美大風), FE.train (蒸汽火車), FE.jam (台74 大塞車), FE.flock (羊群下山), FE.rex (恐龍出沒).
+ What moves by itself is written as {cx, cz, yaw}, so a shot can follow it (playShot, of: 'it') */
+// a voxel model (fn(x, y, z) -> colour or null, size [w, h, d]) as one mesh geometry: only the faces that show. s: size of a voxel; piv: the model point at the origin
+const VOXF=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function voxGeo(fn,[w,h,d],s,piv){const bx=new T.BoxGeometry(1,1,1).attributes,bp=bx.position.array,bn=bx.normal.array,p=[],n=[],c=[],ix=[];let v=0;
+ for(let y=0;y<h;y++)for(let z=0;z<d;z++)for(let x=0;x<w;x++){const col=fn(x,y,z);if(!col)continue;COL.set(col);
+  VOXF.forEach(([a,b,e],f)=>{const X=x+a,Y=y+b,Z=z+e;if(X>=0&&X<w&&Y>=0&&Y<h&&Z>=0&&Z<d&&fn(X,Y,Z))return;
+   for(let k=f*4;k<f*4+4;k++){p.push((x+.5+bp[k*3]-piv[0])*s,(y+.5+bp[k*3+1]-piv[1])*s,(z+.5+bp[k*3+2]-piv[2])*s);n.push(bn[k*3],bn[k*3+1],bn[k*3+2]);c.push(COL.r,COL.g,COL.b)}
+   ix.push(v,v+2,v+1,v+2,v+3,v+1);v+=4})}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g}
+const voxMat=new T.MeshLambertMaterial({vertexColors:true});
+const voxModel=(g,geo)=>{const m=new T.Mesh(geo,voxMat);m.castShadow=true;g.add(m);return m};
+const voxPool=(geo,mat,n,col)=>{const m=new T.InstancedMesh(geo,mat,n);if(col)m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=!mat.transparent;m.count=0;scene.add(m);return m};
+// a way over the map (points in blocks from its north-west corner) by distance: at(s) -> {x, z, yaw}; near(x, z) -> the s closest to a place
+function trackOf(W){const p=W.map(([u,v])=>[f2X(u),f2X(v)]),L=[0];for(let k=1;k<p.length;k++)L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
+ const len=L[L.length-1],at=s=>{let k=1;while(k<L.length-1&&s>L[k])k++;const [ax,az]=p[k-1],[bx,bz]=p[k],u=(s-L[k-1])/(L[k]-L[k-1]);return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,yaw:Math.atan2(bx-ax,bz-az)}};
+ return {len,at,near(x,z){let m=0,bd=1e9;for(let s=0;s<=len;s+=4){const q=at(s),d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;m=s}}return m}}}
+const RAILT=trackOf(F2_RAIL),FLOCKT=trackOf(F2_PASS[1]);
+const evNear=(x,z,r)=>Math.hypot(P.x-x,P.z-z)<r;   // close enough to be heard
+/* 高美大風: for dur s every building of d.area gets b.gust = d.mult (fmDmg takes it x that); one that is felled meanwhile is picked up, flies east and
+ breaks into what it lands on, at most d.chain times in a row. White streaks show the wind */
+function fmGustStart(d){const [u0,v0,u1,v1]=d.area,A=[f2X(u0),f2X(v0),f2X(u1),f2X(v1)];let n=0;
+ for(const b of B)if(!b.prop&&!b.lm&&!b.counted&&!/wall$/.test(b.kind)&&b.cx>A[0]&&b.cx<A[2]&&b.cz>A[1]&&b.cz<A[3]){b.gust=d.mult;n++}
+ if(!n)return false;if(!FE.gustM){FE.gustM=voxPool(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false}),56);FE.gustS=Array.from({length:56},()=>({x:0,y:-99,z:0,l:0,v:0}))}
+ for(const q of FE.gustS)q.y=-99;FE.gust={d,t:0,A,deep:0,snd:0}}
+function fmGustEnd(){if(FE.gust)for(const b of B)b.gust=0;FE.gust=null;if(FE.gustM)FE.gustM.count=0}
+function fmGust(dt){const E=FE.gust;if(!E)return;E.t+=dt;if(E.t>=E.d.dur)return fmGustEnd();
+ const A=E.A,cx=clamp(P.x,A[0],A[2]),cz=clamp(P.z,A[1],A[3]);let n=0;
+ for(const q of FE.gustS){q.x+=q.v*dt;if(q.y<0||q.x>cx+190||q.x>A[2]+40){q.x=cx-R2(120,200);q.z=cz+R2(-170,170);q.y=R2(8,70);q.l=R2(12,34);q.v=R2(150,230)}
+  V.set(q.x,q.y,q.z);V2.set(q.l,1,1);M4.compose(V,Q.identity(),V2);FE.gustM.setMatrixAt(n++,M4)}
+ FE.gustM.count=n;FE.gustM.instanceMatrix.needsUpdate=true;
+ for(const y of bodies)if(y.b&&y.b.gust&&y.b.blown&&!y.blown){y.blown=true;y.mode='drop';y.hold=0;y.vx=E.d.vx;y.vz=0;y.vy=E.d.vy;y.ax=0;y.az=-1;y.w=1.6;y.thMax=9}   // the falling building itself takes off
+ if((E.snd-=dt)<=0){E.snd=1;if(P.x<A[2]+60)crashSnd(.14,520,1.3)}}
+function fmBlow(b){const E=FE.gust,d=E.d,k=E.deep,tok=FE.tok;if(k>=d.chain)return;b.blown=true;const T2=2*d.vy/G;
+ for(let i=0;i<8;i++)spawnIce(b.cx+R2(-6,6),R2(4,14),b.cz+R2(-6,6),R2(60,120),R2(4,26),R2(-10,10),1.2,.9,20,'#eef6fb');
+ after(T2,()=>{if(tok!==FE.tok)return;if(FE.gust)FE.gust.deep=k+1;destroySphere(b.cx+d.vx*T2,5,b.cz,d.r,40,1,0,1,false,Object.assign(hitOf('blown'),{max:2}));if(FE.gust)FE.gust.deep=0})}
+// the rotors of 高美濕地風車 turn all the time, wildly in the wind: the blades are voxels of the landmark, only drawn turned about their hub
+function fmMills(dt){const b=LM.gaomei;if(!b||b.dead)return;let R=FE.mill;
+ if(!R||R.b!==b){R=FE.mill={b,a:0,v:.5,q:[]};for(let id=b.id0;id<b.id0+b.total;id++){const [x,y,z]=lmLocal(b,id);if(x!==3||y<8)continue;const k=millOf(x,y,z),[c,h]=F2_MILL[k];if(Math.hypot(z-c,y-h)>1.6)R.q.push([id,(h-y)*C,(c-z)*C,k])}}
+ R.v+=((FE.gust?7:.5)-R.v)*Math.min(1,dt*.8);R.a+=R.v*dt;
+ for(const [id,dy,dz,k] of R.q){if(!chAlive[id])continue;const a=R.a+k*.7,c=Math.cos(a),s=Math.sin(a),m=chM[id],i=chI[id],d=dirty[m];
+  Q.set(Math.sin(a/2),0,0,Math.cos(a/2));V.set(chPos[id*3],chPos[id*3+1]+dy-(dy*c-dz*s),chPos[id*3+2]+dz-(dy*s+dz*c));M4.compose(V,Q,ONE);bMesh[m].setMatrixAt(i,M4);if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}}
+/* 蒸汽火車: an engine and four coaches run down the railway to the lake, stop there and back up into the city, where the track ends under the viaduct. The first one bursts
+ out of the engine shed. A car behind a broken one has nothing to pull it (free): it rolls to a stop and stays until it is hit, picked up on the way back, or the next train is due */
+const CARL=[18*1.6,15*1.6,1.6];   // length of the engine, of a coach, the gap
+function fmTrainMesh(){const mk=(fn,wdh)=>{const g=new T.Group();voxModel(g,voxGeo(fn,wdh,1.6,[3.5,0,wdh[2]/2]));g.visible=false;scene.add(g);return g};
+ return FE.train={on:false,cars:[mk(F2M.loco,[7,13,18]),...['#b5533a','#3f7d5a','#b5533a','#2f5f86'].map(c=>mk(F2M.coach(c),[7,8,15]))].map((g,i)=>({g,i,L:CARL[i?1:0],up:false,s:0,v:0,cx:0,cz:0,yaw:0,move:fmTrain}))}}
+function fmTrainStart(d,b){const E=FE.train||fmTrainMesh();let s0=0;if(b){s0=RAILT.near(b.cx,b.cz);const m=RAILT.near(P.x,P.z),w=RAILT.at(m);if(evNear(w.x,w.z,44)&&m>s0-44&&m<s0+90)s0=m+44}   // out of the dust on the far side of a penguin that stands in the way
+ let s=s0+(b?8:0);E.on=true;E.d=d;E.s0=s0;E.dir=1;E.wait=d.stop;E.puff=E.chug=E.still=E.t=0;E.last=-9;
+ for(const q of E.cars){if(q.i)s-=(E.cars[q.i-1].L+q.L)/2+CARL[2];Object.assign(q,{up:true,home:false,free:false,s,v:d.speed});fmTrainPut(q)}
+ const q=E.cars[0];for(let k=0;k<26;k++)smoke(q.cx+R2(-9,9),R2(2,16),q.cz+R2(-9,9),R2(1.6,3.2),MR()<.5?'#e9e9ec':'#cbb79a');
+ tone(740,740,.5,'square',.05);tone(932,932,.5,'square',.04);after(.65,()=>{tone(740,740,.9,'square',.05);tone(932,932,.9,'square',.04)});return q}
+function fmTrainPut(q){const E=FE.train,a=RAILT.at(q.s+q.L*.34),c=RAILT.at(q.s-q.L*.34);q.cx=(a.x+c.x)/2;q.cz=(a.z+c.z)/2;q.yaw=Math.atan2(a.x-c.x,a.z-c.z);q.g.visible=q.up&&q.s-q.L*.3>E.s0;q.g.position.set(q.cx,.2,q.cz);q.g.rotation.y=q.yaw}
+function fmTrain(dt){const E=FE.train;if(!E||!E.on)return;const d=E.d,e=E.cars[0],END=RAILT.len-e.L/2-2;E.t+=dt;let any=false,last=null;
+ // the engine sets the pace: out to the terminus, a stop there, back to the city, in under the viaduct
+ if(e.up){if(E.dir>0){e.v=Math.min(d.speed,3+(END-e.s)*1.1);if(e.s>=END-.5){e.v=0;if((E.wait-=dt)<=0){E.dir=-1;E.s0=0;tone(740,740,.35,'square',.05);tone(932,932,.35,'square',.04)}}}else e.v=Math.max(-d.speed,e.v-dt*14)}
+ for(const q of E.cars){if(!q.up)continue;any=true;
+  if(q.i){q.free=!(e.up&&last&&!last.free&&last.s-q.s<=(last.L+q.L)/2+CARL[2]+1);q.v=q.free?Math.max(0,q.v-d.brake*dt):e.v}   // coupled: right behind a car that hangs on the engine. Backing up, it picks loose cars up again
+  q.s+=q.v*dt;last=q;fmTrainPut(q);if(!cine&&q.g.visible&&!P.air&&carHit(q,P.x,P.z,12*PS)){fmTrainBreak(q);continue}   // it runs into the penguin
+  if(E.dir<0&&q.s+q.L/2<0){q.up=false;q.home=true;q.g.visible=false}}
+ E.on=any;if(!e.up){if(!e.home)E.still+=dt;return}
+ if((E.puff-=dt)<=0){E.puff=e.v?.09:.2;const x=e.cx+Math.sin(e.yaw)*9,z=e.cz+Math.cos(e.yaw)*9;smoke(x,21,z,R2(1,1.9),MR()<.6?'#f1f1f3':'#c9ced6');if(MR()<.4)spawnDust(e.cx+R2(-7,7),1,e.cz+R2(-7,7),.8)}
+ if((E.chug-=dt)<=0&&e.v){E.chug=.26;if(evNear(e.cx,e.cz,230))crashSnd(.07,1500,.12)}}
+const carHit=(q,x,z,r)=>{const ax=Math.sin(q.yaw),az=Math.cos(q.yaw),u=clamp((x-q.cx)*ax+(z-q.cz)*az,-q.L/2,q.L/2);return Math.hypot(x-q.cx-ax*u,z-q.cz-az*u)<r+5.6};
+function fmTrainHit(cx,cy,cz,r){const E=FE.train;if(!E||!E.on||cy-r>20||E.t-E.last<.25)return;let n=null,m=1e9;for(const q of E.cars)if(q.up&&q.g.visible&&carHit(q,cx,cz,r)){const D=Math.hypot(q.cx-cx,q.cz-cz);if(D<m){m=D;n=q}}if(n){E.last=E.t;fmTrainBreak(n)}}   // one car at a time
+function fmTrainBreak(q){const d=FE.train.d,C2=q.i?['#b5533a','#f4f1ea','#59606c','#ffe9a8']:['#20262e','#d8433b','#3a424e','#c9a227'];q.up=false;q.g.visible=false;
+ boom(q.cx,8,q.cz,q.i?1.1:1.8);ring(q.cx,q.cz,q.i?50:90,.6,0xffffff,.8);
+ for(let i=0;i<30;i++)spawnRock(q.cx+R2(-6,6),R2(3,14),q.cz+R2(-6,6),Math.sin(q.yaw)*q.v+R2(-34,34),R2(18,52),Math.cos(q.yaw)*q.v+R2(-34,34),C2[i%4]);
+ if(!q.i)for(let i=0;i<24;i++)smoke(q.cx+R2(-7,7),R2(4,22),q.cz+R2(-7,7),R2(1.8,3.6),'#f4f4f6');
+ fmLump(d.id,q.cx,18,q.cz,q.i?d.bounty:d.head,'train'+q.i)}
+/* 台74 大塞車: cars crawl onto the standing stretch of the ring road nearest the penguin and stand there bumper to bumper; one that has no road under it any more
+ comes down. When the time is up they drive on (backwards when the way ahead is gone). State st: 0 coming, 1 standing, 2 leaving, 3 thrown, 4 gone */
+const JAMN=40,JAMY=12.2;
+function fmJamStart(d){const W=B.filter(b=>b.kind==='ringwall'&&!b.counted&&b.alive>0);if(!W.length)return false;
+ const far=b=>Math.hypot(Math.max(b.x0-P.x,0,P.x-b.x0-b.w*C),Math.max(b.z0-P.z,0,P.z-b.z0-b.d*C)),turn=b=>b.d>b.w?1:0,lo=b=>turn(b)?b.z0:b.x0,hi=b=>lo(b)+(turn(b)?b.d:b.w)*C,side=b=>turn(b)?b.x0:b.z0;
+ const p=W.reduce((a,b)=>far(b)<far(a)?b:a),row=W.filter(b=>turn(b)===turn(p)&&side(b)===side(p)),run=[p];let a=lo(p),z=hi(p);
+ while(z-a<d.n/2*9){const t=row.filter(b=>lo(b)===z||hi(b)===a).sort((x,y)=>far(x)-far(y))[0];if(!t)break;run.push(t);a=Math.min(a,lo(t));z=Math.max(z,hi(t))}
+ const m=Math.min(d.n>>1,Math.floor((z-a)/9)),step=(z-a)/m,cols=['#e0544f','#f4f1ea','#3f8fe0','#ffd23f','#59606c','#3bceac','#e8963c'];if(m<4)return false;
+ if(!FE.jamM)FE.jamM=[voxPool(new T.BoxGeometry(3.5,2,7.2).translate(0,1.2,0),new T.MeshLambertMaterial(),JAMN,1),voxPool(new T.BoxGeometry(3.1,1.6,3.8).translate(0,3,-.3),new T.MeshLambertMaterial(),JAMN,1),
+  voxPool(blocksGeo([[0,1.4,0,1.4,3.6,1.4],[0,-1.6,0,1.4,1.4,1.4]]),new T.MeshBasicMaterial({color:0xff4d6d}),6)];
+ const cars=[];for(let j=0;j<m;j++)for(let k=0;k<2;k++){const i=cars.length;cars.push({st:0,q:a+(j+.5)*step+R2(-.7,.7),o:a-9,off:side(p)+(k?8.1:3.9),wait:(m-1-j)*.1+k*.05,x:0,y:JAMY,z:0,vx:0,vy:0,vz:0,rx:0,ry:turn(p)?0:Math.PI/2,rz:0,ar:0,t:0,dir:0});
+  FE.jamM[0].setColorAt(i,COL.set(cols[Math.floor(MR()*7)]));FE.jamM[1].setColorAt(i,COL.set('#dfe9f2'))}
+ for(const M of FE.jamM.slice(0,2))M.instanceColor.needsUpdate=true;
+ FE.jam={d,t:0,ax:turn(p),a,z,run:run.map(b=>[lo(b),hi(b),b]),cars,chk:0,horn:0,mark:Array.from({length:6},()=>({t:9,c:null}))}}
+function fmJamDrop(c,dx,dz,pw){c.st=3;c.t=0;c.vx=dx*pw+R2(-9,9);c.vz=dz*pw+R2(-9,9);c.vy=R2(16,34);c.ar=R2(-7,7);fmLump(FE.jam.d.id,c.x,c.y+8,c.z,FE.jam.d.bounty,'jam')}
+function fmJam(dt){const E=FE.jam;if(!E)return;const d=E.d,M=FE.jamM,end=E.t>=d.dur;E.t+=dt;let n=0,live=0;const chk=(E.chk-=dt)<=0;if(chk)E.chk=.2;
+ const clear=(p,s)=>E.run.every(([a,z,b])=>(s>0?z<=p:a>=p)||(!b.counted&&b.alive>0));
+ for(const c of E.cars){if(c.st===4)continue;live++;
+  if(c.st===0){c.o=Math.min(c.q,E.a-9+95*Math.max(0,E.t-c.wait));if(c.o>=c.q)c.st=1}
+  if(c.st===1&&end){c.dir=clear(c.o,1)?1:clear(c.o,-1)?-1:0;c.st=2;c.t=0}
+  if(c.st===2){c.t+=dt;if(c.dir)c.o+=c.dir*Math.min(80,c.t*40)*dt;if(!c.dir&&c.t>.5||c.o>E.z+4||c.o<E.a-6){c.st=4;smoke(c.x,c.y+2,c.z,1.2,'#d9dde2');continue}}
+  if(c.st<3){if(E.ax){c.x=c.off;c.z=c.o}else{c.z=c.off;c.x=c.o}
+   if(chk&&c.o>E.a+3&&c.o<E.z-3&&toughAt(c.x,JAMY-1.4,c.z)<=0)fmJamDrop(c,0,0,0)}   // nothing under it: down it goes
+  else{c.t+=dt;c.vy-=G*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.rx+=c.ar*dt;c.rz+=c.ar*.7*dt;if(c.y<.4){c.y=.4;if(c.vy<0)c.vy*=-.32;c.vx*=.6;c.vz*=.6;c.ar*=.6}if(c.t>3)c.st=4}}
+ // one slot per car, so colours stay put
+ E.cars.forEach((c,i)=>{if(c.st===4)M4.copy(ZERO);else{EUL.set(c.rx,c.ry,c.rz);Q.setFromEuler(EUL);const k=c.st===3?Math.min(1,(3-c.t)*3):c.o<E.a-1?0:1;V.set(c.x,c.y,c.z);V2.set(k,k,k);M4.compose(V,Q,V2)}M[0].setMatrixAt(i,M4);M[1].setMatrixAt(i,M4)});
+ for(const m of [M[0],M[1]]){m.count=E.cars.length;m.instanceMatrix.needsUpdate=true}
+ const up=E.cars.filter(c=>c.st===1);if((E.horn-=dt)<=0){E.horn=R2(.18,.5);const c=up[Math.floor(MR()*up.length)],k=E.mark.find(q=>q.t>.8);if(c&&k){k.t=0;k.c=c;if(evNear(c.x,c.z,240)){const f=R2(330,520);tone(f,f,.16,'square',.022);tone(f*1.26,f*1.26,.16,'square',.018)}}}
+ n=0;for(const q of E.mark){q.t+=dt;if(q.t>.8||!q.c||q.c.st!==1)continue;V.set(q.c.x,q.c.y+9+Math.sin(q.t/.8*3.14)*3,q.c.z);M4.compose(V,Q.identity(),ONE);M[2].setMatrixAt(n++,M4)}M[2].count=n;M[2].instanceMatrix.needsUpdate=true;
+ if(!live){for(const m of M)m.count=0;FE.jam=null}}
+function fmJamHit(cx,cy,cz,r,pow){const E=FE.jam;if(!E)return;for(const c of E.cars){if(c.st>2||c.o<E.a)continue;const dx=c.x-cx,dy=c.y+1.5-cy,dz=c.z-cz;if(dx*dx+dy*dy+dz*dz>(r+3)**2)continue;const h=Math.hypot(dx,dz)||1;fmJamDrop(c,dx/h,dz/h,pow*.8+12)}}
+/* 羊群下山: a flock runs down the mountain road and grazes by the lake until the time is up. A sheep that is hit bounces off with a bleat and trots away: no sheep is ever hurt.
+ State st: 1 running, 2 grazing, 3 bounced, 4 trotting off, 0 gone */
+const FLOCKN=30;
+function fmFlockStart(d){if(!FE.flockM)FE.flockM=voxPool(voxGeo(F2M.sheep,[5,4,3],2,[2.5,0,1.5]).rotateY(-Math.PI/2),voxMat,FLOCKN);   // the model faces +x: turned to face +z
+ FE.flock={d,t:0,baa:.4,l:Array.from({length:d.n},(_,i)=>({st:1,s:-i*2.6-R2(0,3),lane:R2(-3.6,3.6),v:d.speed*R2(.92,1.08),far:FLOCKT.len-R2(2,58),x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,a:0,ph:MR()*6.28,t:0,k:1}))}}
+function fmBaa(x,z,v=.05){if(!evNear(x,z,260))return;const f=R2(360,520);for(let k=0;k<4;k++)after(k*.075,()=>tone(f*(1-.03*k)*(k&1?.93:1.04),f*(k&1?.9:1),.085,'sawtooth',v*(1-k*.15)))}
+function fmFlock(dt,now){const E=FE.flock;if(!E)return;E.t+=dt;const d=E.d;let live=0;
+ E.l.forEach((q,i)=>{if(q.st===0){FE.flockM.setMatrixAt(i,ZERO);return}live++;let hop=0,tip=0;
+  if(q.st<=2){if(E.t>d.dur+(i%10)*.12){q.st=4;q.t=0;q.vx=Math.sin(q.yaw)*16;q.vz=Math.cos(q.yaw)*16}
+   else{if(q.st===1){q.s+=q.v*dt;if(q.s>=q.far){q.s=q.far;q.st=2;q.yaw+=R2(-1.4,1.4)}}
+    const w=FLOCKT.at(Math.max(0,q.s));q.x=w.x+Math.cos(w.yaw)*q.lane;q.z=w.z-Math.sin(w.yaw)*q.lane;q.y=0;if(q.st===1){q.yaw=angLerp(q.yaw,w.yaw,Math.min(1,dt*6));hop=Math.abs(Math.sin(now*.011+q.ph))*2.4;tip=Math.sin(now*.011*2+q.ph)*.12}else tip=.1+Math.sin(now*.002+q.ph)*.08}}
+  else if(q.st===3){q.t+=dt;q.vy-=G*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=q.w*dt;const f=Math.max(0,fmMtnH(q.x,q.z));
+   if(q.y<=f&&q.vy<0){q.y=f;if(q.vy<-26){q.vy*=-.42;q.vx*=.7;q.vz*=.7;q.w*=.5}else{q.st=4;q.t=0;q.a=0;q.yaw=Math.atan2(q.vx,q.vz);const L=Math.hypot(q.vx,q.vz)||1;q.vx=q.vx/L*24;q.vz=q.vz/L*24}}}
+  else{q.t+=dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.y=Math.max(0,fmMtnH(q.x,q.z));q.yaw=Math.atan2(q.vx,q.vz);hop=Math.abs(Math.sin(now*.013+q.ph))*2.6;q.k=clamp((1.9-q.t)*3,0,1);if(q.t>1.9){q.st=0;FE.flockM.setMatrixAt(i,ZERO);return}}
+  EUL.set(tip+q.a,q.yaw,0,'YXZ');Q.setFromEuler(EUL);EUL.order='XYZ';const k=q.s<0&&q.st===1?0:q.k;V.set(q.x,q.y+hop,q.z);V2.set(k,k,k);M4.compose(V,Q,V2);FE.flockM.setMatrixAt(i,M4)});
+ FE.flockM.count=E.l.length;FE.flockM.instanceMatrix.needsUpdate=true;
+ if((E.baa-=dt)<=0){E.baa=R2(.7,2);const q=E.l[Math.floor(MR()*E.l.length)];if(q.st===1||q.st===2)fmBaa(q.x,q.z,.025)}
+ if(!live){FE.flockM.count=0;FE.flock=null}}
+function fmFlockHit(cx,cy,cz,r){const E=FE.flock;if(!E)return;for(const q of E.l){if(q.st<1||q.st>2||q.s<0)continue;const dx=q.x-cx,dz=q.z-cz,dy=q.y+4-cy;if(dx*dx+dy*dy+dz*dz>(r+4)**2)continue;
+  const h=Math.hypot(dx,dz)||1,p=R2(30,58);q.st=3;q.t=0;q.vx=dx/h*p;q.vz=dz/h*p;q.vy=R2(44,66);q.y=1;q.w=R2(6,11)*(MR()<.5?-1:1);fmBaa(q.x,q.z);for(let k=0;k<3;k++)spawnIce(q.x,5,q.z,R2(-12,12),R2(8,22),R2(-12,12),1.3,.8,16,'#ffffff');
+  fmLump(E.d.id,q.x,12,q.z,E.d.bounty,'sheep')}}
+/* 恐龍出沒: the tyrannosaur asleep in front of the museum wakes when the museum falls, walks about and treads down soft buildings (their fish are the player's: FE.payId), and after
+ dur s goes home and lies down again. It is an enemy of the shared engine (12 hits like the guardian robot, only the four moves count); half way its tail comes off.
+ st: wake, walk, back, lie, fall */
+function fmRexMesh(){const g=new T.Group(),geo=(o,aw,sel,piv)=>voxGeo((x,y,z)=>sel(x,y,z)?F2M.dino(o,aw)(x,y,z):null,[9,20,27],C,piv),leg=(x,y,z)=>y<=8&&x!==4&&z>=10&&z<=16&&(y>1||z<=16)&&Math.abs(x-4)>=1&&Math.abs(x-4)<=3&&(y<=1||z<=13),tail=(x,y,z)=>z<=5,head=(x,y,z)=>z>=16&&y>=14,org=[4.5,0,11.5];
+ const part=(gs,piv)=>{const p=new T.Group();p.position.set((piv[0]-org[0])*C,piv[1]*C,(piv[2]-org[2])*C);g.add(p);const m=gs.map(q=>voxModel(p,q));m.forEach((q,i)=>q.visible=!i);return {p,m}};
+ const H=[4.5,14,16.5],Tl=[4.5,10.5,6],L=[4.5,8.5,12];
+ voxModel(g,geo(0,true,(x,y,z)=>!leg(x,y,z)&&!tail(x,y,z)&&!head(x,y,z),org));
+ const M={g,head:part([geo(0,false,head,H),geo(0,true,head,H),geo(3,true,head,H)],H),tail:part([geo(0,true,tail,Tl)],Tl),lL:part([geo(0,true,(x,y,z)=>leg(x,y,z)&&x<4,L)],L),lR:part([geo(0,true,(x,y,z)=>leg(x,y,z)&&x>4,L)],L)};
+ g.visible=false;scene.add(g);return FE.rexM=M}
+const rexFace=k=>FE.rexM.head.m.forEach((m,i)=>m.visible=i===k);   // 0 asleep, 1 awake, 2 roaring
+function fmRexStart(d,b){const M=FE.rexM||fmRexMesh(),x=b.x0+25.5*C,z=b.z0+12.5*C;b.gone=(x,y,z)=>y>0&&x>=14&&z>=8;   // the sleeper's voxels: from now on it is this one
+ const e=spawnEnemy('rex',x,z,{r:21,cy:22,hp:d.hits,bty:d.bounty,evid:d.id,life:d.dur,t:-3.6,rise:1,feels:h=>!!h&&MOVES.includes(mvSk(h.a)),hurt:fmRexHurt,fell:fmRexFell});
+ M.g.visible=true;M.tail.p.visible=true;M.g.rotation.set(0,0,0);rexFace(0);return FE.rex={d,e,st:'wake',t:0,y:-7*C,cx:x,cz:z,yaw:Math.PI/2,hx:x,hz:z,ph:0,foot:0,tgt:null,tt:0,side:0,sideT:0,rest:0,way:[[x,z]],move:fmRex}}
+function fmRexRoar(E){rexFace(2);tone(150,48,1.1,'sawtooth',.13);tone(95,40,1.2,'square',.07);crashSnd(.4,700,1.1);shake=Math.min(3,shake+1.6);const x=E.cx+Math.sin(E.yaw)*24,z=E.cz+Math.cos(E.yaw)*24;for(let k=0;k<3;k++)after(k*.14,()=>shockRing(x,34,z,34+k*10,0xffffff));ring(E.cx,E.cz,90,.6,0xffffff,.8)}
+const fmRexClear=(E,x,z)=>{const L=Math.hypot(x-E.cx,z-E.cz);for(let s=14;s<L-10;s+=8){const X=E.cx+(x-E.cx)*s/L,Z=E.cz+(z-E.cz)*s/L;if(toughAt(X,5,Z)>2||fmTer(X,Z)>0)return false}return true};   // nothing it cannot tread down on the straight line to (x, z)
+function fmRexTarget(E){let best=null,bd=1e9;
+ const l=[];for(const b of B)if(!b.prop&&!b.lm&&!b.counted&&b.alive>0&&b.tough<=2&&!/wall$/.test(b.kind)){const D=Math.hypot(b.cx-E.cx,b.cz-E.cz);if(D<230&&Math.hypot(b.cx-E.hx,b.cz-E.hz)<E.d.area)l.push([D,b])}
+ for(const [D,b] of l.sort((a,b)=>a[0]-b[0]).slice(0,14))if(D<bd&&fmRexClear(E,b.cx,b.cz)){bd=D;best=b}return best}
+// one step toward (x, z): round anything too tough to tread down, never into water
+function fmRexWalk(E,x,z,dt){const want=Math.atan2(x-E.cx,z-E.cz);E.sideT-=dt;let a=want;const ok=t=>{for(const k of [14,24]){const X=E.cx+Math.sin(t)*k,Z=E.cz+Math.cos(t)*k;if(toughAt(X,5,Z)>2||fmTer(X,Z)>0)return false}return true};
+ if(!ok(want)||E.sideT>0){const s=E.sideT>0?E.side:MR()<.5?1:-1;for(const t of [.5,-.5,1,-1,1.5,-1.5,2.1,-2.1])if(ok(want+t*s)){a=want+t*s;if(E.sideT<=0){E.side=Math.sign(t*s);E.sideT=.8}break}}
+ E.yaw=angLerp(E.yaw,a,Math.min(1,dt*3.2));const v=E.d.speed*Math.max(.25,Math.cos(E.yaw-a));E.cx+=Math.sin(E.yaw)*v*dt;E.cz+=Math.cos(E.yaw)*v*dt;E.ph+=v*dt/30*6.283;
+ if(Math.floor(E.ph/3.1416)!==E.foot){E.foot=Math.floor(E.ph/3.1416);const X=E.cx+Math.sin(E.yaw)*11,Z=E.cz+Math.cos(E.yaw)*11;FE.payId=E.d.id;destroySphere(X,6,Z,E.d.r,42,Math.sin(E.yaw),Math.cos(E.yaw),2,false,Object.assign(hitOf('rex'),{max:2}));FE.payId='';
+  ring(X,Z,30,.35,0xffffff,.5);if(evNear(X,Z,200)){thump(70,.35);shake=Math.min(3,shake+.18)}for(let k=0;k<4;k++)spawnDust(X+R2(-6,6),1,Z+R2(-6,6),1.4)}}
+function fmRexHurt(e){const E=FE.rex,M=FE.rexM,d=E.d;hint('恐龍　耐久 '+e.hp+' / '+d.hits,1.8);for(let i=0;i<8;i++)spawnRock(E.cx+R2(-8,8),R2(14,36),E.cz+R2(-8,8),R2(-26,26),R2(10,36),R2(-26,26),i&1?'#5aa04a':'#3f7d38');
+ if(e.hp<=d.hits/2&&M.tail.p.visible){M.tail.p.visible=false;const x=E.cx-Math.sin(E.yaw)*18,z=E.cz-Math.cos(E.yaw)*18;boom(x,18,z,1);for(let i=0;i<22;i++)spawnRock(x+R2(-5,5),R2(12,24),z+R2(-5,5),R2(-30,30),R2(14,44),R2(-30,30),i&1?'#5aa04a':'#3f7d38');announce('恐龍的尾巴掉了！');fmRexRoar(E);E.open=.8}}
+function fmRexFell(e){const E=FE.rex;e.dying=1;E.st='fall';E.t=0;announce('恐龍倒下了！');fmRexRoar(E)}
+function fmRex(dt,now){const E=FE.rex;if(!E)return;const e=E.e,M=FE.rexM,g=M.g,d=E.d;E.t+=dt;let bob=0,sw=0,nod=0;
+ if(E.open>0&&(E.open-=dt)<=0)rexFace(1);
+ if(E.st==='wake'){const t=E.t;if(t>=.55&&!E.lit){E.lit=1;rexFace(1);tone(620,980,.3,'sine',.09)}
+  if(t>1.4){E.y=-7*C*(1-smooth((t-1.4)/.9));if(t<2.3){shake=Math.max(shake,.7);if(MR()<dt*60)spawnDust(E.cx+R2(-18,18),2,E.cz+R2(-18,18),2.2)}}
+  if(t>=2.5&&!E.roar){E.roar=1;fmRexRoar(E)}nod=t>2.5&&t<3.5?-.3:0;if(t>=3.6){E.st='walk';e.rise=0;rexFace(1)}}
+ else if(E.st==='walk'||E.st==='back'){
+  if(E.st==='walk'&&e.t>=d.dur){E.st='back';E.t=E.tt=E.rest=0}
+  let x=E.hx,z=E.hz;if(E.st==='walk'){E.tt-=dt;if(E.tgt&&E.tgt.counted){E.tgt=null;E.rest=d.rest*R2(.6,1.4)}if(E.rest>0)E.rest-=dt;else if(!E.tgt||E.tt<=0){E.tgt=fmRexTarget(E);E.tt=9;if(!E.tgt){E.st='back';E.t=E.tt=E.rest=0}else if(MR()<.3){fmRexRoar(E);E.open=.7}}if(E.tgt){x=E.tgt.cx;z=E.tgt.cz}}
+  // home the way it came (a mark every 14 units), cutting corners where it can
+  const w=E.way,l=w[w.length-1];if(E.st==='walk'){if(Math.hypot(E.cx-l[0],E.cz-l[1])>14)w.push([E.cx,E.cz])}
+  else{if((E.tt-=dt)<=0){E.tt=.4;let k=0;while(k<w.length-1&&!fmRexClear(E,w[k][0],w[k][1]))k++;w.length=k+1}[x,z]=w[w.length-1]}
+  if(E.st==='back'&&(Math.hypot(E.hx-E.cx,E.hz-E.cz)<9||E.t>d.home)){E.st='lie';E.t=0}else if(!(E.rest>0))fmRexWalk(E,x,z,dt);
+  const px=E.cx-P.x,pz=E.cz-P.z,D=Math.hypot(px,pz)||1;if(D<34&&P.y<20){E.cx+=px/D*(34-D)*Math.min(1,dt*6);E.cz+=pz/D*(34-D)*Math.min(1,dt*6)}   // it does not walk through the penguin
+  sw=Math.sin(E.ph);bob=Math.abs(Math.cos(E.ph))*1.4;nod=E.rest>0?-.12+Math.sin(E.t*3)*.14:Math.sin(E.ph*2)*.06}
+ else if(E.st==='lie'){E.yaw=angLerp(E.yaw,Math.PI/2,Math.min(1,dt*3));E.y=-7*C*smooth((E.t-.6)/1.1);if(E.t>1.7){rexFace(0);removeEnemy(e);FE.rex=null}}
+ else{const u=E.t/.85;g.rotation.z=-1.45*Math.min(1,u*u);if(u>=1){for(const [y,s] of [[6,1.6],[14,1.2],[8,1]])boom(E.cx+R2(-14,14),y,E.cz+R2(-14,14),s);for(let i=0;i<70;i++)spawnRock(E.cx+R2(-16,16),R2(3,22),E.cz+R2(-16,16),R2(-46,46),R2(16,62),R2(-46,46),['#5aa04a','#3f7d38','#c9d98a','#5aa04a','#f4f1ea'][i%5]);
+   for(let i=0;i<5;i++)after(.15+i*.16,()=>firework(E.cx+R2(-40,40),R2(50,100),E.cz+R2(-40,40)));ring(E.cx,E.cz,120,.7,0xffffff,.9);shake=3;g.visible=false;g.rotation.z=0;removeEnemy(e);FE.rex=null;return}}
+ e.x=E.cx;e.z=E.cz;g.position.set(E.cx,E.y+bob,E.cz);g.rotation.y=E.yaw;M.lL.p.rotation.x=sw*.55;M.lR.p.rotation.x=-sw*.55;M.tail.p.rotation.y=Math.sin(now*.003)*.25+sw*.12;M.head.p.rotation.x=nod}
+// what a move's shot can hit besides buildings and enemies
+function fmTargetAt(x,y,z,pad){const E=FE.train;if(!E||!E.on||y>22)return null;for(const q of E.cars)if(q.up&&q.g.visible&&carHit(q,x,z,pad-3))return q;return null}
+function fmF2Reset(){fmGustEnd();FE.mill=null;FE.payId='';if(FE.train){FE.train.on=false;for(const q of FE.train.cars){q.up=false;q.g.visible=false}}if(FE.jam){FE.jam=null;for(const m of FE.jamM)m.count=0}if(FE.flock){FE.flock=null;FE.flockM.count=0}
+ if(FE.rex){removeEnemy(FE.rex.e);FE.rex=null}if(FE.rexM)FE.rexM.g.visible=false}
 // 油槽連鎖爆炸: tank b goes up (fire, smoke, one blast of radius d.r with dmg.blast: it breaks anything, the tank itself included) and every
 // other standing tank within d.chain follows d.delay s later; each tank blows once (b.oil). Whatever the blasts break pays as usual
 function fmOilBlast(d,b){const tok=FE.tok;
@@ -4623,7 +4846,7 @@ function fmScootHit(cx,cy,cz,r,pow){const D=FE.scD,d=FE.scEv;if(!d||!D.ms[0].cou
  for(let i=0;i<SCN;i++){if(D.st[i]!==1)continue;const ex=D.x[i]-cx,ey=2.5-cy,ez=D.z[i]-cz;if(ex*ex+ey*ey+ez*ez>(r+3)**2)continue;
   const h=Math.hypot(ex,ez)||1,p=pow*R2(.7,1.3)+14;D.st[i]=2;D.t[i]=0;D.vx[i]=ex/h*p;D.vy[i]=R2(20,34)+pow*.4;D.vz[i]=ez/h*p;D.rx[i]=0;D.rz[i]=0;D.ar[i]=R2(-10,10);
   fmLump(d.id,D.x[i],5,D.z[i],d.bounty,'scoot')}}
-function fmOnBlast(cx,cy,cz,r,pow){if(FE.boats)fmBoatHit(cx,cy,cz,r);if(FE.scD)fmScootHit(cx,cy,cz,r,pow)}
+function fmOnBlast(cx,cy,cz,r,pow){if(FE.boats)fmBoatHit(cx,cy,cz,r);if(FE.scD)fmScootHit(cx,cy,cz,r,pow);fmTrainHit(cx,cy,cz,r);fmJamHit(cx,cy,cz,r,pow);fmFlockHit(cx,cy,cz,r)}
 function fmOnKill(e){if(e.bty>0)fmLump(e.evid||e.type,e.x,e.y+e.cy+10,e.z,e.bty,e)}
 // map: where events are happening (no hint, just where): enemies, boats, churning ponds, lit stalls, scooters
 function fmMapMarks(g,X){const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(X(x),X(z),r,0,7);g.fill()};
@@ -4631,7 +4854,11 @@ function fmMapMarks(g,X){const dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc
  if(FE.pond)for(const q of FE.pond.list)if(!q.done){g.strokeStyle='#1aa0d8';g.lineWidth=2.5;g.beginPath();g.arc(X(q.p.x),X(q.p.z),7,0,7);g.stroke();dot(q.p.x,q.p.z,2.5,'#1aa0d8')}
  if(FE.boats)for(const b of FE.boats)if(b.on&&b.st!=='sink'){const x=X(b.x),z=X(b.z);g.fillStyle='#fff';g.strokeStyle='#1d4f91';g.lineWidth=2;g.beginPath();g.moveTo(x-7,z-3);g.lineTo(x+5,z-3);g.lineTo(x+8,z);g.lineTo(x+5,z+3);g.lineTo(x-7,z+3);g.closePath();g.fill();g.stroke()}
  if(FE.scD){const D=FE.scD;for(let i=0;i<SCN;i++)if(D.st[i]===1)dot(D.x[i],D.z[i],1.8,'#ffd23f')}
- for(const e of enemies)if(!e.dead&&!e.fall)dot(e.x,e.z,3,e.type==='police'?'#2b6bff':e.type==='tank'?'#5d6c46':e.type==='heli'?'#e0544f':'#7d8794')}
+ if(FE.gust){const A=FE.gust.A;g.strokeStyle='#1aa0d8';g.lineWidth=2;g.setLineDash([5,4]);g.strokeRect(X(A[0]),X(A[1]),X(A[2])-X(A[0]),X(A[3])-X(A[1]));g.setLineDash([])}
+ if(FE.train&&FE.train.on)for(const q of FE.train.cars)if(q.up&&q.g.visible)dot(q.cx,q.cz,q.i?3:4,q.i?'#b5533a':'#20262e');
+ if(FE.jam)for(const c of FE.jam.cars)if(c.st<3)dot(c.x,c.z,1.8,'#ffd23f');
+ if(FE.flock)for(const q of FE.flock.l)if((q.st===1&&q.s>0)||q.st===2){dot(q.x,q.z,2.6,'#10243a');dot(q.x,q.z,1.8,'#fff')}
+ for(const e of enemies)if(!e.dead&&!e.fall)dot(e.x,e.z,e.type==='rex'?5:3,e.type==='rex'?'#2f7d44':e.type==='police'?'#2b6bff':e.type==='tank'?'#5d6c46':e.type==='heli'?'#e0544f':'#7d8794')}
 /* ---------- free mode: save / load (localStorage 'pgfree1', separate from the story save) ---------- */
 // v4 / eco 2 (pay per voxel). Per stage (FM.stages[n]): fish, skills (each stage is its own run); dead = bitset of toppled buildings; paid =
 // [index, voxels already paid, ...] for buildings that are damaged but still standing (they come back intact after a reload, and their first
@@ -4748,8 +4975,8 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
  get sess(){return {seqTok,tdHold,shHold,tdQuick,flight,cine:!!cine,cineQ:cineQ.length,cineDoneQ:cineDoneQ.length,marker:marker.visible,radar:radarM.visible,beamKey,beamBtn,keysDown:Object.keys(keys).filter(k=>keys[k]),charge:!chargeEl.hidden,card:cardEl.classList.contains('show'),cardT,hintT,hint:hintEl.classList.contains('show'),hp:!hpEl.hidden,arrow:!arrowEl.hidden,enemies:enemies.length,baseEm:pg.mat.emissive.equals(BASE_EM),practice,
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
- get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},blockType:(i,j)=>blockType[i*N+j],get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ get bodies(){return bodies},get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
+ blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
