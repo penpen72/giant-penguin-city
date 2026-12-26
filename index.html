@@ -1760,7 +1760,6 @@ const F2_SHAPE={
  decks:[{x0:f2X(9)-6,z0:92,x1:f2X(9)+6,z1:150,box(put){const x=f2X(9);put(x,-.75,121,11,.8,58,'#7d8794');for(const s of [-1,1]){put(x+s*5.4,.05,121,.7,1.1,58,'#a7adb8');put(x+s*2,.25,121,.5,.4,58,'#d5dae0')}for(let z=94;z<150;z+=4)put(x,.06,z,7.4,.2,1.4,'#7a5f45')}}]};
 // footprints (voxels: x, z, w, d) that roads stop at: walls and landmarks (steps 3 and 4 fill them in)
 const F2_SOLID=[];
-const F2_LMS={};
 /* buildings only stage 2 has: (x, y, z) -> colour, hollow like every other model. Sizes and districts: docs/free-mode-stages-events.md, 特色建築 */
 const F2C={brick:['#c25a3c','#b04f36','#d06a48','#b8614a'],pal:['#ff5e5b','#ffd23f','#3bceac','#4f7fd9','#ff9f1c','#9b5de5','#f15bb5'],tea:['#d9a878','#c8b0e0','#9ccf8f'],car:['#e0544f','#f4f1ea','#3f8fe0','#ffd23f','#3bceac']};
 const F2M={
@@ -1821,6 +1820,67 @@ const F2_WALL=(()=>{const o=[],row=(k,t,x,z,cuts)=>cuts.forEach(([a,b],i)=>o.pus
 const F2_KIND={ring:'ringwall',rail:'railwall',boxes:'boxwall'},F2_WH={ring:8,rail:10,boxes:9};
 for(const [k,t,turn,x,z,L] of F2_WALL)F2_SOLID.push(turn?[x,z,6,L]:[x,z,L,6]);
 const F2_HOTELS=[[498,398],[524,402],[474,386],[446,404],[496,456,1],[522,452,1]];for(const [x,z] of F2_HOTELS)F2_SOLID.push([x,z,16,7]);   // 湖畔飯店 on the shore of 日月潭 [x, z, 1 = its front to the north]
+/* landmarks of stage 2 (rules: FREE_CFG LANDMARKS; how they break: LMS, LMF). Models run from their own corner; `hollow` leaves out what nobody can see */
+const hollow=f=>(x,y,z)=>{const c=f(x,y,z);return c&&(y===0||!(f(x-1,y,z)&&f(x+1,y,z)&&f(x,y,z-1)&&f(x,y,z+1)&&f(x,y+1,z)))?c:null};
+const F2_BOX6=[[0,0,9,7,8],[10,0,8,6,12],[19,1,8,7,7],[2,8,8,7,10],[11,7,9,8,6],[21,9,6,6,10]],F2_TW=[[0,1,8,9,52,'#2f5f86','#8fd0ea'],[9,0,9,11,80,'#27506f','#bfe9f7'],[19,1,8,9,42,'#3b4a63','#a9c7e0']],F2_MILL=[[6,42,.35],[21,50,1.25],[36,38,2.2]];
+const inBox=(k,x,z)=>{const [a,b,w,d]=F2_BOX6[k];return x>=a&&x<a+w&&z>=b&&z<b+d},inTw=(k,x)=>x>=F2_TW[k][0]&&x<F2_TW[k][0]+F2_TW[k][2];
+// which windmill a voxel of 高美濕地風車 belongs to (its row runs along z); -1 = the boardwalk and the mud
+const millOf=(x,y,z)=>{if(y===0||x>3)return -1;let k=0,b=1e9;F2_MILL.forEach(([c,h],i)=>{const d=x===3?Math.hypot(z-c,y-h):Math.abs(z-c);if(d<b){b=d;k=i}});return k};
+Object.assign(F2M,{
+ // a tyrannosaur 9 x 27 x 20, facing +z. open: how far the jaw hangs, awake: eyes lit
+ dino:(open,awake)=>(x,y,z)=>{const X=x-4,A=Math.abs(X),g='#5aa04a',h='#3f7d38',bl='#c9d98a',st=z%5===0&&y>9?h:g;
+  if(y<=8&&A>=1&&A<=3&&(y>1?z>=10&&z<=13:z>=10&&z<=16))return y===0&&z===16?'#f4f1ea':y<=1?h:g;
+  if((X/4.2)**2+((y-10.5)/4.6)**2+((z-11)/6.6)**2<=1)return y<=8||(z>14&&A<=2&&y<=11)?bl:st;
+  if(z<=6&&A<=.6+z*.42&&Math.abs(y-(9.5+(6-z)*.25))<=.7+z*.42)return st;
+  if(z>=14&&z<=18&&A<=2.4&&y>=10&&y<=17&&y-10>=(z-15)*1.3-1.5&&y<=13+(z-13)*1.2)return z===18&&y<14?bl:st;
+  if((z===17||z===18)&&A===3&&y>=9&&y<=10)return h;
+  if(z>=16&&z<=26&&A<=3){if(y>=16&&y<=19&&!(y===19&&(z>23||A===3||z<17))){if(A===3&&(z===20||z===21)&&y===18)return awake?(z===20?'#ffd23f':'#d8433b'):'#24421f';if(y===16&&z>=20&&(A===3||A===1)&&z%2)return '#ffffff';return z===26&&A===1&&y===18?'#24421f':st}
+   const lo=15-open;if(y>=lo-1&&y<=lo&&A<=2&&z>=17&&z<=25)return y===lo&&A<=1&&z>=19?'#d8433b':y===lo&&z%2===0&&z>=20?'#ffffff':g;if(open&&y>lo&&y<16&&(z===17||z===18)&&A<=2)return '#a8322b'}
+  return null},
+ // 西螺大橋 8 x 43 x 10, along z: red trusses over a grey deck
+ xiluo:(x,y0,z)=>{const y=y0+2,pier=z%14<2||z>=41;if(y<4)return pier&&x>=1&&x<=6?'#b9b3a6':null;if(y===4)return x>=1&&x<=6?'#6b7280':'#d8433b';const s=z%14,t=Math.min(s,14-s),top=8+Math.min(3,t>>1);
+  if(x===0||x===7)return y===top||(y<top&&(s%4===0||y-4===s%4))?((y+z)%5?'#d8433b':'#b93029'):null;return y===11&&(s===6||s===8)?'#d8433b':null},
+ // 彰化扇形車庫 31 x 17 x 8: twelve stalls round a turntable, chimneys, an engine on the table
+ round:(x,y,z)=>{const dx=x-15,dz=16-z,d=Math.hypot(dx,dz),a=Math.atan2(dz,dx);if(y===0&&d<=5.4)return d>4.6?'#c9b48a':Math.abs(dx)<1.2?'#5b6270':'#a59879';if((y===1||y===2)&&Math.abs(dx)<=1&&dz>=-3&&dz<=3.5&&(y===1||dz<1.5||dz>=2.5))return y===2&&dz>=2.5?'#d8433b':'#20262e';if(y===3&&dx===0&&dz===3)return '#20262e';
+  if(dz<0||d<8||d>15.4)return null;const k=Math.floor(a/Math.PI*12),e=a/Math.PI*12-k;if(y<=3)return d>14.3?'#e8dcc4':d<9?(e>.2&&e<.85&&y<3?null:'#cdbb98'):d<13.8&&e>.12&&e<.9?null:'#d8c8a6';if(y===4)return e>.12?'#59606c':'#474d58';if(y===5)return d>10.5&&d<13?'#6d7480':null;return y<=7&&Math.abs(e-.5)<.25&&d>11.2&&d<12.4?'#8a5a44':null},
+ // 高美濕地風車: three wind turbines along a boardwalk, 6 x 43 x 64 (facing the sea)
+ gaomei:(q,y,x)=>{if(y===0)return (x*3+q*5)%7?'#8fc9b0':'#6fb59a';if(q===5&&y===2)return '#a87b47';if(q===5&&y===1&&x%4===0)return '#7a5a38';
+  for(const [cx,h,ph] of F2_MILL){const up=y>=h*.55;if(y<h&&(q===2||(q===1&&!up))&&(x===cx||(!up&&x===cx+1)))return y>3?'#ffffff':'#cfd6de';
+   if(q===3){const dx=x-cx,dy=y-h,d=Math.hypot(dx,dy);if(d<=1.5)return '#c3c9d1';if(d<13){const a=Math.atan2(dy,dx);for(let k=0;k<3;k++){const b=a-ph-k*2.0944;if(Math.abs(Math.sin(b))*d<(d<8?.95:.62)&&Math.cos(b)>0)return d>10.6?'#d8433b':'#ffffff'}}}}return null},
+ // 台中火車站 25 x 9 x 18: red brick with white bands, a gabled hall with a green spire
+ tcsta:(x,y,z)=>{const c=Math.abs(x-12),W='#f4f1ea',R='#c25a3c';if(y===0)return '#cfc6b4';
+  if(c<=4&&z<=8){if(y<=8)return z===8&&c<=1&&y<=4?'#3b4254':z===8&&c===3&&y>=2&&y<=6?'#3f7f9f':y===1||y===5||y===8||c===4?W:R;if(y<=11&&c<=4-(y-8))return y===9||c===4-(y-8)?W:'#7fae9a';if(y<=17&&c<=1&&z>=3&&z<=5)return y<=13?(y===12?'#ffd23f':W):(c===0&&z===4)||y===14?'#4f8f7a':null;return null}
+  if(z>6||c>12)return null;if(y<=5)return z===6&&c%3===1&&(y===2||y===3)?'#3f7f9f':y===1||y===5?W:R;return y===6?'#5f6672':y===7&&z>=1&&z<=5?'#6d7480':null},
+ // 集集車站 17 x 12 x 9: a small wooden station
+ jiji:(x,y,z)=>{if(y===0)return '#d9cdb4';if(x>=2&&x<=14&&z>=2&&z<=8&&y<=4)return z===8&&x>=7&&x<=9&&y<=3?'#3b4254':z===8&&(x===4||x===12)&&(y===2||y===3)?'#bfe3e8':(x+y)%4?'#8a5a3a':'#74482c';const k=y-5;
+  if(k>=0&&k<=3&&x>=1+k*1.6&&x<=15-k*1.6&&z>=1+k*1.2&&z<=9-k*1.1)return (x+k)%3?'#4a4f5c':'#5d6372';if(x>=5&&x<=11&&z>=9&&z<=11){if(y<=4)return (x===5||x===11)&&z===11?'#74482c':null;return y===5?'#4a4f5c':y===6&&x>=6&&x<=10&&z<=10?'#5d6372':null}return null},
+ // 綠美圖 28 x 16 x 14: white meshed boxes with gardens on top
+ green:(x,y,z)=>{if(y===0)return (x*5+z*3)%9?'#a9d18a':'#7cb56a';for(let k=0;k<6;k++){if(!inBox(k,x,z))continue;const [a,b,w,d,h]=F2_BOX6[k];if(y<=h)return (x+y+z)%2?'#ffffff':'#d5e4ea';return y===h+1&&[0,2].includes((x*3+z*7)%5)&&x>a&&x<a+w-1&&z>b&&z<b+d-1?'#4f9a48':null}return null},
+ // 日月潭纜車 86 x 8 x 24: a station on either shore, two pylons in the lake, five cabins
+ ropeway:(x,y,z)=>{for(const s of [0,78])if(x>=s&&x<s+8&&z>=1&&z<=7){if(y<=5)return z===7&&x-s>=2&&x-s<=5&&y<4?'#3f7f9f':'#e9dcc0';if(y===6)return '#7a4a3a';if(y===7&&z>=2&&z<=6&&x>s&&x<s+7)return '#8f5b48'}
+  for(const c of [29,56]){if(y<22&&(z===4||(y<3&&Math.abs(z-4)<=1))&&Math.abs(x-c)<=(y<3?1:0))return '#cfd6de';if(y===22&&x===c&&z>=2&&z<=6)return '#8d95a3'}
+  const cab=u=>u<=29?7+15*((u-4)/25)**1.1:u<=56?22-3*(1-((u-42.5)/13.5)**2):7+15*((81-u)/25)**1.1;if((z===2||z===6)&&x>=4&&x<=81&&Math.abs(y-cab(x))<.75)return '#5b6270';
+  for(const [u,c,q] of [[16,'#ff4d6d',6],[36,'#ffd23f',6],[47,'#3bceac',6],[41,'#3f8fe0',2],[68,'#ff9f1c',2]]){const t=Math.round(cab(u));if(Math.abs(x-u)<=1&&Math.abs(z-q)<=1&&y>=t-4&&y<=t-2)return y===t-3&&(x!==u||z!==q)?'#dff6ff':c}return null},
+ // 自然科學博物館 42 x 18 x 14: the dome theatre, the exhibition hall, and a tyrannosaur asleep in front
+ nmns:(x,y,z)=>{if(y===0)return z>8?'#a9d18a':'#cfd6de';if(x<=13&&z<=14){if(y<=2)return Math.hypot(x-6.5,z-7)<=6.9?(y<2?'#c3c9d1':'#8d95a3'):null;if(Math.sqrt((x-6.5)**2+(y-3)**2*1.1+(z-7)**2)<=6.8)return (Math.floor(Math.atan2(z-7,x-6.5)*4)+y+30)%3?'#f4f4f4':'#dfe6ee'}
+  if(x>=14&&z<=6&&y<=9)return z===6&&x%3&&[2,3,4,6,7,8].includes(y)?'#3f7f9f':y<9?'#d9a066':'#b57f4a';return z>=8&&x>=14?F2M.dino(0,false)(z-8,y+7,x-14):null},
+ // 國家歌劇院 30 x 18 x 18: round caves on two storeys, open from front to back, a garden on the roof
+ opera:(x,y,z)=>{if(y===0)return '#d7d0c2';if(y===16)return (x+z)%4?'#7cb56a':'#5d9a50';if(y===17)return (x*7+z*3)%11===0?'#5d9a50':null;
+  const cave=(u,n)=>{const f=y<=8?0:1,v=f?y-12:y-4.5,p=n/3,q=((u+f*p/2)%p)-p/2;return Math.abs(q)<p/2-1.1-((v/3.9)**2)*2};if(z===17)return cave(x,30)?'#3f7f9f':'#efe2c8';if(x===29)return cave(z,18)?'#356d88':'#e3d4b6';return cave(x,30)?null:z<16?'#dcc9a4':'#efe2c8'},
+ // 七期摩天樓 27 x 11 x 89: three towers on one base
+ sky7:(x,y,z)=>{if(y===0)return '#d7d0c2';if(y<=3)return '#e6dfd0';for(const [a,b,w,d,h,c1,c2] of F2_TW){const i=y<h-10?0:y<h-4?1:2;if(x>=a+i&&x<a+w-i&&z>=b+i&&z<b+d-i&&y<=h)return y===h?'#ffd23f':y%10===0?'#f4f1ea':(x+z)%3?c1:c2}return x===13&&z===5&&y<=88?(y>84?'#d8433b':'#cfd6de'):null}});
+// where they stand: at = map voxel of the corner, w x d x h voxels, tough; plate = ground colour under it; nameBelow: map label under the marker
+const F2_LMS={jiji:{at:[388,464],w:17,d:12,h:9,tough:1,plate:'#d9cdb4'},
+ xiluo:{at:[236,499],w:8,d:43,h:10,tough:2,nameBelow:true},
+ gaomei:{at:[74,46],w:6,d:43,h:64,tough:2},
+ tcsta:{at:[348,315],w:25,d:9,h:18,tough:2,nameBelow:true},
+ round:{at:[181,411],w:31,d:17,h:8,tough:2,plate:'#c3b79a'},
+ green:{at:[291,100],w:28,d:16,h:14,tough:3,plate:'#a9d18a'},
+ ropeway:{at:[461,426],w:86,d:8,h:24,tough:3},
+ nmns:{at:[339,171],w:42,d:18,h:14,tough:3,plate:'#a9d18a'},
+ opera:{at:[270,243],w:30,d:18,h:18,tough:4,plate:'#d7d0c2'},
+ sky7:{at:[272,197],w:27,d:11,h:89,tough:4,plate:'#d7d0c2'}};
+for(const k in F2_LMS){const L=F2_LMS[k];F2_SOLID.push([L.at[0],L.at[1],L.w,L.d])}
 // a spec placed by map voxels; it may stand across roads and unusable plots (fixed), so it lists every block it covers
 function f2At(K,x,z,kind,w,d,h,f,tough,extra){const blks=[];for(let i=Math.floor(x/24);i<=Math.floor((x+w-1)/24);i++)for(let j=Math.floor(z/24);j<=Math.floor((z+d-1)/24);j++)blks.push(i*N+j);
  K.add(0,0,Object.assign({kind,w,d,h,fn:f,tough,fixed:true,x0:f2V(x),z0:f2V(z),blk:Math.floor((x+w/2)/24)*N+Math.floor((z+d/2)/24),blks},extra))}
@@ -1873,8 +1933,9 @@ const F2_FILL=(()=>{
  function flock(K,x,z){for(let k=0;k<3;k++)K.fn(x+RI(0,1)+(k&1)*3,z+k*3,'sheep',5,3,4,F2M.sheep,0,{prop:true})}
 })();
 const F2_TANKS=[[4,8],[4,10]];   // 貯油槽 on the quay
-// what stands by map voxels rather than by block: the walls, the hotels by the lake
-function f2Fixed(K){for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,3);
+// what stands by map voxels rather than by block: the landmarks, the walls, the hotels by the lake
+function f2Fixed(K){for(const k in F2_LMS){const L=F2_LMS[k];f2At(K,L.at[0],L.at[1],k,L.w,L.d,L.h,hollow(F2M[k]),L.tough,{lm:k})}
+ for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,3);
  F2_WALL.forEach(([k,t,turn,x,z,L,s])=>{const m=F2M[k](L,k==='rail'&&(s===1||s===2)?1:k==='rail'?0:x*7+z*3);f2At(K,x,z,F2_KIND[k],turn?6:L,turn?L:6,F2_WH[k],turn?F2_turn(m):m,t)})}
 // ground of stage 2: district colours on usable plots, paddies, tea rows, mud flats, quay; country roads and the railway; then the street grid
 function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
@@ -1893,6 +1954,8 @@ function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
   if(t==='park'&&[0,1,2,3].every(k=>Tr.plot[(i*N+j)*4+k])){const cx=X(bx+18),cz=X(bz+18);g.fillStyle='#e9dcb8';g.fillRect(cx-2,X(bz),4,36*sc);g.fillRect(X(bx),cz-2,36*sc,4);
    g.fillStyle='#bfe8f5';g.beginPath();g.ellipse(cx,cz,17,13,0,0,7);g.fill();g.fillStyle='#5fbde6';g.beginPath();g.ellipse(cx,cz,14,10,0,0,7);g.fill()}}
  const path=(p,w,c)=>{g.strokeStyle=c;g.lineWidth=w*sc;g.lineJoin=g.lineCap='round';g.beginPath();p.forEach(([u,v],k)=>g[k?'lineTo':'moveTo'](X(f2X(u)),X(f2X(v))));g.stroke()};
+ for(const k in F2_LMS){const L=F2_LMS[k];if(L.plate){g.fillStyle=L.plate;g.fillRect(X(f2V(L.at[0]-1)),X(f2V(L.at[1]-1)),(L.w+2)*C*sc,(L.d+2)*C*sc)}}
+ path([[10,20],[10,20.85]],12,'#596070');path([[10,22.5],[10,23]],12,'#596070');path([[8.2,17.75],[8.6,18],[9,18.7]],5,'#a59a86');   // the roads to 西螺大橋, the engine shed's track
  for(const p of F2_PASS){path(p,11,'#b5ab93');path(p,8.5,'#8b8374')}
  // the railway: ballast, sleepers, two rails
  {path(F2_RAIL,10,'#a59a86');const P2=F2_RAIL.map(([u,v])=>[f2X(u),f2X(v)]);let left=0;
@@ -2341,9 +2404,10 @@ let combo=0,comboT=0,shake=0;
 function killChunk(id){chAlive[id]=0;const m=chM[id],i=chI[id];bMesh[m].setMatrixAt(i,ZERO);
  const d=dirty[m];if(i<d[0])d[0]=i;if(i>d[1])d[1]=i;
  const b=B[chB[id]],f=MODE.onVox;b.alive--;if(chLy[id]===0)b.groundAlive--;destroyed++;combo++;if(combo>maxCombo)maxCombo=combo;comboT=1.6;if(f)f(b);if(b.alive===0){if(MODE.stubFalls&&!b.counted)countTopple(b);checkFrost(b)}}
-function flushDirty(){for(let m=0;m<bMesh.length;m++){let d=dirty[m];if(d[1]>=0){const a=bMesh[m].instanceMatrix;
-  a.updateRange.offset=d[0]*16;a.updateRange.count=(d[1]-d[0]+1)*16;a.needsUpdate=true;d[0]=1e9;d[1]=-1}
- d=cdirty[m];if(d[1]>=0){const a=bMesh[m].instanceColor;a.updateRange.offset=d[0]*3;a.updateRange.count=(d[1]-d[0]+1)*3;a.needsUpdate=true;d[0]=1e9;d[1]=-1}}}
+// hand this frame's changes to the GPU: one range per attribute. three.js uploads it when it next draws the mesh and then sets count back to -1; a mesh
+// out of view is not drawn, so a range that is still waiting is widened, never replaced
+function upload(a,n,d){if(d[1]<0)return;const u=a.updateRange;let lo=d[0]*n,hi=(d[1]+1)*n;if(u.count>=0){lo=Math.min(lo,u.offset);hi=Math.max(hi,u.offset+u.count)}u.offset=lo;u.count=hi-lo;a.needsUpdate=true;d[0]=1e9;d[1]=-1}
+function flushDirty(){for(let m=0;m<bMesh.length;m++){upload(bMesh[m].instanceMatrix,16,dirty[m]);upload(bMesh[m].instanceColor,3,cdirty[m])}}
 // voxel id's instance colour = its base colour (chCol) x f; uploaded with the frame's other colour changes
 function tintVox(id,f){const k=id*3,m=chM[id],i=chI[id],d=cdirty[m];bMesh[m].setColorAt(i,COL.setRGB(chCol[k]*f,chCol[k+1]*f,chCol[k+2]*f));if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}
 // a hit event: which move (a) and part (p, e.g. the ground pound's 'ring') hit, and an event id. Every destroySphere of one event gets the
@@ -2386,7 +2450,8 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false,hit=null){
  if(killed)crashSnd(Math.min(.5,.08+killed*.01),1400,.4);
  return killed;
 }
-const LMN={eluan:'鵝鑾鼻燈塔',hcgate:'恆春古城門',nmmba:'海生館',cranes:'港口巨型起重機',nsysu:'中山大學',dream:'夢時代摩天輪',weiwu:'衛武營',wgstad:'世運主場館',t85:'85 大樓',light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓',hq:'科技總部大樓',coaster:'雲霄飛車',mall:'購物中心'};
+const LMN={eluan:'鵝鑾鼻燈塔',hcgate:'恆春古城門',nmmba:'海生館',cranes:'港口巨型起重機',nsysu:'中山大學',dream:'夢時代摩天輪',weiwu:'衛武營',wgstad:'世運主場館',t85:'85 大樓',
+ jiji:'集集車站',xiluo:'西螺大橋',gaomei:'高美濕地風車',tcsta:'台中火車站',round:'彰化扇形車庫',green:'綠美圖',ropeway:'日月潭纜車',nmns:'自然科學博物館',opera:'國家歌劇院',sky7:'七期摩天樓',light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓',hq:'科技總部大樓',coaster:'雲霄飛車',mall:'購物中心'};
 const ring8=(y,z)=>Math.abs(Math.hypot(z-8.5,y-10.5)-8)<.75;
 const LMS={
  light:[{r:.67,msg:'燈塔的屋頂飛了！',sel:(x,y,z)=>y>=24},{r:.34,msg:'燈塔的燈熄了！',sel:(x,y,z)=>y>=20}],
@@ -2400,6 +2465,17 @@ const LMS={
  weiwu:[{r:.67,msg:'屋頂的鋼板被掀開了！',sel:(x,y,z)=>x<=5&&y>=3},{r:.34,msg:'大屋頂又掀掉一大片！',sel:(x,y,z)=>z>=12&&y>=3}],
  wgstad:[{r:.67,msg:'龍頭的屋頂垮了！',sel:(x,y,z)=>y>=9},{r:.34,msg:'太陽能板掉了一大片！',sel:(x,y,z)=>y>=6}],
  t85:[{r:.67,msg:'塔尖斷了！',sel:(x,y,z)=>y>=75},{r:.34,msg:'85 大樓的一隻腳斷了！',sel:(x,y,z)=>x<=7&&y<30}],
+ // free stage 2
+ jiji:[{r:.67,msg:'屋瓦掀飛了！',sel:(x,y,z)=>y>=7},{r:.34,msg:'門廊倒了！',sel:(x,y,z)=>y>0&&z>=9,how:'top',dir:[0,1]}],
+ xiluo:[{r:.67,msg:'一節紅色鋼梁斷了！',sel:(x,y,z)=>y>2&&z>=14&&z<28},{r:.34,msg:'橋面掉進溪裡了！',sel:(x,y,z)=>z>=12&&z<30}],
+ gaomei:[{r:.67,msg:'風車的葉片飛了！',sel:(x,y,z)=>x===3&&millOf(x,y,z)===0,how:'roll'},{r:.34,msg:'一座風車倒了！',sel:(x,y,z)=>millOf(x,y,z)===2,how:'top',dir:[-1,0]}],
+ tcsta:[{r:.67,msg:'塔樓的屋頂飛了！',sel:(x,y,z)=>y>=12},{r:.34,msg:'一邊的紅磚樓倒了！',sel:(x,y,z)=>x>=17&&y>0,how:'top',dir:[1,0]}],
+ round:[{r:.67,msg:'煙囪一根根倒了！',sel:(x,y,z)=>y>=6},{r:.34,msg:'半邊的屋頂塌了！',sel:(x,y,z)=>y>=3&&x>15&&Math.hypot(x-15,16-z)>7}],
+ green:[{r:.67,msg:'一個白盒子滑下來了！',sel:(x,y,z)=>y>0&&inBox(5,x,z),how:'top',dir:[1,0]},{r:.34,msg:'又倒了兩個盒子！',sel:(x,y,z)=>y>0&&(inBox(1,x,z)||inBox(3,x,z))}],
+ ropeway:[{r:.67,msg:'車廂掉進湖裡了！',sel:(x,y,z)=>x>8&&x<78&&y>=8&&!/^#(cfd6de|5b6270|8d95a3)$/.test(F2M.ropeway(x,y,z))},{r:.34,msg:'纜繩斷了！',sel:(x,y,z)=>x>8&&x<78&&F2M.ropeway(x,y,z)==='#5b6270'}],
+ nmns:[{r:.67,msg:'太空劇場的圓頂裂開了！',sel:(x,y,z)=>y>=3&&x<7&&z<=14},{r:.34,msg:'展覽館的牆倒了！',sel:(x,y,z)=>x>=30&&y>0&&z<=6,how:'top',dir:[1,0]}],
+ opera:[{r:.67,msg:'屋頂花園掀開了！',sel:(x,y,z)=>y>=16},{r:.34,msg:'正面整片破了！',sel:(x,y,z)=>z>=13&&y>0,how:'top',dir:[0,1]}],
+ sky7:[{r:.67,msg:'塔尖斷了！',sel:(x,y,z)=>y>=76},{r:.34,msg:'一棟大樓倒了！',sel:(x,y,z)=>y>3&&inTw(2,x),how:'top',dir:[1,0]}],
  ferris:[{r:.75,msg:'車廂掉下來了！',sel:(x,y,z)=>x!==1&&ring8(y,z)&&y>=11},{r:.5,sel:(x,y,z)=>x!==1&&ring8(y,z)},{r:.25,msg:'輪圈斷了！',sel:(x,y,z)=>x===1&&y>=14}],
  power:[{r:.8,msg:'煙囪斷了！',sel:(x,y,z)=>x>=14&&y>=9},{r:.6,msg:'冷卻塔裂開了！',sel:(x,y,z)=>x<7&&y>=8},{r:.4,sel:(x,y,z)=>x>=7&&x<14&&y>=8},{r:.2,msg:'發電廠起火了！',sel:(x,y,z)=>y>=5&&x<14}],
  tv:[{r:.67,msg:'發射器斷了！護盾開始閃爍',sel:(x,y,z)=>y>=40},{r:.5,sel:(x,y,z)=>y>=30},{r:.34,msg:'能量核心掉下來了！',sel:(x,y,z)=>y>=26}],
@@ -2422,7 +2498,17 @@ const LMF={
  dream:[{sel:(x,y,z)=>y>9,at:0},{how:'top',at:.3}],
  weiwu:[{sel:(x,y,z)=>x<=8&&y>=3,at:0},{sel:(x,y,z)=>x<=13&&y>=3,at:.25},{sel:(x,y,z)=>y>=3,at:.5},{how:'top',at:.8}],
  wgstad:[{sel:(x,y,z)=>y>=9,at:0},{sel:(x,y,z)=>y>=7,at:.3},{sel:(x,y,z)=>y>=5,at:.6},{sel:(x,y,z)=>y>=3,at:.9},{at:1.2}],
- t85:[{sel:(x,y,z)=>y<30,at:0},{at:.35}]};
+ t85:[{sel:(x,y,z)=>y<30,at:0},{at:.35}],
+ jiji:[{sel:(x,y,z)=>y>=5,at:0},{at:.2}],
+ xiluo:[{sel:(x,y,z)=>z<14&&y>2,how:'top',dir:[1,0],at:0},{sel:(x,y,z)=>y>2,how:'top',dir:[-1,0],at:.35},{at:.6}],
+ gaomei:[{sel:(x,y,z)=>millOf(x,y,z)===1,how:'top',dir:[-1,0],at:0},{sel:(x,y,z)=>millOf(x,y,z)===0,how:'top',dir:[-1,0],at:.5},{at:.8}],
+ tcsta:[{sel:(x,y,z)=>x>=8&&x<17&&y>0,how:'top',dir:[0,1],at:0},{at:.4}],
+ round:[...[0,1,2,3,4].map(k=>({sel:(x,y,z)=>Math.hypot(x-15,16-z)>7&&Math.atan2(16-z,x-15)>Math.PI*(4-k)/5,at:k*.18})),{at:1}],
+ green:[{sel:(x,y,z)=>y>0&&inBox(4,x,z),how:'top',dir:[0,1],at:0},{sel:(x,y,z)=>y>0&&inBox(2,x,z),how:'top',dir:[1,0],at:.3},{sel:(x,y,z)=>y>0,how:'top',dir:[-1,0],at:.6},{at:.8}],
+ ropeway:[{sel:(x,y,z)=>x>8&&x<42,how:'top',dir:[0,1],at:0},{sel:(x,y,z)=>x>=42&&x<78,how:'top',dir:[0,1],at:.45},{at:.7}],
+ nmns:[{sel:(x,y,z)=>x<=13&&y>=3,at:0},{sel:(x,y,z)=>z<=7,how:'top',at:.35},{at:.7}],
+ opera:[{sel:(x,y,z)=>x>=10&&x<20,at:0},{sel:(x,y,z)=>x<10,how:'top',dir:[-1,0],at:.35},{how:'top',dir:[1,0],at:.6}],
+ sky7:[{sel:(x,y,z)=>y>3&&inTw(0,x),how:'top',dir:[1,0],at:0},{sel:(x,y,z)=>y>3,how:'top',dir:[1,0],at:.7},{at:1.1}]};
 const lmLocal=(b,id)=>{const k=id*3;return [Math.round((chPos[k]-C/2-b.x0)/C),chLy[id],Math.round((chPos[k+2]-C/2-b.z0)/C)]};
 // a piece of landmark b (voxel ids) breaking off: g.how 'drop' (default: falls, tumbling), 'top' (topples about its own foot), 'roll' (a wheel:
 // rolls off along x, then falls); g.dir [dx,dz] a fixed direction (e.g. toward the sea), else away from the hit (dx, dz); g.at: seconds it waits
@@ -3364,6 +3450,9 @@ function lmFinale(b){const x=b.cx,z=b.cz,h=b.h*C;lastFinale=performance.now();
  if(b.lm==='ship')for(let k=0;k<4;k++)ring(x+R2(-16,16),z+R2(-6,6),70,.9,0xffffff,.8,k*.15);
  if(b.lm==='nmmba')for(let i=0;i<110;i++)spawnIce(x+R2(-14,14),R2(4,18),z+R2(-14,14),R2(-55,55),R2(35,95),R2(-55,55),R2(1.2,2.4),2,40,i%3?['#3f9ad6','#5fc8ef','#9fe3ff','#e8f7ff'][i&3]:['#ff9f43','#ffd166','#ff6f91'][i%9/3|0]);   // the tanks burst: water and fish
  if(b.lm==='dream'||b.lm==='wgstad')for(let k=0;k<4;k++)setTimeout(()=>firework(x+R2(-30,30),R2(70,110),z+R2(-30,30)),300+k*300);
+ if(b.lm==='xiluo'||b.lm==='ropeway')for(let k=0;k<5;k++)ring(x+R2(-30,30)*(b.w>b.d?1:.2),z+R2(-30,30)*(b.d>b.w?1:.2),70,.9,0xffffff,.8,.3+k*.25);
+ if(b.lm==='gaomei')for(let k=0;k<3;k++)ring(x-60+R2(-14,14),z+R2(-40,40),70,.9,0xffffff,.8,.7+k*.4);
+ if(b.lm==='sky7')for(let k=0;k<6;k++)setTimeout(()=>firework(x+R2(-50,50),R2(120,180),z+R2(-30,30)),400+k*260);
  if(b.lm==='cranes')for(let k=0;k<3;k++)ring(x+R2(-16,16),z-30+R2(-6,6),70,.9,0xffffff,.8,.6+k*.4);
  if(b.lm==='t85')for(let k=0;k<6;k++)setTimeout(()=>firework(x+R2(-50,50),R2(120,180),z+R2(-30,30)),400+k*260);
  slowT=1.3;screenFlash(.5);shake=3.5;punch=1;rumble(1);lastCrash=0;crashSnd(1,500,1.6);
@@ -3903,8 +3992,9 @@ const FREE_CFG={
  //  should take: 10 s small, 16-18 s large, 7 s for the fragile cranes, 20 s for the boss; 世運 12 (its stands are low: moves reach less of it, 13-18/s). A weaker build deals a fraction of that (penetration halves per toughness level above its moves):
  //  e.g. 衝擊拍 + 跳躍 at 破壞力 1 vs a t3 landmark ~1.8/s (4 min), 衝擊拍 Lv2 alone vs 85 大樓 0.8/s (6 min): a wall until the player upgrades.
  lm:{eluan:{size:'small',secs:10},hcgate:{size:'small',secs:10},nmmba:{size:'large',secs:16},cranes:{size:'small',secs:7},nsysu:{size:'large',secs:18},
-  dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20}},
- lmDps:{2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
+  dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20},
+  jiji:{size:'small',secs:8},xiluo:{size:'small',secs:10},gaomei:{size:'small',secs:8},tcsta:{size:'small',secs:12},round:{size:'large',secs:14},green:{size:'small',secs:12},ropeway:{size:'small',secs:12},nmns:{size:'large',secs:16},opera:{size:'large',secs:18},sky7:{size:'large',secs:22}},
+ lmDps:{1:6,2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
  dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,
   // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
   //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
@@ -4659,7 +4749,7 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
  get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- blockedAt:(x,z,t)=>blockedAt(x,z,t),toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},blockType:(i,j)=>blockType[i*N+j],get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},blockType:(i,j)=>blockType[i*N+j],get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
