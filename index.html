@@ -1149,7 +1149,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.19.1';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.20.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
@@ -4953,8 +4953,8 @@ function fmUpdate(rdt,dt){updFish(rdt);updWPop(rdt);fmBars(rdt);if(!FREE.active)
   for(const id in PASSIVES)if(FS[id]>0&&(FM.pasT[id]-=dt)<=0){FM.pasT[id]=fmPassive(id,'every')+(FREE_CFG.passive[id].last?fmPassive(id,'last'):0);PASSIVES[id]()}}else if(started)fieldM.visible=false;
  if(FM.clearT>0&&started&&!cine){FM.clearT-=rdt;if(FM.clearT<=0)fmStageClear()}}
 // Taiwan map rows (top to bottom: stage 3, 2, 1); a stage opens once the one before it is cleared. FM_READY: stages that exist (the rest read
-// 未來開放); FM_TRY: stages open from the start while they are being tested
-const FM_READY=2,FM_TRY=2,fmOpen=n=>n<=FM_READY&&n<=Math.max(FM.unlocked,FM_TRY);
+// 未來開放); FM_TRY: stages open from the start (1; the test copy on claude.ai is made with 2, arch/trycopy.sh)
+const FM_READY=2,FM_TRY=1,fmOpen=n=>n<=FM_READY&&n<=Math.max(FM.unlocked,FM_TRY);
 function renderTW(){const rows=document.querySelectorAll('#tw .twrow'),cs=document.querySelectorAll('#tw svg circle');
  for(let n=1;n<=3;n++){const r=rows[3-n],rec=FM.stages[n],on=fmOpen(n),b=r.querySelector('button'),i=r.querySelector('i');
   r.classList.toggle('on',on);if(b)b.hidden=!on;if(i){i.hidden=!!b&&on;i.textContent=n>FM_READY?'未來開放':'通過第 '+(n-1)+' 關後開放'}

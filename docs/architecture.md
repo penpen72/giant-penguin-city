@@ -68,7 +68,7 @@ ST（現在的能力） = BASE（基礎） × PENGUINS[造型].stats（造型）
 
 1. 加一筆 `CITIES[CITY_Fn]`（地形、佈局函式）
 2. 加一筆 `FREE_CFG.stages[n] = {name, seed, city}`，需要的話加上該關的 `econ`（價格倍率 `price`、個別價格、起始魚）和 `events`（在地事件）
-3. 關卡選擇頁的 `FM_READY` 改成 n
+3. 關卡選擇頁的 `FM_READY` 改成 n；`FM_TRY` 是一開始就能進的關卡數，正式版是 1
 
 核心程式不用改。存檔每關帶地圖簽章，改了某關的地圖只會清掉那一關的進度。
 

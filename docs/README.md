@@ -5,7 +5,7 @@
 | 文件 | 內容 |
 |---|---|
 | [free-mode-combat.md](free-mode-combat.md) | 自由模式的戰鬥系統：方塊血量、傷害公式、穿透、招式數值、冷卻、技能 |
-| [free-mode-stages-events.md](free-mode-stages-events.md) | 自由模式的關卡（各關獨立的經濟）與事件（通用事件、南部專屬事件） |
+| [free-mode-stages-events.md](free-mode-stages-events.md) | 自由模式的關卡（南部、中部的地圖、分區、城牆、地標，各關獨立的經濟）、事件與鏡頭演出 |
 | [ui.md](ui.md) | 介面：圖示、招式按鍵、左上面板、技能頁、地圖、選關、說明 |
 | [penguins.md](penguins.md) | 企鵝造型：成年、寶寶、冰晶的設計、取得方式與能力 |
 | [graphics.md](graphics.md) | 畫面：光線、影子、招式特效、體型與鏡頭 |
