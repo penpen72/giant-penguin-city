@@ -1263,7 +1263,8 @@ function storyTypeOf(i,j){
 //  rivers: [{w0, w1 (width at source / mouth), p: [[x, z], ...] control points}] · height(x, z, dR, sea) solid ground of an 8-unit column (0 = flat; sea(): turn
 //  it into water) · cls(x, z, riv) class of a flat 4-unit cell · road(ax, line, m) false = no road on that segment (missing = all) · way(x0, z0, x1, z1) does a path cross this plot (nothing is built on it) ·
 //  tint(x, z, h) 'isl' / 'low' /
-//  '' palette of a mountain column · shoal(x, z) 0..1 a sandbar under shallow water (missing = none) · decks: [{x0, z0, x1, z1, box(put)}] bridges that are not on a road
+//  '' palette of a mountain column · shoal(x, z) 0..1 a sandbar under shallow water (missing = none) · decks: [{x0, z0, x1, z1, box(put)}] bridges that are not on a road ·
+//  props(put) other fixed boxes nobody can break (missing = none)
 // TG: 4-unit grid over ±TGH, cls 0 land / 1 sea / 2 river / 3 mountain or mound.  MG: 8-unit mountain height grid (0 = none).
 // The walk plane stays flat at y=0: mountains and mounds only block, water is the ground texture cut away over a water plane.
 let TER=null,wadeY=0;const TERS={};   // TER: the loaded city's terrain, TERS: every terrain built so far, by city id;
@@ -1391,7 +1392,7 @@ function fmTerrMeshes(Tr,S){const mh=Tr.mh,at=(ix,iz)=>ix<0||iz<0||ix>=MGN||iz>=
    for(const [r0,r1] of cut)for(const sd of [-1,1]){const rl=r1-r0,rc=(r0+r1)/2;put(rc,l+sd*6.3,.05,rl,.5,.9,'#d9dde2');put(rc,l+sd*6.6,1.15,rl,.35,.5,'#f1f3f5');
     for(let p=r0+1;p<=r1-1;p+=5)put(p,l+sd*6.6,.3,.5,1,.5,'#c3c8ce')}
    for(let p=s.b0+2;p<s.b1-2;p+=6)put(p+1.5,l,.06,3,.02,.5,'#f4d35e')}
-  for(const d of S.decks||[])d.box((x,y,z,sx,sy,sz,col)=>B_.push(x,y,z,sx,sy,sz,col));
+  const put=(x,y,z,sx,sy,sz,col)=>B_.push(x,y,z,sx,sy,sz,col);for(const d of S.decks||[])d.box(put);if(S.props)S.props(put);
   const bm=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,.5,0),matPlain,Math.max(1,B_.length/7));bm.setMatrixAt(0,ZERO);bm.setColorAt(0,COL.set('#fff'));
   for(let q=0;q<B_.length/7;q++){const o=q*7;M4.makeScale(B_[o+3],B_[o+4],B_[o+5]);M4.setPosition(B_[o],B_[o+1],B_[o+2]);bm.setMatrixAt(q,M4);bm.setColorAt(q,COL.set(B_[o+6]))}
   bm.castShadow=bm.receiveShadow=true;bm.frustumCulled=false;scene.add(bm);Tr.meshes.push(bm);Tr.brgN=B_.length/7}
@@ -1732,8 +1733,12 @@ const f2Dadu=u=>14.75+.32*Math.sin(u*.62),f2Zhuo=u=>21.75+.28*Math.sin(u*.5+1); 
 const F2_LAKE=[21,17.9,1.35,1];   // 日月潭: centre, radii
 // ways through the mountains (blocks): the road up to 清境, over to 日月潭, the road through 南投, the railway's last stretch
 const F2_PASS=[[[17.9,11],[18.6,10.6],[19.3,9.9],[20.2,9.4],[21,8.6]],[[21,8.4],[21.6,9.2],[21.9,10.5],[21.4,12],[21.5,13.6],[21.7,15],[21.2,16.2]],[[12.7,17],[14,16.9],[15.6,17.1],[17,16.5],[18.4,16.4],[19.7,16.7],[20.6,16.5]]];
-// 集集線: from the viaduct's west end down the line of road 9, then east along road 20 to 日月潭 (it stands in for those roads)
-const F2_RAIL=[[9.5,13.3],[9.12,13.5],[9,13.95],[9,19.4],[9.18,19.82],[9.6,20],[18,20],[18.5,19.8],[19.3,18.9]];
+// the railway: corners [u, v, radius]. It comes out of the northern hills, runs down outside 台74, along the front of 台中火車站, and goes round from there: 彰化, 集集,
+// 日月潭, over 大肚溪 and back to the station. Its last point is an earlier one: that is where the round closes (trackOf)
+const roundWay=P=>P.flatMap((b,k)=>{const a=P[k-1],c=P[k+1];if(!b[2]||!a||!c)return [[b[0],b[1]]];const la=Math.hypot(a[0]-b[0],a[1]-b[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(b[2],la/2,lc/2),o=[];
+ for(let s=0;s<=5;s++){const t=s/5,w=[0,1].map(i=>(1-t)*(1-t)*(b[i]+(a[i]-b[i])*r/la)+2*t*(1-t)*b[i]+t*t*(b[i]+(c[i]-b[i])*r/lc));o.push(w)}return o});
+const F2_RAIL=roundWay([[18,-.9],[18,13.72,.42],[16.08,13.72],[9,13.72,.42],[9,20,.55],[18,20,.42],[18.7,19.5,.42],[18.9,18.4,.5],[18.35,17.2,.5],[18.02,16,.5],[16.5,16,.5],[16.5,13.72,.42],[16.08,13.72]]);
+const F2_TUNNEL=[f2X(18),-596];   // its mouth in the northern hills [x, z]
 const polyD=(p,u,v)=>{let d=1e9;for(let k=0;k<p.length-1;k++){const [a,b]=p[k],[c,e]=p[k+1],L=(c-a)**2+(e-b)**2,t=clamp(((u-a)*(c-a)+(v-b)*(e-b))/L,0,1);d=Math.min(d,Math.hypot(u-a-(c-a)*t,v-b-(e-b)*t))}return d};
 // how deep (units) a point is inside ground nobody walks over: 大肚台地 and 八卦台地 (low plateaus with gaps where roads 5, 10 / 17 run), the central
 // mountains round 清境 and 日月潭, wooded hills that close the map in the north and south. [depth, kind: 0 plateau, 1 mountain, 2 hill]
@@ -1745,12 +1750,15 @@ function f2High(x,z){const u=f2U(x),v=f2U(z);
  let m=v<20.7?(u-(18.75+.35*Math.sin(v*.8)+.2*Math.sin(v*2.1)))*48:-1;m=Math.max(m,(u-23.35-.15*Math.sin(v*3))*48);
  if(m>0){const el=(a,b,r,q)=>(Math.hypot((u-a)/r,(v-b)/q)-1)*Math.min(r,q)*48;
   m=Math.min(m,el(21.6,7.6,1.75,1.55),el(20.9,17.6,2.5,2.35));for(const p of F2_PASS)m=Math.min(m,(polyD(p,u,v)-.56)*48);m=Math.min(m,(polyD(F2_RAIL,u,v)-.5)*48);put(m,1)}
- put(-588-z+7*Math.sin(x*.03)+4*Math.sin(x*.11),2);put(z-590+7*Math.sin(x*.027+2)+4*Math.sin(x*.09),2);
+ put(Math.min(-588-z+7*Math.sin(x*.03)+4*Math.sin(x*.11),Math.max(Math.abs(x-F2_TUNNEL[0])-12,F2_TUNNEL[1]-z)),2);put(z-590+7*Math.sin(x*.027+2)+4*Math.sin(x*.09),2);
  return [d,k]}
+const F2_BR=[f2X(16.5),106,138];   // the railway's bridge next to 台中火車站 [x, z0, z1]
+const railBridge=(x,z0,z1)=>({x0:x-6,z0,x1:x+6,z1,box(put){const z=(z0+z1)/2,L=z1-z0;put(x,-.75,z,11,.8,L,'#7d8794');for(const s of [-1,1]){put(x+s*5.4,.05,z,.7,1.1,L,'#a7adb8');put(x+s*2,.25,z,.5,.4,L,'#d5dae0')}for(let q=z0+2;q<z1;q+=4)put(x,.06,q,7.4,.2,1.4,'#7a5f45')}});
 const F2_SHAPE={
  rivers:[{w0:18,w1:34,p:[19.75,18,16,14,12,10,8,6,4,2,0,-3].map(u=>[f2X(u),f2X(f2Dadu(u))])},{w0:50,w1:50,p:[27.5,25.5,23.5,21.5,19.5,17.5,15.5,13.5,11.5,9.5,7.5,5.5,3.5,1.5,-.5,-3].map(u=>[f2X(u),f2X(f2Zhuo(u))])}],
  height(x,z,dR,sea){if(dR<6)return 0;const [d,k]=f2High(x,z);if(d<=0)return 0;
   if(k===0)return d<9?12:d<18?18:24+(vnoise(x,z,40,81)>.55?6:0);
+  if(k===2&&z<0&&Math.abs(x-F2_TUNNEL[0])<20&&z>F2_TUNNEL[1]-44)return 30;   // over the tunnel
   const nz=fbm(x,z,83),s=Math.min(1,d/170);let h=k===1?Math.min(280,(14+215*Math.pow(s,1.1))*(.6+.75*nz)):Math.min(54,8+44*Math.min(1,d/80)*(.5+nz));
   h*=.25+.75*sstep(Math.min(700-Math.abs(z),730-x)/70);if(dR<40&&k===1)h*=.3+.7*sstep((dR-6)/40);
   h=Math.min(h,10+.55*d);   // never steeper than the 2.5D view looks down (tan .62 = .71): nothing hides a penguin standing at its foot
@@ -1759,11 +1767,14 @@ const F2_SHAPE={
  // no square grid in 南投, 清境 and round 日月潭; only every other road on the 彰化 plain and the south bank; none through a wall, a landmark or the railway
  road(ax,line,m){const u0=ax?line:m,v0=ax?m:line,u=ax?line:m+.5,v=ax?m+.5:line;
   if(u>18.4||(u>12.6&&v>15.1&&v<21.2)||(ax&&m>=20))return false;if(v>15.1&&line%2&&line!==23)return false;   // roads stop at 濁水溪: its one bridge is 西螺大橋
-  if(ax?line===9&&m>=13&&m<20:line===20&&m>=8)return false;
+  if(ax?(line===9&&m>=13&&m<20)||(line===18&&m<14):line===20&&m>=8)return false;
   const x0=(ax?line*24-3:m*24),x1=ax?line*24+3:m*24+24,z0=ax?m*24:line*24-3,z1=ax?m*24+24:line*24+3;return !F2_SOLID.some(r=>r[0]<x1&&r[0]+r[2]>x0&&r[1]<z1&&r[1]+r[3]>z0)},
  way(x0,z0,x1,z1){const near=(p,w)=>{for(let k=0;k<=2;k++)for(let l=0;l<=2;l++)if(polyD(p,f2U(x0+(x1-x0)*k/2),f2U(z0+(z1-z0)*l/2))*48<w)return true;return false};return near(F2_RAIL,6)||F2_PASS.some(p=>near(p,5))},
  tint:(x,z,h)=>f2High(x,z)[1]===0||h<=12?'low':'',
- decks:[{x0:f2X(9)-6,z0:92,x1:f2X(9)+6,z1:150,box(put){const x=f2X(9);put(x,-.75,121,11,.8,58,'#7d8794');for(const s of [-1,1]){put(x+s*5.4,.05,121,.7,1.1,58,'#a7adb8');put(x+s*2,.25,121,.5,.4,58,'#d5dae0')}for(let z=94;z<150;z+=4)put(x,.06,z,7.4,.2,1.4,'#7a5f45')}}]};
+ decks:[railBridge(f2X(9),92,150),railBridge(F2_BR[0],F2_BR[1],F2_BR[2])],
+ // the tunnel mouth: a stone arch round a black hole
+ props(put){const [x,z]=F2_TUNNEL;put(x,0,z+.4,15,24,.8,'#14181f');for(const s of [-1,1])for(let y=0;y<24;y+=4)put(x+s*9.2,y,z+1.6,4.4+(y/4%2)*.8,4,4,(y/4)%2?'#a29d90':'#8f8d84');
+  for(let k=-3;k<=3;k++)put(x+k*3.4,23.6+(Math.abs(k)<2?1:0),z+1.8,3.4,k?5:7,4.4,k?(k&1?'#a29d90':'#8f8d84'):'#c8c2b4');put(x,29.2,z+1.4,25,1.6,3.6,'#b9b4a6')}};
 // footprints (voxels: x, z, w, d) that roads stop at: walls and landmarks (steps 3 and 4 fill them in)
 const F2_SOLID=[];
 /* buildings only stage 2 has: (x, y, z) -> colour, hollow like every other model. Sizes and districts: docs/free-mode-stages-events.md, 特色建築 */
@@ -1973,8 +1984,11 @@ function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
  {path(F2_RAIL,10,'#a59a86');const P2=F2_RAIL.map(([u,v])=>[f2X(u),f2X(v)]);let left=0;
   for(let k=0;k<P2.length-1;k++){const [ax,az]=P2[k],[bx,bz]=P2[k+1],L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L;g.strokeStyle='#7a5f45';g.lineWidth=1.4*sc;g.lineCap='butt';let t=left;
    for(;t<L;t+=4){const x=ax+dx*t,z=az+dz*t;g.beginPath();g.moveTo(X(x-dz*3.7),X(z+dx*3.7));g.lineTo(X(x+dz*3.7),X(z-dx*3.7));g.stroke()}left=t-L}
-  for(const s of [-2,2]){g.strokeStyle='#dfe3e8';g.lineWidth=1.5;g.lineJoin='round';g.beginPath();P2.forEach(([x,z],k)=>{const q=P2[Math.min(k+1,P2.length-1)],o=P2[Math.max(k-1,0)],L=Math.hypot(q[0]-o[0],q[1]-o[1]),nx=-(q[1]-o[1])/L,nz=(q[0]-o[0])/L;g[k?'lineTo':'moveTo'](X(x+nx*s),X(z+nz*s))});g.stroke()}}
- gRoads(gc);gDone(gc)}
+}
+ gRoads(gc);
+ // the rails on top: they run on over a crossing
+ {const P2=F2_RAIL.map(([u,v])=>[f2X(u),f2X(v)]);for(const s of [-2,2]){g.strokeStyle='#dfe3e8';g.lineWidth=1.5;g.lineJoin='round';g.beginPath();P2.forEach(([x,z],k)=>{const q=P2[Math.min(k+1,P2.length-1)],o=P2[Math.max(k-1,0)],L=Math.hypot(q[0]-o[0],q[1]-o[1]),nx=-(q[1]-o[1])/L,nz=(q[0]-o[0])/L;g[k?'lineTo':'moveTo'](X(x+nx*s),X(z+nz*s))});g.stroke()}}
+ gDone(gc)}
 const THC=['#f2efe6','#e8d9c0','#d9e4e8','#f0d8c8','#cfd8c4','#e6e0f0','#f3e3b5','#d7c9b8'],BOATC=['#3f7fd0','#e0544f','#3e9a72','#f2b632'];
 const contCols=['#d8433b','#3f7fd0','#3e9a72','#e8963c','#e9edf0','#7a5fc0'];
 const TINC=[['#4f86c6','#3d6fb0'],['#3fa7a0','#2f8b86'],['#c0673a','#a5532e'],['#e9edf0','#c9d0d6'],['#5b9fd9','#4a86bc'],['#d9a441','#bf8d33']],AWN=['#e0544f','#3f7fd0','#3e9a72','#f2b632','#ff8c42'];
@@ -1995,7 +2009,9 @@ CITIES[CITY_STORY]=Object.assign({},CITY_BASE,{id:'s',grid:GRID0,land:LAND0,type
 // the free stages share the terrain and what follows from it. Fixed design + hash noise: never calls rnd()
 const CITY_FREE=Object.assign({},CITY_BASE,{prep:fmTerrain,ter:true,specOK:fmSpecOK,plot:()=>TER.plot,placeCar:fmPlaceCar,carBounce:true,wet:fmWet,mtnH:fmMtnH,keepOut:fmKeepOut,mapTer:fmMapTer});
 CITIES[CITY_F1]=Object.assign({},CITY_FREE,{id:'f1',grid:{n:20,jb:18,th:640},land:LAND0,shape:F1_SHAPE,typeOf:typeOfF1,ground:makeGroundF1,mapR:640,lms:F1_LMS});
-CITIES[CITY_F2]=Object.assign({},CITY_FREE,{id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,ground:makeGroundF2,fill:F2_FILL,fixed:f2Fixed,mapR:736,
+// its map also shows the railway
+function f2MapTer(g,R,k){fmMapTer(g,R,k);const X=x=>(x+R)*k;g.lineJoin='round';for(const [w,c,d] of [[4,'#fbfaf6',[]],[2.6,'#6b5a48',[]],[1.2,'#fbfaf6',[4,4]]]){g.lineWidth=w;g.strokeStyle=c;g.setLineDash(d);g.beginPath();F2_RAIL.forEach(([u,v],i)=>g[i?'lineTo':'moveTo'](X(f2X(u)),X(Math.max(f2X(v),F2_TUNNEL[1]))));g.stroke()}g.setLineDash([])}
+CITIES[CITY_F2]=Object.assign({},CITY_FREE,{id:'f2',grid:{n:24,jb:24,th:736},land:{from:[f2X(2.6),f2X(21.92)],to:[f2X(7.6),f2X(20.8)]},shape:F2_SHAPE,typeOf:typeOfF2,ground:makeGroundF2,mapTer:f2MapTer,fill:F2_FILL,fixed:f2Fixed,mapR:736,
  walls:['ringwall','railwall','boxwall'],lms:F2_LMS});
 let CITY=CITIES[CITY_STORY];
 function genSpecs(){
@@ -4110,8 +4126,8 @@ const FREE_CFG={
    {id:'grain',kind:'spill',on:'kind:silo',n:90,cols:['#e6c35a','#d9b244','#f0d27a']},   // 穀倉: grain pours out
    {id:'paint',kind:'confetti',on:'kind:rainbow',n:46},
    // the four moments of the stage, each once, when its landmark falls: the engine shed, the station (the south gate), the museum, the tower
-   // 蒸汽火車: engine + 4 coaches down the railway at speed; the first from the shed, then one every `every` s. stop: s at the terminus by the lake, then it backs up to the city; brake: how a car that lost its engine slows down; rest: s the chip still counts those
-   {id:'train',chip:{name:'蒸汽火車',unit:['火車','節']},kind:'train',name:'蒸汽火車來了！',good:true,on:'lm:round',every:270,speed:26,stop:4,brake:9,rest:40,head:80000,bounty:40000,
+   // 蒸汽火車: engine + 4 coaches, round and round at speed until they are broken. The first bursts out of the shed; the next comes `every` s after the last one is over (again), out of the northern hills. brake: how a car that lost its engine slows down; rest: s the chip still counts those; shy: s without a hit after which a train out of sight has no chip
+   {id:'train',chip:{name:'蒸汽火車',unit:['火車','節']},kind:'train',name:'蒸汽火車來了！',good:true,on:'lm:round',every:270,again:true,speed:26,brake:9,rest:40,shy:10,head:80000,bounty:40000,
     shot:[{of:'it',t:1.1,a:[.3,.5],r:[58,48],h:[15,15],y:[13,12],slow:1},{of:'it',t:1.4,a:[.95,1.9],r:[56,70],h:[20,26],y:[11,9],slow:1},{of:'it',t:1.1,a:[2.5,2.75],r:[80,150],h:[34,70],y:[12,2],slow:1}]},
    {id:'gate',kind:'view',on:'lm:tcsta',shot:[{of:'sky7',t:3.4,pos:[[-40,26,125],[-17,15,34],[-7,24,-30],[0,64,-88],[-6,92,-138]],y:[40,42,50,62,66],slow:1}]},
    // 恐龍出沒: once. hits it takes (12 like the guardian robot), dur: s it walks about, home: s it has to get back, rest: s it looks round after a house, area: how far from home it goes, r: its tread
@@ -4480,6 +4496,7 @@ function fmEvSched(){const E=FREE_CFG.events,pc=pctNow();
  for(const d of FE.list){if(d.on&&!d.every)continue;const s=fmEvSt(d);
   if(d.on&&s.due===undefined){const b=LM[d.on.slice(3)];if(b&&b.counted)s.due=FE.t+d.every;continue}   // set off by a landmark that fell before the game was reloaded: carry on
   if(s.due===undefined){const f=d.first||{};if((f.toppled===undefined||toppled>=f.toppled)&&(f.pct===undefined||pc>=f.pct)&&(f.t===undefined||FE.t>=f.t))s.due=FE.t;else continue}
+  if(d.again&&FEB[d.kind]()){s.due=FE.t+d.every;continue}   // the wait begins when the last one is over
   if(FE.t<s.due||FE.t<E.warm||FE.t-FE.last<E.gap||(FEB[d.kind]&&FEB[d.kind]()))continue;
   s.due=d.every?FE.t+d.every:Infinity;fmEvStart(d);return}}   // at most one start per check
 function fmEvTopple(b){if(b.gust&&FE.gust)fmBlow(b);if(!FREE_CFG.events.on)return;
@@ -4501,12 +4518,12 @@ function fmRing(type,n,rad,o){let alive=0;for(const e of enemies)if(!e.dead)aliv
   if(!ok)continue;if(air){x=P.x+Math.sin(a)*rad;z=P.z+Math.cos(a)*rad}
   spawnEnemy(type,x,z,Object.assign({a,life:32},o));k++}return k}
 // event chips. FES[kind](d, t since the start) reads the running event itself: [targets left, seconds until it ends (<0: leaving)], null = nothing
-// there. fmChips (10x a second) turns every run into {id, icon, name, text, k (0-1 of its time left), st} for FREEUI.events
+// there; a third value true = still on, but too far off to need a chip. fmChips (10x a second) turns every run into {id, icon, name, text, k (0-1 of its time left), st} for FREEUI.events
 const JET_WAIT=1.5,JET_GAP=8,JET_FLY=5;   // first pass after WAIT, one every GAP, each crosses the map in ~FLY s
 const enemySt=d=>{let n=0,L=-99;for(const e of enemies)if(!e.dead&&!e.fall&&e.evid===d.id){n++;L=Math.max(L,e.life-e.t)}return n?[n,L]:null};
 const FES={police:enemySt,news:enemySt,tank:enemySt,rex:enemySt,
  gust:d=>FE.gust?[1,d.dur-FE.gust.t]:null,
- train(d){const E=FE.train;if(!E||!E.on)return null;const n=E.cars.filter(q=>q.up).length,e=E.cars[0];return n&&(e.up||E.still<d.rest)?[n,e.up?(E.dir>0?(2*RAILT.len-e.s)/d.speed+E.wait:e.s/d.speed)+2:d.rest-E.still]:null},
+ train(d){const E=FE.train;if(!E||!E.on)return null;const l=E.cars.filter(q=>q.up),up=E.cars[0].up;return l.length&&(up||E.still<d.rest)?[l.length,d.rest-(up?0:E.still),up&&E.t-E.last>d.shy&&!l.some(q=>evNear(q.cx,q.cz,220))]:null},
  jam(d){const E=FE.jam;if(!E)return null;const n=E.cars.filter(c=>c.st<3).length;return n?[n,d.dur-E.t]:null},
  sheep(d){const E=FE.flock;if(!E)return null;const n=E.l.filter(q=>q.st===1||q.st===2).length;return n?[n,d.dur-E.t]:null},
  jet(d,t){const L=JET_WAIT+JET_GAP*(d.passes-1)+JET_FLY-t;return L>0?[d.passes-clamp(Math.floor((t-JET_WAIT)/JET_GAP),0,d.passes-1),L]:null},
@@ -4517,6 +4534,7 @@ const FES={police:enemySt,news:enemySt,tank:enemySt,rex:enemySt,
 function fmChips(){const c=FREE_CFG.events.chips,out=[];
  for(const id in FE.run){const r=FE.run[id],d=r.d,h=d.chip,o={id,icon:d.kind,name:h.name,good:!!d.good,text:'',k:0,st:'on'};
   if(!r.end){const s=FES[d.kind](d,FE.t-r.t0);
+   if(s&&s[2]){r.seen=true;continue}
    if(s&&s[1]>-c.out){r.seen=true;const L=Math.max(0,s[1]);r.dur=Math.max(r.dur,L);o.k=L/r.dur;o.st=L<=0?'out':L<=Math.min(c.warn,r.dur*.3)?'warn':'on';
     o.text=L<=0?h.out:h.txt||h.unit[0]+' 剩 '+s[0]+' '+h.unit[1]}
    else if(r.seen){const f=Math.floor((FE.paid[id]||0)-r.p0);r.end=FE.t+c.hold;r.got=f>0?'結束　+'+fmtF(f):'結束'}
@@ -4526,7 +4544,7 @@ function fmChips(){const c=FREE_CFG.events.chips,out=[];
   out.push(o)}
  FU('events',out)}
 const FEB={tuna:()=>!!(FE.boats&&FE.boats.some(b=>b.on)),pond:()=>!!FE.pond,night:()=>!!FE.night,scoot:()=>!!FE.sc,
- gust:()=>!!FE.gust,train:()=>!!(FE.train&&FE.train.on&&!FE.train.still),jam:()=>!!FE.jam,sheep:()=>!!FE.flock,rex:()=>!!FE.rex};   // busy: the last one still running
+ gust:()=>!!FE.gust,train:()=>!!(FE.train&&FE.train.on&&FE.train.still<FE.train.d.rest),jam:()=>!!FE.jam,sheep:()=>!!FE.flock,rex:()=>!!FE.rex};   // busy: the last one still running
 const FEK={   // may return what a shot can follow ({cx, cz, yaw, move})
  gust:d=>fmGustStart(d),train:(d,k,b)=>fmTrainStart(d,b),jam:d=>fmJamStart(d),sheep:d=>fmFlockStart(d),rex:(d,k,b)=>fmRexStart(d,b),
  police(d,k){fmRing('police',Math.min(d.nMax,d.n+d.nStep*k),210,{bty:d.bounty,evid:d.id})},
@@ -4570,10 +4588,11 @@ function voxGeo(fn,[w,h,d],s,piv){const bx=new T.BoxGeometry(1,1,1).attributes,b
 const voxMat=new T.MeshLambertMaterial({vertexColors:true});
 const voxModel=(g,geo)=>{const m=new T.Mesh(geo,voxMat);m.castShadow=true;g.add(m);return m};
 const voxPool=(geo,mat,n,col)=>{const m=new T.InstancedMesh(geo,mat,n);if(col)m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=!mat.transparent;m.count=0;scene.add(m);return m};
-// a way over the map (points in blocks from its north-west corner) by distance: at(s) -> {x, z, yaw}; near(x, z) -> the s closest to a place
+// a way over the map (points in blocks from its north-west corner) by distance: at(s) -> {x, z, yaw}; near(x, z) -> the s closest to a place. When its last point is
+// also an earlier one it goes round from there on, for ever (round: the length of a round, 0 = it just ends)
 function trackOf(W){const p=W.map(([u,v])=>[f2X(u),f2X(v)]),L=[0];for(let k=1;k<p.length;k++)L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
- const len=L[L.length-1],at=s=>{let k=1;while(k<L.length-1&&s>L[k])k++;const [ax,az]=p[k-1],[bx,bz]=p[k],u=(s-L[k-1])/(L[k]-L[k-1]);return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,yaw:Math.atan2(bx-ax,bz-az)}};
- return {len,at,near(x,z){let m=0,bd=1e9;for(let s=0;s<=len;s+=4){const q=at(s),d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;m=s}}return m}}}
+ const len=L[L.length-1],c=p.findIndex((q,k)=>k<p.length-1&&Math.hypot(q[0]-p[p.length-1][0],q[1]-p[p.length-1][1])<.01),round=c<0?0:len-L[c],at=s=>{if(round&&s>len)s=L[c]+(s-L[c])%round;let k=1;while(k<L.length-1&&s>L[k])k++;const [ax,az]=p[k-1],[bx,bz]=p[k],u=(s-L[k-1])/(L[k]-L[k-1]);return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,yaw:Math.atan2(bx-ax,bz-az)}};
+ return {len,round,at,near(x,z){let m=0,bd=1e9;for(let s=0;s<=len;s+=4){const q=at(s),d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;m=s}}return m}}}
 const RAILT=trackOf(F2_RAIL),FLOCKT=trackOf(F2_PASS[1]);
 const evNear=(x,z,r)=>Math.hypot(P.x-x,P.z-z)<r;   // close enough to be heard
 /* 高美大風: for dur s every building of d.area gets b.gust = d.mult (fmDmg takes it x that); one that is felled meanwhile is picked up, flies east and
@@ -4599,29 +4618,32 @@ function fmMills(dt){const b=LM.gaomei;if(!b||b.dead)return;let R=FE.mill;
  R.v+=((FE.gust?7:.5)-R.v)*Math.min(1,dt*.8);R.a+=R.v*dt;
  for(const [id,dy,dz,k] of R.q){if(!chAlive[id])continue;const a=R.a+k*.7,c=Math.cos(a),s=Math.sin(a),m=chM[id],i=chI[id],d=dirty[m];
   Q.set(Math.sin(a/2),0,0,Math.cos(a/2));V.set(chPos[id*3],chPos[id*3+1]+dy-(dy*c-dz*s),chPos[id*3+2]+dz-(dy*s+dz*c));M4.compose(V,Q,ONE);bMesh[m].setMatrixAt(i,M4);if(i<d[0])d[0]=i;if(i>d[1])d[1]=i}}
-/* 蒸汽火車: an engine and four coaches run down the railway to the lake, stop there and back up into the city, where the track ends under the viaduct. The first one bursts
- out of the engine shed. A car behind a broken one has nothing to pull it (free): it rolls to a stop and stays until it is hit, picked up on the way back, or the next train is due */
+/* 蒸汽火車: an engine and four coaches run round the railway until they are broken. The first one bursts out of the engine shed, the next ones come out of the tunnel in the
+ north. A car behind a broken one has nothing to pull it (free): it rolls to a stop and stays; the engine, a round later, runs into it, and the whole train piles up */
 const CARL=[18*1.6,15*1.6,1.6];   // length of the engine, of a coach, the gap
 function fmTrainMesh(){const mk=(fn,wdh)=>{const g=new T.Group();voxModel(g,voxGeo(fn,wdh,1.6,[3.5,0,wdh[2]/2]));g.visible=false;scene.add(g);return g};
  return FE.train={on:false,cars:[mk(F2M.loco,[7,13,18]),...['#b5533a','#3f7d5a','#b5533a','#2f5f86'].map(c=>mk(F2M.coach(c),[7,8,15]))].map((g,i)=>({g,i,L:CARL[i?1:0],up:false,s:0,v:0,cx:0,cz:0,yaw:0,move:fmTrain}))}}
 function fmTrainStart(d,b){const E=FE.train||fmTrainMesh();let s0=0;if(b){s0=RAILT.near(b.cx,b.cz);const m=RAILT.near(P.x,P.z),w=RAILT.at(m);if(evNear(w.x,w.z,44)&&m>s0-44&&m<s0+90)s0=m+44}   // out of the dust on the far side of a penguin that stands in the way
- let s=s0+(b?8:0);E.on=true;E.d=d;E.s0=s0;E.dir=1;E.wait=d.stop;E.puff=E.chug=E.still=E.t=0;E.last=-9;
- for(const q of E.cars){if(q.i)s-=(E.cars[q.i-1].L+q.L)/2+CARL[2];Object.assign(q,{up:true,home:false,free:false,s,v:d.speed});fmTrainPut(q)}
+ let s=s0+(b?8:0);E.on=true;E.d=d;E.s0=s0;E.puff=E.chug=E.still=E.t=E.last=0;
+ for(const q of E.cars){if(q.i)s-=(E.cars[q.i-1].L+q.L)/2+CARL[2];Object.assign(q,{up:true,free:false,s,v:d.speed});fmTrainPut(q)}
  const q=E.cars[0];for(let k=0;k<26;k++)smoke(q.cx+R2(-9,9),R2(2,16),q.cz+R2(-9,9),R2(1.6,3.2),MR()<.5?'#e9e9ec':'#cbb79a');
  tone(740,740,.5,'square',.05);tone(932,932,.5,'square',.04);after(.65,()=>{tone(740,740,.9,'square',.05);tone(932,932,.9,'square',.04)});return q}
 function fmTrainPut(q){const E=FE.train,a=RAILT.at(q.s+q.L*.34),c=RAILT.at(q.s-q.L*.34);q.cx=(a.x+c.x)/2;q.cz=(a.z+c.z)/2;q.yaw=Math.atan2(a.x-c.x,a.z-c.z);q.g.visible=q.up&&q.s-q.L*.3>E.s0;q.g.position.set(q.cx,.2,q.cz);q.g.rotation.y=q.yaw}
-function fmTrain(dt){const E=FE.train;if(!E||!E.on)return;const d=E.d,e=E.cars[0],END=RAILT.len-e.L/2-2;E.t+=dt;let any=false,last=null;
- // the engine sets the pace: out to the terminus, a stop there, back to the city, in under the viaduct
- if(e.up){if(E.dir>0){e.v=Math.min(d.speed,3+(END-e.s)*1.1);if(e.s>=END-.5){e.v=0;if((E.wait-=dt)<=0){E.dir=-1;E.s0=0;tone(740,740,.35,'square',.05);tone(932,932,.35,'square',.04)}}}else e.v=Math.max(-d.speed,e.v-dt*14)}
+function fmTrain(dt){const E=FE.train;if(!E||!E.on)return;const d=E.d,e=E.cars[0];E.t+=dt;let any=false,last=null;
+ if(e.up)e.v=d.speed;   // the engine sets the pace
  for(const q of E.cars){if(!q.up)continue;any=true;
-  if(q.i){q.free=!(e.up&&last&&!last.free&&last.s-q.s<=(last.L+q.L)/2+CARL[2]+1);q.v=q.free?Math.max(0,q.v-d.brake*dt):e.v}   // coupled: right behind a car that hangs on the engine. Backing up, it picks loose cars up again
-  q.s+=q.v*dt;last=q;fmTrainPut(q);if(!cine&&q.g.visible&&!P.air&&carHit(q,P.x,P.z,12*PS)){fmTrainBreak(q);continue}   // it runs into the penguin
-  if(E.dir<0&&q.s+q.L/2<0){q.up=false;q.home=true;q.g.visible=false}}
- E.on=any;if(!e.up){if(!e.home)E.still+=dt;return}
+  if(q.i){q.free=q.free||!(e.up&&last&&!last.free&&last.s-q.s<=(last.L+q.L)/2+CARL[2]+1);q.v=q.free?Math.max(0,q.v-d.brake*dt):e.v}   // coupled: right behind a car that hangs on the engine
+  q.s+=q.v*dt;last=q;fmTrainPut(q);if(!cine&&q.g.visible&&!P.air&&carHit(q,P.x,P.z,12*PS))fmTrainBreak(q)}   // it runs into the penguin
+ E.on=any;if(!e.up){E.still+=dt;return}
+ const nx=e.cx+Math.sin(e.yaw)*e.L/2,nz=e.cz+Math.cos(e.yaw)*e.L/2,hit=E.cars.find(q=>q.up&&q.free&&carHit(q,nx,nz,0));if(hit)return fmTrainPile(hit);
+ if(e.g.visible)hitCars(nx,2,nz,5,46);   // whatever drives over a crossing
  if((E.puff-=dt)<=0){E.puff=e.v?.09:.2;const x=e.cx+Math.sin(e.yaw)*9,z=e.cz+Math.cos(e.yaw)*9;smoke(x,21,z,R2(1,1.9),MR()<.6?'#f1f1f3':'#c9ced6');if(MR()<.4)spawnDust(e.cx+R2(-7,7),1,e.cz+R2(-7,7),.8)}
  if((E.chug-=dt)<=0&&e.v){E.chug=.26;if(evNear(e.cx,e.cz,230))crashSnd(.07,1500,.12)}}
 const carHit=(q,x,z,r)=>{const ax=Math.sin(q.yaw),az=Math.cos(q.yaw),u=clamp((x-q.cx)*ax+(z-q.cz)*az,-q.L/2,q.L/2);return Math.hypot(x-q.cx-ax*u,z-q.cz-az*u)<r+5.6};
 function fmTrainHit(cx,cy,cz,r){const E=FE.train;if(!E||!E.on||cy-r>20||E.t-E.last<.25)return;let n=null,m=1e9;for(const q of E.cars)if(q.up&&q.g.visible&&carHit(q,cx,cz,r)){const D=Math.hypot(q.cx-cx,q.cz-cz);if(D<m){m=D;n=q}}if(n){E.last=E.t;fmTrainBreak(n)}}   // one car at a time
+// the engine has run into a car it lost: one after the other they all go, nearest first
+function fmTrainPile(hit){const E=FE.train,e=E.cars[0],tok=FE.tok,x=hit.cx,z=hit.cz,far=q=>Math.hypot(q.cx-x,q.cz-z);fmTrainBreak(e);
+ E.cars.filter(q=>q.up&&far(q)<150).sort((a,b)=>far(a)-far(b)).forEach((q,k)=>after(.16*(k+1),()=>{if(tok===FE.tok&&E.on&&q.up)fmTrainBreak(q)}))}
 function fmTrainBreak(q){const d=FE.train.d,C2=q.i?['#b5533a','#f4f1ea','#59606c','#ffe9a8']:['#20262e','#d8433b','#3a424e','#c9a227'];q.up=false;q.g.visible=false;
  boom(q.cx,8,q.cz,q.i?1.1:1.8);ring(q.cx,q.cz,q.i?50:90,.6,0xffffff,.8);
  for(let i=0;i<30;i++)spawnRock(q.cx+R2(-6,6),R2(3,14),q.cz+R2(-6,6),Math.sin(q.yaw)*q.v+R2(-34,34),R2(18,52),Math.cos(q.yaw)*q.v+R2(-34,34),C2[i%4]);
@@ -4989,7 +5011,7 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
  get bodies(){return bodies},get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),railT:RAILT,F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
