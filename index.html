@@ -148,7 +148,7 @@ body.cine #hud,body.cine #mis,body.cine #sys,body.cine #pad,body.cine #rot,body.
 #hbar>div{position:absolute;left:0;top:0;display:flex;align-items:center;gap:3px;padding:3px;border-radius:6px;background:rgba(16,36,58,.75);opacity:0;will-change:transform,opacity}
 #hbar span{display:block;position:relative;width:64px;height:8px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
 #hbar i,#hbar b{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:3px}#hbar i{background:#fff}#hbar b{background:linear-gradient(#ffd27a,#ff7a4d)}
-#hbar em{line-height:0}.hardI{display:block;flex:none;width:18px;height:18px}#hbar .hardI{margin:-4px 0}#hHard .hardI{display:inline-block;margin:0 2px;vertical-align:-4px}
+#hbar em{line-height:0}.hardI{display:block;flex:none;height:14px;border-radius:3px}#hHard .hardI{display:inline-block;margin:0 2px;vertical-align:-2px}
 #wpop span.dmg{font-size:clamp(13px,3.3vw,18px);color:#c4f1ff;text-shadow:0 2px 0 #0f4a8a,0 0 3px #10243a,0 0 1px #10243a}
 #wpop span.heavy{font-size:clamp(17px,4.2vw,24px);color:#e6f8ff;text-shadow:0 2px 0 #1a6fc0,0 0 3px #10243a}
 #wpop span.giant{font-size:clamp(26px,6.4vw,38px);color:#fff;text-shadow:0 3px 0 #1a6fc0,0 0 5px #10243a}
@@ -396,9 +396,7 @@ body.cine #fuHud{opacity:0;pointer-events:none}   /* nothing over a camera shot 
 .fuPips{display:flex;gap:2px;align-items:center}
 .fuPips i{display:block;width:8px;height:8px;border-radius:3px;background:#cfdde8}
 .fuPips i.ev{width:12px;border-radius:50%;height:12px;margin:-2px 0}
-.fuPips i.mk{width:18px;height:18px;margin:-5px 0;border-radius:0}
 .fuPips i.on{background:linear-gradient(#ffc247,#ff8a3d);box-shadow:0 1px 0 rgba(16,36,58,.25)}
-.fuPips i.mk,.fuPips i.mk.on{background:none;box-shadow:none}
 .fuDesc{font-size:12px;font-weight:500;line-height:1.4;opacity:.75}
 /* what a level gives: 「範圍 +15% → +30%」, one block per stat */
 .fuEff{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;font-weight:900;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -598,9 +596,9 @@ body.cine #fuHud{opacity:0;pointer-events:none}   /* nothing over a camera shot 
    <li>企鵝被大樓擋住時，會顯示粉紅色輪廓。</li></ul></div>
   <div class="hfree"><h2>自由模式</h2><ul>
    <li>打碎建築會拿到魚，用魚在「技能」解鎖招式、升級能力。技能買不完，挑你喜歡的路線升級。</li>
-   <li>招式升到 4、7、10 級會進化，多一個新效果。</li>
-   <li>還沒解鎖的招式，按鍵上寫的是價格；外圈變金色就是魚夠了，按一下直接買。解鎖後外圈是等級，升級在「技能」頁。</li>
-   <li>越堅固的建築要打越久，打碎時給的魚也越多。血條旁的圖案 <span id="hHard"></span> 越後面越硬：都打得動，只是比較慢；「破壞力」升到那個圖案，就能踩過去。</li>
+   <li>招式升級到圓形的那一格會進化，多一個新效果。</li>
+   <li>還沒解鎖的招式，按鍵上寫的是價格；外圈變金色就是魚夠了，按一下直接買。解鎖後外圈是升級進度，升級在「技能」頁。</li>
+   <li>越堅固的建築要打越久，打碎時給的魚也越多。血條旁的 <span id="hHard"></span> 是建築的等級，越高越硬：都打得動，只是比較慢。升「破壞力」會打得更快，也能踩過等級更高的建築。</li>
    <li>左上角的小圓圈是正在發生的事件，外圈是剩下的時間。</li>
    <li>山會擋路；河和海可以直接涉水走過去。</li>
    <li>把關卡裡的建築全部清空就過關。進度會自動存檔，隨時可以離開。</li></ul></div>
@@ -887,8 +885,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
     var info = el('div', 'fuInfo'), nm = el('div', 'fuNm');
     nm.appendChild(el('b', null, s.name));
     var pips = el('div', 'fuPips'); r.pips = [];
-    var marks = s.marks ? s.marks() : {};   // {level: picture shown as that level's pip}
-    for (var i = 0; i < s.max; i++) { var mk = marks[i + 1], p = el('i', s.evo && s.evo[i + 1] ? 'ev' : mk ? 'mk' : ''); if (mk) p.innerHTML = mk; r.pips.push(p); pips.appendChild(p); }
+    for (var i = 0; i < s.max; i++) { var p = el('i', s.evo && s.evo[i + 1] ? 'ev' : ''); r.pips.push(p); pips.appendChild(p); }
     if (s.key && !coarse) nm.appendChild(el('kbd', null, s.key));
     nm.appendChild(pips);
     var desc = el('div', 'fuDesc', s.desc || '');
@@ -4136,7 +4133,7 @@ const FM={hardTip:0,n:1,paused:false,wasStarted:false,time:0,earned:0,unlocked:1
 const MOVES=['slap','jump','slide','laser'];   // move skills (the jet is the laser skill's charged shot)
 const mvSk=a=>a==='jet'?'laser':a;           // the skill (level, cooldown) a move belongs to
 const fmtF=n=>window.fmtFish?fmtFish(n):String(Math.floor(n));
-// effect(lv): what a level gives, as [stat, value] pairs (stat '' = a plain state) · marks() (optional): {level: picture} the shop shows as that level's pip
+// effect(lv): what a level gives, as [stat, value] pairs (stat '' = a plain state)
 const mvEff=a=>lv=>lv<=0?[['','未解鎖']]:lv===1?[['','可使用']]:[[a==='slide'?'距離／寬度':'範圍','+'+Math.round(FREE_CFG.moveStep[a]*(lv-1)*100)+'%'],['傷害','+'+Math.round(FREE_CFG.dmgStep*(lv-1)*100)+'%']].concat(SKD[a].evo[lv]?[['進化',SKD[a].evo[lv]]]:[]);
 const oneEff=(stat,val,none)=>lv=>lv?[[stat,val(lv)]]:[['',none]];
 // economy setting k (start / geo, entry id) of the stage being played: its FREE_CFG.stages[n].econ if it sets one, else the default
@@ -4148,7 +4145,7 @@ const PASSIVE_ROWS={n:['數量',v=>v+' 顆'],r:['範圍',v=>+(v/2).toFixed(1)+' 
 const boostEff=(name,k)=>oneEff(name,lv=>'+'+Math.round(lv*FREE_CFG.passiveUp[k].step*100)+'%','無'),PASSIVE_NAMES='雪球和光環',needPassive={any:['snow','aura'],text:'需要先有雪球或冰霜光環'};
 const passiveEff=id=>lv=>{if(!lv)return [['','未解鎖']];const c=FREE_CFG.passive[id];return Object.keys(PASSIVE_ROWS).filter(k=>Array.isArray(c[k])).map(k=>[PASSIVE_ROWS[k][0],PASSIVE_ROWS[k][1](fmPassive(id,k,lv)*(k==='dmg'?(c.tick||1)*FREE_CFG.hitFx.num.mul:1))]).concat(SKD[id].evo[lv]?[['進化',SKD[id].evo[lv]]]:[])};
 const SKILLS=[
- {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升；升到哪個圖案，就能踩過那種建築',marks:()=>fmHardMarks(),min:1,max:10,cost:priceOf('power',1),effect:lv=>[['傷害','×'+(FREE_CFG.powStep**(lv-1)).toFixed(1).replace('.0','')]]},
+ {id:'power',name:'破壞力',branch:'體魄',desc:'所有招式的傷害提升，等級高的建築更容易打破、踩過去',min:1,max:10,cost:priceOf('power',1),effect:lv=>[['傷害','×'+(FREE_CFG.powStep**(lv-1)).toFixed(1).replace('.0','')]]},
  {id:'size',name:'體型',branch:'體魄',desc:'企鵝變大，踩踏和所有招式的範圍跟著變大',min:0,max:10,cost:priceOf('size'),effect:oneEff('體型',lv=>'+'+Math.round(lv*FREE_CFG.sizeStep*100)+'%','原本大小')},
  {id:'speed',name:'移動速度',branch:'體魄',desc:'走得更快',min:0,max:10,cost:priceOf('speed'),effect:oneEff('速度',lv=>'+'+Math.round(lv*FREE_CFG.speedStep*100)+'%','原本速度')},
  {id:'slap',name:'衝擊拍',branch:'招式',key:'J',desc:'近距離震波',min:0,max:10,evo:{4:'弧波變寬',7:'第二道波再打一次',10:'盡頭連環爆炸'},cost:priceOf('slap'),effect:mvEff('slap')},
@@ -4192,15 +4189,15 @@ function fmForm(a){a=mvSk(a);let n=1;for(const lv in SKD[a].evo)if(FS[a]>=lv)n++
 const fmCan=a=>a==='jet'?fmForm(a)>1:FS[a]>0;
 // a locked move's button shows its price: pressing it buys the move (level 1 only; every further level is the shop's). The next press uses it
 function fmUnlock(a){a=mvSk(a);const c=SKD[a].cost(0);if(FREE.buy(a)){announce('解鎖：'+SKD[a].name+'！');hint('購買成功！花了 '+fmtFish(c)+' 條魚')}else hint('魚不夠，還差 '+fmtFish(Math.ceil(c-FREE.fish))+' 條')}
-// 破壞力 and toughness: level lv walks through buildings up to toughness fmTierAt(lv), one more each time its damage doubles; fmNeed(t) = the first level that walks through t
-const fmTierAt=lv=>1+Math.floor(Math.log2(FREE_CFG.powStep**(lv-1))),fmTier=()=>fmTierAt(FS.power),fmNeed=t=>{let lv=1;while(fmTierAt(lv)<t)lv++;return lv};
-// how hard a building is, as a picture: toughness 2 brick, 3 steel plate, 4 gem (9 x 9 pixels). Beside its bar while the penguin cannot walk through it yet,
-// and in the shop on the 破壞力 level that does (SKILLS power.marks)
-const HARDC={B:'#4a6d9c',P:'#7d35c4',R:'#b9452a',b:'#7fa6d6',i:'#d3e6fa',k:'#10243a',l:'#ecc8ff',m:'#ffe0b8',p:'#b663f0',r:'#e8683c',w:'#ffffff'},HARDPX={2:'kkkkkkkkkkrrrmrrRkkrrRmrrRkkmmmmmmmkkrmrrrmrkkRmrrRmRkkmmmmmmmkkrrRmrrRkkkkkkkkkk',3:'kkkkkkkkkkiiiiiiikkbwbbbwbkkbbbbbbbkkBBBBBBBkkiiiiiiikkbwbbbwbkkBBBBBBBkkkkkkkkkk',4:'.kkkkkkk.kllpppPPkklwlppPPkkkpppppkkkllpppPPk.klppPPk...klpPk.....kpk.......k....'},HARDI={};
-function fmHardIcon(t){if(HARDI[t])return HARDI[t];const d={};[...HARDPX[t]].forEach((c,i)=>{if(c!=='.')d[c]=(d[c]||'')+'M'+i%9+' '+Math.floor(i/9)+'h1v1h-1z'});
- return HARDI[t]='<svg class="hardI" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges">'+Object.keys(d).map(c=>'<path fill="'+HARDC[c]+'" d="'+d[c]+'"/>').join('')+'</svg>'}
-const fmHardTag=b=>HARDPX[b.tough]&&b.tough>fmTier()?fmHardIcon(b.tough):'',fmHardMarks=()=>{const m={};for(const t in HARDPX)m[fmNeed(+t)]=fmHardIcon(t);return m};
-$('hHard').innerHTML=Object.keys(HARDPX).map(fmHardIcon).join('');
+const fmTier=()=>1+Math.floor(Math.log2(FREE_CFG.powStep**(FS.power-1)));   // the toughest building 破壞力 walks through: one more each time its damage doubles
+// how hard a building is, as a coloured plate: 'Lv' + its toughness (its own level, not 破壞力's), one colour each. Beside its bar while the penguin cannot walk through it
+// yet. Letters are 3 x 5 pixels
+const HARDC={2:'#e8683c',3:'#3f7fd0',4:'#9a45e0'},HARDI={},
+ PX35={L:'100100100100111',v:'000000101101010',0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001010010',8:'111101111101111',9:'111101111001111'};
+function fmHardIcon(t){if(HARDI[t])return HARDI[t];const w='Lv'+t;let d='';[...w].forEach((c,i)=>{for(let k=0;k<15;k++)if(PX35[c][k]==='1')d+='M'+(i*4+k%3)+' '+Math.floor(k/3)+'h1v1h-1z'});
+ return HARDI[t]='<svg class="hardI" viewBox="-1 -1 '+(w.length*4+1)+' 7" style="width:'+(w.length*8+2)+'px;background:'+HARDC[t]+'" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="'+d+'"/></svg>'}
+const fmHardTag=b=>HARDC[b.tough]&&b.tough>fmTier()?fmHardIcon(b.tough):'';
+$('hHard').innerHTML=Object.keys(HARDC).map(t=>fmHardIcon(+t)).join('');
 // skills changed (bought, or a stage loaded)
 function fmApply(){applyStats();let n=1;for(const a of MOVES)if(FS[a]>0)n++;FM.musLv=Math.min(6,n)}
 /* ---------- free mode: its rules (the MODE object while a free stage is played; contract above MODE_BASE) ---------- */
@@ -4355,7 +4352,7 @@ const HB=[];
  for(let i=0;i<FREE_CFG.hitFx.bar.n;i++){const e=document.createElement('div'),s=document.createElement('span'),g=document.createElement('i'),f=document.createElement('b');s.append(g,f);e.appendChild(s);L.appendChild(e);const ic=document.createElement('em');e.prepend(ic);
   HB.push({e,g,f,ic,b:null,t:-9,p:0,gp:0,kick:0,down:false})}}
 // said once per save, at the first building that is too tough to walk through
-function fmHardTip(){if(FM.hardTip)return;FM.hardTip=1;hint('有圖案的建築比較硬：打得動，只是比較慢。「破壞力」升到那個圖案，就能踩過去',6)}
+function fmHardTip(){if(FM.hardTip)return;FM.hardTip=1;hint('血條旁的 Lv 是建築的等級：越高越硬，打得動，只是比較慢',6)}
 function fmBar(b){if(b.hp0||b.tough<=fmTier())return;   // bar only where it helps: buildings too tough to walk through (tough > 破壞力, as in blockedAt)
  let r=null;for(const x of HB)if(x.b===b){r=x;break}
  if(!r){if(b.dead)return;r=HB[0];for(const x of HB)if(!x.b||x.t<r.t){r=x;if(!x.b)break}r.b=b;r.ic.innerHTML=fmHardTag(b);fmHardTip();r.p=r.gp=0;r.f.style.width=r.g.style.width='100%'}   // the bar hit longest ago
@@ -4984,7 +4981,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   bloomQ.material.map=composer.readBuffer.texture;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(bloomS,bloomCam);renderer.autoClear=true}}
 requestAnimationFrame(loop);
 startBtn.disabled=false;startBtn.textContent='返回';titleReady=true;$('tap').hidden=true;$('tmode').hidden=false;FU('init');
-window.__game={fmNeed,showRes:a=>showResults(a),get camera(){return camera},get pg(){return pg},get skin(){return skin},PENGUINS,skinsOwned,showReward,get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v,
+window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){return pg},get skin(){return skin},PENGUINS,skinsOwned,showReward,get iso(){return iso},setTitleA:v=>{titleA=v},get frostN(){return frostN},get cells(){return cells},ds:(...a)=>destroySphere(...a),get shieldOn(){return shieldOn},get tvLocked(){return tvLocked},get flight(){return flight},get shHold(){return shHold},get tdHold(){return tdHold},get cardShown(){return cardEl.classList.contains('show')},intro:()=>introduceMission(),get cine(){return cine},playCine,get mood(){return mood},setMoodT:v=>{mood=v},MUS,hitE:hitEnemies,get enemies(){return enemies},get kills(){return kills},get ev(){return ev},spawnEnemy,ringSpawn,jetPass,firework,boom,get robot(){return robot},get stage(){return stage},setStage(n){stage=n;updateLocks()},get LM(){return LM},get huts(){return hutsDown},get toppled(){return toppled},setSkin,get nB(){return B.length},skipIntro(){P.intro=.01},P,act,get destroyed(){return destroyed},get total(){return totalChunks},get bodies(){return bodies.length},keys,setYaw:v=>camYaw=v,setPitch:v=>camPitch=v,beam:v=>beamKey=v,
  // free mode hooks
  FREE,FM,CFG:FREE_CFG,MODES:{MODE_BASE,STORY,FREE_RULES},CITIES,get MODE(){return MODE},get CITY(){return CITY},get B(){return B},get PS(){return PS},get seenPS(){return seenPS},get ortho(){return ortho},SHADOWS,VFX,RES,get ST(){return ST},BASE,applyStats,statList,get cityMode(){return cityMode},get started(){return started},get titleOn(){return titleOn},
  fmEnter,fmExit,fmSave,fishFor,FE,fmEvStart,fmUse,get nightK(){return nightK},get runT(){return runT},fmApply,fmFlush,fmPer,fmBounty,fall:b=>fmFall(b),crack:(b,id)=>fmCrack(b,id),FX,HB,LMS,LMF,LMN,reach,get FCD(){return FCD},get FCDmax(){return FCDmax},get frostTotal(){return frostTotal},get lotObjs(){return lotObjs},get blockType(){return blockType},get radar(){return radarM},get arrowHidden(){return arrowEl.hidden},get marker(){return marker},
