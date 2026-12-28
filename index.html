@@ -1149,7 +1149,7 @@ window.fmtFish=function(n){n=Math.floor(+n||0);var neg=n<0,s;if(neg)n=-n;
 {
 const $=id=>document.getElementById(id);
 for(const b of document.querySelectorAll('[data-ic]')){const g=UI_ICONS[b.dataset.ic]||FU_ICONS[b.dataset.ic];if(g)b.style.setProperty('--ic','url("data:image/svg+xml,'+encodeURIComponent(g.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" '))+'")')}
-const startBtn=$('start'),VERSION='v1.21.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
+const startBtn=$('start'),VERSION='v1.22.0';window.__VER=VERSION;let titleOn=true,titleReady=false;document.body.classList.add('title');
 const isTouch=matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.documentElement.classList.add('touch');
 const fail=m=>{startBtn.disabled=true;startBtn.textContent=m;$('tap').textContent=m};
