@@ -1732,7 +1732,7 @@ const f2Coast=v=>v>6.95&&v<12.05?3.06:2.55+.42*Math.sin(v*.75)+.22*Math.sin(v*1.
 const f2Dadu=u=>14.75+.32*Math.sin(u*.62),f2Zhuo=u=>21.75+.28*Math.sin(u*.5+1);          // 大肚溪, 濁水溪
 const F2_LAKE=[21,17.9,1.35,1];   // 日月潭: centre, radii
 // ways through the mountains (blocks): the road up to 清境, over to 日月潭, the road through 南投, the railway's last stretch
-const F2_PASS=[[[17.9,11],[18.6,10.6],[19.3,9.9],[20.2,9.4],[21,8.6]],[[21,8.4],[21.6,9.2],[21.9,10.5],[21.4,12],[21.5,13.6],[21.7,15],[21.2,16.2]],[[12.7,17],[14,16.9],[15.6,17.1],[17,16.5],[18.4,16.4],[19.7,16.7],[20.6,16.5]]];
+const F2_PASS=[[[17.9,11],[18.6,10.6],[19.3,9.9],[20.2,9.4],[21,8.6]],[[21,8.4],[21.6,9.2],[21.9,10.5],[21.4,12],[21.5,13.6],[21.7,15],[21.2,16.2]],[[12.7,17],[14,16.9],[15.6,17.1],[17,16.5],[18.4,16.4],[19.7,16.7],[20.6,16.5],[21.2,16.2]]];
 // the railway: corners [u, v, radius]. It comes out of the northern hills, runs down outside 台74, along the front of 台中火車站, and goes round from there: 彰化, 集集,
 // 日月潭, over 大肚溪 and back to the station. Its last point is an earlier one: that is where the round closes (trackOf)
 const roundWay=P=>P.flatMap((b,k)=>{const a=P[k-1],c=P[k+1];if(!b[2]||!a||!c)return [[b[0],b[1]]];const la=Math.hypot(a[0]-b[0],a[1]-b[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]),r=Math.min(b[2],la/2,lc/2),o=[];
@@ -1836,7 +1836,7 @@ const F2_WALL=(()=>{const o=[],row=(k,t,x,z,cuts)=>cuts.forEach(([a,b],i)=>o.pus
  return o})();
 const F2_KIND={ring:'ringwall',rail:'railwall',boxes:'boxwall'},F2_WH={ring:8,rail:10,boxes:9};
 for(const [k,t,turn,x,z,L] of F2_WALL)F2_SOLID.push(turn?[x,z,6,L]:[x,z,L,6]);
-const F2_HOTELS=[[498,398],[524,402],[474,386],[446,404],[496,456,1],[522,452,1]];for(const [x,z] of F2_HOTELS)F2_SOLID.push([x,z,16,7]);   // 湖畔飯店 on the shore of 日月潭 [x, z, 1 = its front to the north]
+const F2_HOTELS=[[524,402],[446,404],[470,453,1],[496,456,1],[522,452,1]];for(const [x,z] of F2_HOTELS)F2_SOLID.push([x,z,16,7]);   // 湖畔飯店 on the shore of 日月潭 [x, z, 1 = its front to the north]; the north shore stays open: there the roads from 南投 and 清境 meet, the way into the city from the right
 /* landmarks of stage 2 (rules: FREE_CFG LANDMARKS; how they break: LMS, LMF). Models run from their own corner; `hollow` leaves out what nobody can see */
 const hollow=f=>(x,y,z)=>{const c=f(x,y,z);return c&&(y===0||!(f(x-1,y,z)&&f(x+1,y,z)&&f(x,y,z-1)&&f(x,y,z+1)&&f(x,y+1,z)))?c:null};
 const F2_BOX6=[[0,0,9,7,8],[10,0,8,6,12],[19,1,8,7,7],[2,8,8,7,10],[11,7,9,8,6],[21,9,6,6,10]],F2_TW=[[0,1,8,9,52,'#2f5f86','#8fd0ea'],[9,0,9,11,80,'#27506f','#bfe9f7'],[19,1,8,9,42,'#3b4a63','#a9c7e0']],F2_MILL=[[6,42,.35],[21,50,1.25],[36,38,2.2]];
@@ -1950,7 +1950,7 @@ const F2_FILL=(()=>{
   Q(K,(x,z)=>{const r=rnd();if(r<.11)K.fn(x,z,'silo',9,9,15,F2M.silo,3);else if(r<.44)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);
    else{for(let k=0;k<3;k++)if(rnd()<.75)K.std(x+k*3,z+RI(0,3),'cont',2,5,RI(1,3),pick(contCols),null,1);if(r>.88)K.fn(x+6,z,'crane',3,9,14,F.crane(),2)}})},
  clake:K=>{Q(K,(x,z)=>{const r=rnd();if(r<.4)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else if(r<.62)K.fn(x+2,z+3,'teahut',5,4,4,F2M.teahut,1);else if(r<.7)bob(K,x,z);tree(K,x,z,.6)})},
- cmead:K=>{if(hsh(K.i,K.j,63)<.18&&put(K,1,0,'lakehotel',16,7,13,F2M.lakehotel,3)){Q(K,(x,z)=>{if(z)flock(K,x,z)});return}Q(K,(x,z)=>{if(rnd()<.5)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else flock(K,x,z)})},
+ cmead:K=>{if(hsh(K.i,K.j,63)<.18&&put(K,1,0,'lakehotel',16,7,13,F2M.lakehotel,2)){Q(K,(x,z)=>{if(z)flock(K,x,z)});return}Q(K,(x,z)=>{if(rnd()<.5)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else flock(K,x,z)})},
  cwood:K=>{for(let k=0;k<7;k++)K.tree(RI(0,17),RI(0,17))},
  cwet:K=>Q(K,(x,z)=>{K.fn(x+RI(0,3),z+RI(0,3),'reeds',5,5,3,F2M.reeds,0,{prop:true})})};
  function flock(K,x,z){for(let k=0;k<3;k++)K.fn(x+RI(0,1)+(k&1)*3,z+k*3,'sheep',5,3,4,F2M.sheep,0,{prop:true})}
@@ -1958,7 +1958,7 @@ const F2_FILL=(()=>{
 const F2_TANKS=[[4,8],[4,10]];   // 貯油槽 on the quay
 // what stands by map voxels rather than by block: the landmarks, the walls, the hotels by the lake
 function f2Fixed(K){for(const k in F2_LMS){const L=F2_LMS[k];f2At(K,L.at[0],L.at[1],k,L.w,L.d,L.h,hollow(F2M[k]),L.tough,{lm:k})}
- for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,3);
+ for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,2);
  F2_WALL.forEach(([k,t,turn,x,z,L,s])=>{const m=F2M[k](L,k==='rail'&&(s===1||s===2)?1:k==='rail'?0:x*7+z*3);f2At(K,x,z,F2_KIND[k],turn?6:L,turn?L:6,F2_WH[k],turn?F2_turn(m):m,t)})}
 // ground of stage 2: district colours on usable plots, paddies, tea rows, mud flats, quay; country roads and the railway; then the street grid
 function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
@@ -4021,7 +4021,7 @@ const FREE_CFG={
  //  Lives here, not in CITIES: it is a free-mode rule (story mode keeps .55 and 1 HP) and holds for a kind on every free stage.
  struct:{fragile:{hp:1,fall:.25},normal:{hp:2,fall:.45},sturdy:{hp:3,fall:.45}},
  structOf:{tin:'fragile',hut:'fragile',shed:'fragile',cont:'fragile',crane:'fragile',mid:'sturdy',ware:'sturdy',office:'sturdy',oiltank:'sturdy',
-  rainbow:'fragile',boba:'fragile',teahut:'fragile',stack:'fragile',boxwall:'fragile',silo:'sturdy',fab:'sturdy',lakehotel:'sturdy'},
+  rainbow:'fragile',boba:'fragile',teahut:'fragile',stack:'fragile',boxwall:'fragile',silo:'sturdy',fab:'sturdy'},
  // LANDMARKS: no voxel HP; a landmark has one durability pool. Every hit event takes its damage (the DAMAGE formula, penetration against the
  //  landmark's toughness) from the pool once, whatever and however much of it the hit reaches. Each hit knocks off a little of the surface
  //  (lmChip of the voxels it reaches, at most every .35 s, while more than lmKeep of the landmark stands); at 2/3 and 1/3 of the pool a part
