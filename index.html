@@ -1769,7 +1769,7 @@ const F2_SHAPE={
   if(u>18.4||(u>12.6&&v>15.1&&v<21.2)||(ax&&m>=20))return false;if(v>15.1&&line%2&&line!==23)return false;   // roads stop at 濁水溪: its one bridge is 西螺大橋
   if(ax?(line===9&&m>=13&&m<20)||(line===18&&m<14):line===20&&m>=8)return false;
   const x0=(ax?line*24-3:m*24),x1=ax?line*24+3:m*24+24,z0=ax?m*24:line*24-3,z1=ax?m*24+24:line*24+3;return !F2_SOLID.some(r=>r[0]<x1&&r[0]+r[2]>x0&&r[1]<z1&&r[1]+r[3]>z0)},
- way(x0,z0,x1,z1){const near=(p,w)=>{for(let k=0;k<=2;k++)for(let l=0;l<=2;l++)if(polyD(p,f2U(x0+(x1-x0)*k/2),f2U(z0+(z1-z0)*l/2))*48<w)return true;return false};return near(F2_RAIL,6)||F2_PASS.some(p=>near(p,5))},
+ way(x0,z0,x1,z1){const near=(p,w)=>{for(let k=0;k<=2;k++)for(let l=0;l<=2;l++)if(polyD(p,f2U(x0+(x1-x0)*k/2),f2U(z0+(z1-z0)*l/2))*48<w)return true;return false};return near(F2_RAIL,6)||F2_PASS.some(p=>near(p,11))},
  tint:(x,z,h)=>f2High(x,z)[1]===0||h<=12?'low':'',
  decks:[railBridge(f2X(9),92,150),railBridge(F2_BR[0],F2_BR[1],F2_BR[2])],
  // the tunnel mouth: a stone arch round a black hole
@@ -1802,8 +1802,8 @@ const F2M={
  // 穀倉 9 x 9 x 15: four silos and the lift tower
  silo:(x,y,z)=>{if(y===0)return '#aeb4bd';for(const cx of [1.5,5.5])for(const cz of [1.5,5.5]){const dx=Math.abs(x-cx),dz=Math.abs(z-cz);if(dx<=1.5&&dz<=1.5){if(y<=11)return dx<1&&dz<1&&y<11?null:y%4?'#efe9da':'#d2c8b4';if(y===12&&dx<1&&dz<1)return '#cfc6b4'}}
   if(x===8&&z>=2&&z<=5&&y<=14)return y%3===0&&(z===3||z===4)?'#8fb8c9':'#d8d0bf';return y===13&&(z===3||z===4)&&x<8?'#7b8794':null},
- // 鋸齒廠房 16 x 8 x 7: a saw-tooth roof, glass to one side
- sawmill:(x,y,z)=>{if(y<=3){if(x>0&&x<15&&z>0&&z<7)return null;return y===3?'#2f6fb5':y===2&&x%4&&z===7?'#7fc3dc':z===7&&x>=6&&x<=8&&y<2?'#59606c':'#dfe3e8'}const u=x%4,h=(3-u)*.7;return y-4<=h&&(y-4>h-1||u===0||z===0||z===7)?(u===0?'#bfe3f0':'#8d95a3'):null},
+ // 鋸齒廠房 16 x 8 x 7: a saw-tooth roof, glass to one side; c: the colour of its band
+ sawmill:c=>(x,y,z)=>{if(y<=3){if(x>0&&x<15&&z>0&&z<7)return null;return y===3?c:y===2&&x%4&&z===7?'#7fc3dc':z===7&&x>=6&&x<=8&&y<2?'#59606c':'#dfe3e8'}const u=x%4,h=(3-u)*.7;return y-4<=h&&(y-4>h-1||u===0||z===0||z===7)?(u===0?'#bfe3f0':'#8d95a3'):null},
  // 大型廠房 17 x 14 x 9
  fab:(x,y,z)=>{if(y<=5){if(x>0&&x<16&&z>0&&z<13)return null;return y===3&&x%5&&z===13?'#7fc3dc':y===5?'#ff9f43':z===13&&y<2&&(x===3||x===4||x===12||x===13)?'#59606c':(x>>2)%2?'#c3c9d1':'#d8dce2'}
   if(y===6)return '#9aa1ad';return (z===3||z===4||z===8||z===9)&&[1,2,3].includes(x%5)?(y===7?'#e3e6ea':'#6d7480'):null},
@@ -1821,8 +1821,34 @@ const F2M={
    if(z===0||z===5)return y===6?'#3b8f5a':y===7&&x%4===1?'#7fbf95':null;const k=Math.floor(x/9),q=x-k*9-1,lane=(hsh(k,s,91)*2|0)+1;if(hsh(k,s,92)<.45&&(z===lane||z===lane+1)&&q>=0&&q<4&&x<L-1&&z<5)return y===6?F2C.car[hsh(k,s,93)*5|0]:y===7&&q>0&&q<3?'#dfe9f2':null;return null},
  rail:(L,s)=>(x,y,z)=>{const face=z===0||z===5||x===0||x===L-1;if(y<=4)return face?(x%8===3||x%8===4?'#a8957c':y===1||y===4?'#d8c8b0':'#bca88e'):null;if(y===5)return z===0||z===5?'#d8c8b0':'#8a7a66';if(y===6&&(z===0||z===5))return '#d8c8b0';
    if(s>0&&z>=1&&z<=4)return y===6?'#2f6fb5':y===7?'#ff9f43':y===8?(x%4?'#20262e':'#f4f1ea'):y===9?'#f4f1ea':null;return null},
- boxes:(L,s)=>(x,y,z)=>{const k=x>>3,h=hsh(k,s,94)<.5?6:9;if(y>=h)return null;const face=z===0||z===5||x===0||x===L-1||y===h-1||(x%8===0||x%8===7)&&y>=6;if(!face)return null;if(x%8===7&&y%3===2)return '#20262e';const c=contCols[(k*5+(y/3|0)*2+s)%6];return x%2&&y%3===1&&(z===0||z===5)?shadeHex(c,.84):c}};
+ // containers 8 x 6 x 3, each one whole (they come off one by one: LOOSE)
+ boxes:(L,s)=>(x,y,z)=>{const k=x>>3,h=hsh(k,s,94)<.5?6:9;return y<h&&shell(x%8,y%3,z,8,3,6)?rib(contCols[(k*5+(y/3|0)*2+s)%6],x):null},
+ // 貨櫃堆場: two stacks of n[0], n[1] containers 4 x 8 x 3
+ yard:(n,s)=>(x,y,z)=>{const u=x/5|0,q=x%5,t=y/3|0;return q<4&&t<n[u]&&shell(q,y%3,z,4,3,8)?rib(boxCol(u,t,s),z):null},
+ // 貨櫃船 16 x 70 x 20, its bow to the north: hull, bridge, funnel and five bays of containers 4 x 8 x 3
+ boxship:(x,y,z)=>{const X=Math.abs(x-7.5),w=z<12?2+z*.5:8;if(y<=4){if(X>w)return null;return y===0?'#a8322b':y===4?(X>w-1?'#f4f7fa':'#8a5a3a'):X>w-1||z===69||z<3?'#23456b':null}
+  if(z>=10&&z<=53){const bay=(z-10)/9|0,q=(z-10)%9,t=(y-5)/3|0;return q<8&&t<[2,3,4,3,4][bay]&&shell(x%4,(y-5)%3,q,4,3,8)?rib(boxCol(x>>2,t,bay),q):null}
+  if(z>=56&&z<=62)return X>6?null:y<=16?(X>5||z===56||z===62||y===16?(y>=13&&y<=14?'#5b9fc4':'#ffffff'):null):X<=1.5&&z===59?'#d8433b':null;
+  return z>=64&&z<=66&&X<=2&&y<=12?(y>=10?'#20262e':'#e8963c'):null},
+ // 新車碼頭 18 x 18 x 2: rows of cars 2 x 4 fresh off the ship
+ newcars:s=>(x,y,z)=>{const r=carRow(z),q=z-CARZ[r];return x%3===2||q>3?null:y===0?['#e8432f','#f4f7fa','#2f8fe0','#20262e','#ffc638','#3e9a72','#c9d1d8'][hsh((x/3|0)+s*7,r,77)*7|0]:q===1||q===2?'#bfe3f0':null},
+ // 風機零件 18 x 18 x 7: two tower pieces and two blades of offshore windmills
+ blades:(x,y,z)=>{if(z<13){const r=Math.hypot(z-(z<6?3:9),y-3);return r>3.2?null:r<2.2?(x===0||x===17?'#20262e':null):x===0||x===17||x===8||x===9?'#c3ccd4':'#f7f9fb'}
+  if(z!==14&&z!==17)return null;return y===0?(x===3||x===12?'#d9a441':null):y<=1+2.4*(1-x/20)?(x===14||x===15?'#e8432f':'#ffffff'):null},
+ // 腳踏車廠 17 x 13 x 18: a bicycle as large as the factory stands on its roof
+ bike:(x,y,z)=>{if(y<=5){if(x>0&&x<16&&z>0&&z<12)return null;return y===5?'#f4f1ea':y>=2&&y<=3&&(x+z)%4?'#bfe3f0':z===12&&y<2&&x>=6&&x<=10?'#59606c':'#2f9e74'}
+  if(y===6)return x>=1&&x<=15&&z>=1&&z<=11?'#e9e4d6':null;if(z<6||z>7)return null;const a=Math.hypot(x-3.6,y-10.4),b=Math.hypot(x-12.4,y-10.4);
+  if(Math.abs(a-3.6)<.62||Math.abs(b-3.6)<.62)return '#20262e';if(a<1||b<1)return '#c9d1d8';
+  if([[3.6,10.4,7.4,10.2],[7.4,10.2,5.8,15],[3.6,10.4,6.2,14],[6.2,14,11.2,14.4],[7.4,10.2,11.2,14],[12.4,10.4,11,16]].some(([p,q,r,s])=>segD(x,y,p,q,r,s)<.6))return '#e8432f';
+  return (y===16&&x>=4&&x<=7)||(y>=16&&x>=10&&x<=12)?'#20262e':null}};
 const shadeHex=(c,k)=>'#'+COL.set(c).multiplyScalar(k).getHexString();
+const shell=(x,y,z,w,h,d)=>x===0||x===w-1||y===0||y===h-1||z===0||z===d-1,rib=(c,k)=>k%2?shadeHex(c,.87):c,boxCol=(u,t,s)=>contCols[(u*2+t*3+s*5+(hsh(u+s*3,t,95)*6|0))%6];
+const CARZ=[0,5,10,14],carRow=z=>z<5?0:z<10?1:z<14?2:3;   // where the rows of 新車碼頭 begin
+const segD=(x,y,a,b,c,d)=>{const t=clamp(((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2),0,1);return Math.hypot(x-a-t*(c-a),y-b-t*(d-b))};   // distance of a point from a line
+/* loose things: a building of one of these kinds is a pile of whole boxes (containers, cars, pipes), not one body. LOOSE[kind](x, y, z, b) -> the box a voxel is part of,
+ as [column, layer, bay]; null = the frame that carries them (looseCheck) */
+const LOOSE={boxwall:(x,y,z,b)=>[(b.w>b.d?x:z)>>3,y/3|0,0],yard:(x,y,z)=>[x/5|0,y/3|0,0],boxship:(x,y,z)=>y>=5&&z>=10&&z<=53?[x>>2,(y-5)/3|0,(z-10)/9|0]:null,
+ newcars:(x,y,z)=>[x/3|0,0,carRow(z)],blades:(x,y,z)=>[0,0,z<6?0:z<13?1:z<16?2:3]};
 const F2_turn=f=>(x,y,z)=>f(z,y,x);   // a model that runs along x, turned to run along z
 /* the walls (voxels from the map's corner): [kind, tough, turned, x, z, length]; 6 thick. The gaps are where a piece is left out: roads 6, 11 and 14 through
    the ring, road 5 into the port. A piece reaches from the middle of one block to the middle of the next, so felling one opens a road */
@@ -1840,6 +1866,7 @@ const F2_HOTELS=[[524,402],[446,404],[470,453,1],[496,456,1],[522,452,1]];for(co
 /* landmarks of stage 2 (rules: FREE_CFG LANDMARKS; how they break: LMS, LMF). Models run from their own corner; `hollow` leaves out what nobody can see */
 const hollow=f=>(x,y,z)=>{const c=f(x,y,z);return c&&(y===0||!(f(x-1,y,z)&&f(x+1,y,z)&&f(x,y,z-1)&&f(x,y,z+1)&&f(x,y+1,z)))?c:null};
 const F2_BOX6=[[0,0,9,7,8],[10,0,8,6,12],[19,1,8,7,7],[2,8,8,7,10],[11,7,9,8,6],[21,9,6,6,10]],F2_TW=[[0,1,8,9,52,'#2f5f86','#8fd0ea'],[9,0,9,11,80,'#27506f','#bfe9f7'],[19,1,8,9,42,'#3b4a63','#a9c7e0']],F2_MILL=[[6,42,.35],[21,50,1.25],[36,38,2.2]];
+const WAFC=['#7fd6e8','#8fb4f5','#b79cf0','#f0a6d0','#f7c98a','#c9ec9a'],WAFS=['#25c3e6','#3f7ff0','#8f5bea','#ec4fae','#ff9f2e','#8fdc3c'];   // the sheen of a wafer: standing on the roof, and brighter in flight
 const inBox=(k,x,z)=>{const [a,b,w,d]=F2_BOX6[k];return x>=a&&x<a+w&&z>=b&&z<b+d},inTw=(k,x)=>x>=F2_TW[k][0]&&x<F2_TW[k][0]+F2_TW[k][2];
 // which windmill a voxel of 高美濕地風車 belongs to (its row runs along z); -1 = the boardwalk and the mud
 const millOf=(x,y,z)=>{if(y===0||x>3)return -1;let k=0,b=1e9;F2_MILL.forEach(([c,h],i)=>{const d=x===3?Math.hypot(z-c,y-h):Math.abs(z-c);if(d<b){b=d;k=i}});return k};
@@ -1891,9 +1918,18 @@ Object.assign(F2M,{
  opera:(x,y,z)=>{if(y===0)return '#d7d0c2';if(y===16)return (x+z)%4?'#7cb56a':'#5d9a50';if(y===17)return (x*7+z*3)%11===0?'#5d9a50':null;
   const cave=(u,n)=>{const f=y<=8?0:1,v=f?y-12:y-4.5,p=n/3,q=((u+f*p/2)%p)-p/2;return Math.abs(q)<p/2-1.1-((v/3.9)**2)*2};if(z===17)return cave(x,30)?'#3f7f9f':'#efe2c8';if(x===29)return cave(z,18)?'#356d88':'#e3d4b6';return cave(x,30)?null:z<16?'#dcc9a4':'#efe2c8'},
  // 七期摩天樓 27 x 11 x 89: three towers on one base
+ // 晶圓廠 42 x 18 x 24: white clean rooms behind amber windows, pipes and fans on the roof, a bridge to the glass offices; a wafer stands on top
+ wafer:(x,y,z)=>{if(z>=12&&z<=13&&y>=11){const r=Math.hypot(x-12.5,y-17.2);if(r<=6.4&&!(y===11&&Math.abs(x-12.5)<1))return r>5.7?'#eef2f6':WAFC[(((x+y)>>1)+(z===12?1:0))%6]}
+  if(y===11&&z>=11&&z<=14&&x>=8&&x<=17)return '#8d97a3';
+  if(x<=25){if(y>10){if((x===22||x===19)&&z===15&&y<=17)return y>=16?'#5fb3d9':'#dfe5ea';if(y===11&&z===10)return '#5fb3d9';const p=x%6;return y<=12&&z>=2&&z<=8&&z%4!==1&&p>=1&&p<=4?(y===11?'#aeb9c4':p===2||p===3?'#3b4654':'#cfd8e0'):null}
+   if(y===10)return '#e3e9ee';if(x>0&&x<25&&z>0&&z<17)return null;if(y<=1)return '#93a4b4';if(y>=3&&y<=6&&((z===17&&x>=2&&x<=23)||(x===25&&z>=2&&z<=15)))return (z===17?x%7===2:z%5===1)?'#f4f7fa':'#ffc638';return y===8?'#5fb3d9':(x%4===0||z%4===0)?'#e2e8ed':'#f4f7fa'}
+  if(x<=29)return y>=5&&y<=8&&z>=6&&z<=10?(y===5||y===8?'#f4f7fa':'#8fd0ea'):null;
+  if(z>=4)return y>12?null:y===12?'#e3e9ee':x>30&&x<41&&z>4&&z<17?null:y===0?'#93a4b4':y%3===0?'#f4f7fa':'#6cb9dd';
+  return y<=6&&[32,36,40].some(c=>Math.hypot(x-c,z-1)<=1.5)?(y===6?'#c9d1d8':y===3?'#5fb3d9':'#ffffff'):null},
  sky7:(x,y,z)=>{if(y===0)return '#d7d0c2';if(y<=3)return '#e6dfd0';for(const [a,b,w,d,h,c1,c2] of F2_TW){const i=y<h-10?0:y<h-4?1:2;if(x>=a+i&&x<a+w-i&&z>=b+i&&z<b+d-i&&y<=h)return y===h?'#ffd23f':y%10===0?'#f4f1ea':(x+z)%3?c1:c2}return x===13&&z===5&&y<=88?(y>84?'#d8433b':'#cfd6de'):null}});
 // where they stand: at = map voxel of the corner, w x d x h voxels, tough; plate = ground colour under it; nameBelow: map label under the marker
-const F2_LMS={jiji:{at:[388,464],w:17,d:12,h:9,tough:1,plate:'#d9cdb4'},
+const F2_LMS={wafer:{at:[291,27],w:42,d:18,h:24,tough:3,plate:'#cfd6dc'},
+ jiji:{at:[388,464],w:17,d:12,h:9,tough:1,plate:'#d9cdb4'},
  xiluo:{at:[236,499],w:8,d:43,h:10,tough:2,nameBelow:true},
  gaomei:{at:[74,46],w:6,d:43,h:64,tough:2},
  tcsta:{at:[348,315],w:25,d:9,h:18,tough:2,nameBelow:true},
@@ -1944,11 +1980,12 @@ const F2_FILL=(()=>{
  ctea:K=>Q(K,(x,z)=>{tea(K,x,z);tree(K,x,z,.25)}),
  cinn:K=>{if(hsh(K.i,K.j,61)<.3&&f2Free(K.i,K.j,0,12,18,6)){row(K,12,false);for(const x of [0,9])if(f2Free(K.i,K.j,x,0,9,9))inner(K,x,0)}else Q(K,(x,z)=>{inner(K,x,z);tree(K,x,z,.25)})},
  ccity:K=>Q(K,(x,z)=>{city(K,x,z);tree(K,x,z,.3)}),
- cind:K=>{if(hsh(K.i,K.j,62)<.26&&put(K,0,2,'fab',17,14,9,F2M.fab,3))return;
-  for(const z of [0,9]){if(rnd()<.62&&put(K,1,z,'sawmill',16,8,7,F2M.sawmill,2))continue;for(const x of [0,9])if(f2Free(K.i,K.j,x,z,9,9)){const r=rnd();if(r<.4)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);else if(r<.6)tht(K,x,z);else if(r<.85){const h=RI(11,15);K.fn(x+RI(0,6),z+RI(0,6),'stack',2,2,h,F2M.stack(h),2)}}}},
+ cind:K=>{if(F2_BIKES.some(t=>t[0]===K.i&&t[1]===K.j)&&put(K,0,2,'bike',17,13,18,F2M.bike,2))return;if(hsh(K.i,K.j,62)<.26&&put(K,0,2,'fab',17,14,9,F2M.fab,3))return;
+  for(const z of [0,9]){if(rnd()<.5&&put(K,1,z,'sawmill',16,8,7,F2M.sawmill(pick(['#2f6fb5','#2f9e74','#e8963c'])),2))continue;for(const x of [0,9])if(f2Free(K.i,K.j,x,z,9,9)){const r=rnd();if(r<.4)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);else if(r<.55)tht(K,x,z);
+   else if(r<.9){const h=RI(11,15),n=RI(1,3);for(let k=0;k<n;k++)K.fn(x+k*3,z+RI(1,6),'stack',2,2,h,F2M.stack(h),2)}}}},
  cport:K=>{if(F2_TANKS.some(t=>t[0]===K.i&&t[1]===K.j)&&put(K,2,2,'oiltank',14,14,12,F.oiltank(TANKC[K.j%3]),4))return;
-  Q(K,(x,z)=>{const r=rnd();if(r<.11)K.fn(x,z,'silo',9,9,15,F2M.silo,3);else if(r<.44)K.std(x,z+RI(0,2),'ware',8,6,RI(3,4),pick(['#b9bcc2','#c9c3b8','#9fb4d8']),'#b5523b',2);
-   else{for(let k=0;k<3;k++)if(rnd()<.75)K.std(x+k*3,z+RI(0,3),'cont',2,5,RI(1,3),pick(contCols),null,1);if(r>.88)K.fn(x+6,z,'crane',3,9,14,F.crane(),2)}})},
+  const p=(F2_PORT[K.j-7]||'')[K.i-3];if(p==='c'&&put(K,0,0,'newcars',18,18,2,F2M.newcars(K.i+K.j),1))return;if(p==='w'&&put(K,0,0,'blades',18,18,7,F2M.blades,2))return;
+  Q(K,(x,z)=>{if(p==='s')K.fn(x,z,'silo',9,9,15,F2M.silo,3);else if(rnd()<.88)K.fn(x,z,'yard',9,8,9,F2M.yard([RI(1,3),RI(1,3)],RI(0,9)),1)})},
  clake:K=>{Q(K,(x,z)=>{const r=rnd();if(r<.4)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else if(r<.62)K.fn(x+2,z+3,'teahut',5,4,4,F2M.teahut,1);else if(r<.7)bob(K,x,z);tree(K,x,z,.6)})},
  cmead:K=>{if(hsh(K.i,K.j,63)<.18&&put(K,1,0,'lakehotel',16,7,13,F2M.lakehotel,2)){Q(K,(x,z)=>{if(z)flock(K,x,z)});return}Q(K,(x,z)=>{if(rnd()<.5)K.fn(x+1,z+1,'lodge',7,6,9,F2M.lodge(RI(0,2)),2);else flock(K,x,z)})},
  cwood:K=>{for(let k=0;k<7;k++)K.tree(RI(0,17),RI(0,17))},
@@ -1956,9 +1993,12 @@ const F2_FILL=(()=>{
  function flock(K,x,z){for(let k=0;k<3;k++)K.fn(x+RI(0,1)+(k&1)*3,z+k*3,'sheep',5,3,4,F2M.sheep,0,{prop:true})}
 })();
 const F2_TANKS=[[4,8],[4,10]];   // 貯油槽 on the quay
+// 台中港 by blocks (i 3.., j 7..): s 穀倉, c 新車碼頭, w 風機零件, anything else 貨櫃堆場; its ship [x, z] in map voxels; 腳踏車廠 [i, j]
+const F2_PORT=['....','s.c.','.wc.','s.w.','....'],F2_SHIP=[50,190],F2_BIKES=[[10,1],[15,0],[16,2]];
 // what stands by map voxels rather than by block: the landmarks, the walls, the hotels by the lake
 function f2Fixed(K){for(const k in F2_LMS){const L=F2_LMS[k];f2At(K,L.at[0],L.at[1],k,L.w,L.d,L.h,hollow(F2M[k]),L.tough,{lm:k})}
  for(const [x,z,n] of F2_HOTELS)f2At(K,x,z,'lakehotel',16,7,13,n?(a,y,b)=>F2M.lakehotel(a,y,6-b):F2M.lakehotel,2);
+ f2At(K,F2_SHIP[0],F2_SHIP[1],'boxship',16,70,20,F2M.boxship,2);
  F2_WALL.forEach(([k,t,turn,x,z,L,s])=>{const m=F2M[k](L,k==='rail'&&(s===1||s===2)?1:k==='rail'?0:x*7+z*3);f2At(K,x,z,F2_KIND[k],turn?6:L,turn?L:6,F2_WH[k],turn?F2_turn(m):m,t)})}
 // ground of stage 2: district colours on usable plots, paddies, tea rows, mud flats, quay; country roads and the railway; then the street grid
 function makeGroundF2(){const gc=gCanvas(),Tr=TER,{g,X,sc}=gc;gTint(gc);
@@ -2468,7 +2508,7 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false,hit=null){
    if(b.hp>0&&!reg){reg=true;frac=lmd(b,hit,ev,cx,cz)}
    if(frac<1&&(y===0||MR()>frac))continue;
    if(D<Infinity){if(chEv[id]===ev)continue;chEv[id]=ev;if((chHP[id]-=D)>1e-4){dent++;dv=id;continue}}   // once per hit event; a voxel that survives is dented
-   killChunk(id);killed++;lost=true;
+   killChunk(id);killed++;lost=true;if(LOOSE[b.kind]&&MR()>.25)continue;   // a loose box comes off whole: only a few splinters
    const inv=1/Math.sqrt(dd+.01),p=pow*R2(.5,1.1);
    spawnPiece(px,py,pz,ex*inv*p+dx*pow*.45+R2(-4,4),Math.abs(ey*inv)*p*.4+R2(6,16)+pow*.15,ez*inv*p+dz*pow*.45+R2(-4,4),id);
    if(MR()<.22)spawnDust(px,py,pz);
@@ -2483,7 +2523,7 @@ function destroySphere(cx,cy,cz,r,pow,dx,dz,tier=9,debris=false,hit=null){
  return killed;
 }
 const LMN={eluan:'鵝鑾鼻燈塔',hcgate:'恆春古城門',nmmba:'海生館',cranes:'港口巨型起重機',nsysu:'中山大學',dream:'夢時代摩天輪',weiwu:'衛武營',wgstad:'世運主場館',t85:'85 大樓',
- jiji:'集集車站',xiluo:'西螺大橋',gaomei:'高美濕地風車',tcsta:'台中火車站',round:'彰化扇形車庫',green:'綠美圖',ropeway:'日月潭纜車',nmns:'自然科學博物館',opera:'國家歌劇院',sky7:'七期摩天樓',light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓',hq:'科技總部大樓',coaster:'雲霄飛車',mall:'購物中心'};
+ jiji:'集集車站',xiluo:'西螺大橋',gaomei:'高美濕地風車',tcsta:'台中火車站',round:'彰化扇形車庫',green:'綠美圖',ropeway:'日月潭纜車',nmns:'自然科學博物館',opera:'國家歌劇院',sky7:'七期摩天樓',wafer:'晶圓廠',light:'燈塔',ferris:'摩天輪',power:'發電廠',tv:'能量塔',gold:'金色地標塔',stadium:'體育場',aqua:'水族館',ship:'貨輪',clock:'鐘樓',hq:'科技總部大樓',coaster:'雲霄飛車',mall:'購物中心'};
 const ring8=(y,z)=>Math.abs(Math.hypot(z-8.5,y-10.5)-8)<.75;
 const LMS={
  light:[{r:.67,msg:'燈塔的屋頂飛了！',sel:(x,y,z)=>y>=24},{r:.34,msg:'燈塔的燈熄了！',sel:(x,y,z)=>y>=20}],
@@ -2507,6 +2547,7 @@ const LMS={
  ropeway:[{r:.67,msg:'車廂掉進湖裡了！',sel:(x,y,z)=>x>8&&x<78&&y>=8&&!/^#(cfd6de|5b6270|8d95a3)$/.test(F2M.ropeway(x,y,z))},{r:.34,msg:'纜繩斷了！',sel:(x,y,z)=>x>8&&x<78&&F2M.ropeway(x,y,z)==='#5b6270'}],
  nmns:[{r:.67,msg:'太空劇場的圓頂裂開了！',sel:(x,y,z)=>y>=3&&x<7&&z<=14},{r:.34,msg:'展覽館的牆倒了！',sel:(x,y,z)=>x>=30&&y>0&&z<=6,how:'top',dir:[1,0]}],
  opera:[{r:.67,msg:'屋頂花園掀開了！',sel:(x,y,z)=>y>=16},{r:.34,msg:'正面整片破了！',sel:(x,y,z)=>z>=13&&y>0,how:'top',dir:[0,1]}],
+ wafer:[{r:.67,msg:'屋頂的管線炸開了！',sel:(x,y,z)=>y>=11&&z<=10&&x<=25},{r:.34,msg:'玻璃大樓碎了！',sel:(x,y,z)=>x>=30&&z>=4}],
  sky7:[{r:.67,msg:'塔尖斷了！',sel:(x,y,z)=>y>=76},{r:.34,msg:'一棟大樓倒了！',sel:(x,y,z)=>y>3&&inTw(2,x),how:'top',dir:[1,0]}],
  ferris:[{r:.75,msg:'車廂掉下來了！',sel:(x,y,z)=>x!==1&&ring8(y,z)&&y>=11},{r:.5,sel:(x,y,z)=>x!==1&&ring8(y,z)},{r:.25,msg:'輪圈斷了！',sel:(x,y,z)=>x===1&&y>=14}],
  power:[{r:.8,msg:'煙囪斷了！',sel:(x,y,z)=>x>=14&&y>=9},{r:.6,msg:'冷卻塔裂開了！',sel:(x,y,z)=>x<7&&y>=8},{r:.4,sel:(x,y,z)=>x>=7&&x<14&&y>=8},{r:.2,msg:'發電廠起火了！',sel:(x,y,z)=>y>=5&&x<14}],
@@ -2540,6 +2581,7 @@ const LMF={
  ropeway:[{sel:(x,y,z)=>x>8&&x<42,how:'top',dir:[0,1],at:0},{sel:(x,y,z)=>x>=42&&x<78,how:'top',dir:[0,1],at:.45},{at:.7}],
  nmns:[{sel:(x,y,z)=>x<=13&&y>=3,at:0},{sel:(x,y,z)=>z<=7,how:'top',at:.35},{at:.7}],
  opera:[{sel:(x,y,z)=>x>=10&&x<20,at:0},{sel:(x,y,z)=>x<10,how:'top',dir:[-1,0],at:.35},{how:'top',dir:[1,0],at:.6}],
+ wafer:[{sel:(x,y,z)=>y>=11&&z>=11&&z<=14&&x<=18,how:'roll',dir:[1,0],at:.1},{sel:(x,y,z)=>y>=9&&x<=25,at:.3},{at:.55}],
  sky7:[{sel:(x,y,z)=>y>3&&inTw(0,x),how:'top',dir:[-1,0],at:0,fast:5},{sel:(x,y,z)=>y>38,how:'top',dir:[1,0],at:.7,fast:5},{sel:(x,y,z)=>y>3,how:'top',dir:[1,0],at:1.5,fast:4},{at:1.9}]};   // the side tower, the main one at its waist, its lower half
 const lmLocal=(b,id)=>{const k=id*3;return [Math.round((chPos[k]-C/2-b.x0)/C),chLy[id],Math.round((chPos[k+2]-C/2-b.z0)/C)]};
 // a piece of landmark b (voxel ids) breaking off: g.how 'drop' (default: falls, tumbling), 'top' (topples about its own foot), 'roll' (a wheel:
@@ -2554,7 +2596,7 @@ function lmFall(b,ids,dx,dz){const G=LMF[b.lm],parts=G.map(()=>[]);
  for(const id of ids){const [x,y,z]=lmLocal(b,id);if(b.gone&&b.gone(x,y,z)){killChunk(id);continue}parts[G.findIndex(g=>!g.sel||g.sel(x,y,z))].push(id)}
  G.forEach((g,i)=>{if(parts[i].length)lmBody(b,parts[i],g,dx,dz)})}
 // the whole of building b goes over at once, toward (dx, dz)
-function toppleAll(b,dx,dz){if(b.dead||b.counted||b.alive<=0)return;const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);b.dead=true;countTopple(b);makeBody(ids,'top',dx,dz,b)}
+function toppleAll(b,dx,dz){if(b.dead||b.counted||b.alive<=0||(LOOSE[b.kind]&&!looseCheck(b,b.cx-dx*40,b.cz-dz*40,true)))return;const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);b.dead=true;countTopple(b);makeBody(ids,'top',dx,dz,b)}
 function lmHit(b,cx,cz,soot=.16){
  if(b.lm==='clock'){tone(660,660,1.4,'sine',.12);tone(1320,1320,.9,'sine',.05)}
  const r=b.hp/b.hp0,top=b.h*C;let dx=b.cx-cx,dz=b.cz-cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
@@ -2590,12 +2632,23 @@ function countTopple(b){if(b.counted||b.prop)return;b.counted=true;toppled++;MOD
 // a building topples once its ground layer is below MODE.footing or the whole of it below FALL_LEFT; below STUB_LEFT it counts as toppled
 // (with MODE.stubFalls the stub falls too)
 const FALL_LEFT=.25,STUB_LEFT=.35;
+// a building of whole boxes (LOOSE): a box that has lost a fifth of its voxels, or whose lower neighbour is gone, comes off in one piece; with less than LOOSE_LEFT of them
+// standing (all: at once) the others go too. True = there is a frame left that stands or falls like any building
+const LOOSE_LEFT=.35;
+function looseBoxes(b){if(b.box)return b.box;const m=new Map(),f=LOOSE[b.kind],X=b.box={m,l:[],frame:false};
+ for(let id=b.id0;id<b.id0+b.total;id++){const [x,y,z]=lmLocal(b,id),u=f(x,y,z,b);if(!u){X.frame=true;continue}const k=u.join();let q=m.get(k);if(!q){m.set(k,q={u,ids:[],off:false});X.l.push(q)}q.ids.push(id)}
+ X.l.sort((p,q)=>p.u[1]-q.u[1]);return X}
+function looseCheck(b,cx,cz,all){const X=looseBoxes(b),go=[];let up=0;
+ for(const q of X.l){if(q.off)continue;let a=0;for(const id of q.ids)a+=chAlive[id];const u=q.u[1]?X.m.get([q.u[0],q.u[1]-1,q.u[2]].join()):null;if(all||a<q.ids.length*.8||(u&&u.off)){q.off=true;go.push(q)}else up++}
+ if(up&&!X.frame&&up<X.l.length*LOOSE_LEFT){for(const q of X.l)if(!q.off){q.off=true;go.push(q)}up=0}
+ for(const q of go)crateOff(b,q,cx,cz);if(!up&&!X.frame){b.dead=true;countTopple(b)}
+ return X.frame}
 function checkStructure(b,cx,cz){
- if(b.dead)return;
+ if(b.dead||(LOOSE[b.kind]&&!looseCheck(b,cx,cz)))return;
  let dx=b.cx-cx,dz=b.cz-cz;const L=Math.hypot(dx,dz);if(L<.5){const a=MR()*6.28;dx=Math.cos(a);dz=Math.sin(a)}else{dx/=L;dz/=L}
  if(b.hp0&&b.hp>0)return;
  if(b.hp0||b.groundAlive<b.ground*MODE.footing(b)||b.alive<b.total*FALL_LEFT){
-  const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);
+  if(b.box)looseCheck(b,cx,cz,true);const ids=[];for(let id=b.id0;id<b.id0+b.total;id++)if(chAlive[id])ids.push(id);
   b.dead=true;countTopple(b);if(ids.length){if(b.lm&&LMF[b.lm])lmFall(b,ids,dx,dz);else makeBody(ids,'top',dx,dz,b)}return}
  const W=b.w,D=b.d,H=b.h,g=b.grid,vis=new Uint8Array(W*D*H),q=new Int32Array(b.total+1);let qh=0,qt=0;
  for(let li=0;li<W*D;li++){const id=g[li];if(id>=0&&chAlive[id]){vis[li]=1;q[qt++]=li}}
@@ -2623,8 +2676,38 @@ function makeBody(ids,mode,dx,dz,b){
  bodies.push(body);iceTint=it;
  if(mode==='top'&&n>80)rumble(Math.min(1,n/400));
 }
+/* one box of a loose building as a body of its own (mode 'crate'). It is drawn with as few pieces as its colours allow (a container: one slab per rib): voxels are gathered into
+ runs, runs into slabs across, slabs along its longer side. It flies off, tumbles, comes to rest on a face, can be kicked, and is gone after a while. It breaks nothing */
+function crateOff(b,q,cx,cz){const lo=[1e9,1e9,1e9],hi=[-1,-1,-1],P3=q.ids.map(id=>lmLocal(b,id));for(const p of P3)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}
+ const s=hi[0]-lo[0]>=hi[2]-lo[2]?0:2,t=2-s,near=(a,c,e)=>Math.abs(a[0]-c[0])<e&&Math.abs(a[1]-c[1])<e&&Math.abs(a[2]-c[2])<e,cell=new Map();
+ q.ids.forEach((id,i)=>{const p=P3[i];cell.set(p[s]*4096+p[1]*64+p[t],[chCol[id*3],chCol[id*3+1],chCol[id*3+2]]);if(chAlive[id])killChunk(id)});
+ const out=[];let prev=[];   // slab: [s0, s1, y0, y1, t0, t1, colour sum, n]
+ for(let a=lo[s];a<=hi[s];a++){const cur=[];
+  for(let y=lo[1];y<=hi[1];y++){let r=null;for(let c=lo[t];c<=hi[t];c++){const v=cell.get(a*4096+y*64+c);if(!v)continue;if(r&&near(v,r[6].map(e=>e/r[7]),.1)){r[5]=c;for(let i=0;i<3;i++)r[6][i]+=v[i];r[7]++}else{if(r)r[5]=Math.max(r[5],c-1);r=[a,a,y,y,c,c,[...v],1];cur.push(r)}}}
+  for(let i=cur.length-1;i>0;i--){const r=cur[i],o=cur.find(e=>e!==r&&e[3]===r[2]-1&&e[4]===r[4]&&e[5]===r[5]&&near(e[6].map(c=>c/e[7]),r[6].map(c=>c/r[7]),.1));if(o){o[3]=r[3];for(let j=0;j<3;j++)o[6][j]+=r[6][j];o[7]+=r[7];cur.splice(i,1)}}
+  if(prev.length===cur.length&&cur.every((r,i)=>{const o=prev[i];return o[2]===r[2]&&o[3]===r[3]&&o[4]===r[4]&&o[5]===r[5]&&near(o[6].map(c=>c/o[7]),r[6].map(c=>c/r[7]),.07)}))for(const o of prev)o[1]=a;else{out.push(...cur);prev=cur}}
+ const n=out.length,mid=i=>(lo[i]+hi[i]+1)/2,px=b.x0+mid(0)*C,pz=b.z0+mid(2)*C;let dx=px-cx+R2(-6,6),dz=pz-cz+R2(-6,6);const L=Math.hypot(dx,dz)||1,v=R2(14,34);dx/=L;dz/=L;
+ const y={b,n,mode:'crate',slots:new Int32Array(n),loc:new Float32Array(n*3),scl:new Float32Array(n*3),he:[0,1,2].map(i=>(hi[i]-lo[i]+1)*C/2),px,py:mid(1)*C,pz,vx:dx*v,vy:R2(20,44),vz:dz*v,th:0,w:R2(2.2,5),ps:0,pw:R2(-1.4,1.4),
+  ax:Math.abs(dx)>Math.abs(dz)?0:Math.sign(dz),az:Math.abs(dx)>Math.abs(dz)?-Math.sign(dx):0,life:R2(7,11),hit:0,rest:false};
+ out.forEach((r,k)=>{const i=alloc();y.slots[k]=i;const sz=[0,r[3]-r[2]+1,0],c=[0,(r[2]+r[3]+1)/2,0];sz[s]=r[1]-r[0]+1;sz[t]=r[5]-r[4]+1;c[s]=(r[0]+r[1]+1)/2;c[t]=(r[4]+r[5]+1)/2;for(let j=0;j<3;j++){y.scl[k*3+j]=sz[j];y.loc[k*3+j]=(c[j]-mid(j))*C}
+  if(i>=0){pState[i]=2;COL.setRGB(r[6][0]/r[7],r[6][1]/r[7],r[6][2]/r[7]);if(iceTint)COL.lerp(ICE,iceTint);pieces.setColorAt(i,COL);pColDirty=true}});
+ bodies.push(y)}
+// true = it is gone
+function crateStep(b,dt){b.life-=dt;const end=b.life<=0;
+ if(b.hit&&P.y<8&&!end&&Math.hypot(P.x-b.px,P.z-b.pz)<10*PS+Math.min(b.he[0],b.he[2])){const L=Math.hypot(b.px-P.x,b.pz-P.z)||1,v=R2(26,48);b.vx=(b.px-P.x)/L*v;b.vz=(b.pz-P.z)/L*v;b.vy=R2(14,28);b.w=R2(1.5,4)*(MR()<.5?-1:1);b.pw=R2(-2,2);b.hit=0;b.rest=false;b.life=Math.max(b.life,3);thump(140,.2)}   // kicked
+ if(b.rest&&b.life>.7)return false;
+ AX.set(b.ax,0,b.az);Q.setFromAxisAngle(AX,b.th);QY.setFromAxisAngle(UPY,b.ps);Q.premultiply(QY);
+ if(!b.rest){b.vy-=G*dt;b.py+=b.vy*dt;b.px+=b.vx*dt;b.pz+=b.vz*dt;b.th+=b.w*dt;b.ps+=b.pw*dt;let low=0;for(let i=0;i<8;i++){V.set(i&1?b.he[0]:-b.he[0],i&2?b.he[1]:-b.he[1],i&4?b.he[2]:-b.he[2]).applyQuaternion(Q);low=Math.min(low,V.y)}
+  const wet=TER&&fmWet(b.px,b.pz),floor=wet?-b.he[1]*.8:0;   // in the water it floats, half under
+  if(b.py+low<floor){b.py=floor-low;if(!b.hit){if(wet)ring(b.px,b.pz,34,.6,0xffffff,.7);else if(b.n>5){thump(95,.22);for(let i=0;i<3;i++)spawnDust(b.px+R2(-7,7),1,b.pz+R2(-7,7),1.7)}}b.hit++;
+   if(b.vy<-13){b.vy*=-.33;b.w*=.55}else b.vy=0;b.vx*=.6;b.vz*=.6;b.pw*=.5;const t=Math.round(b.th/(Math.PI/2))*Math.PI/2;b.th+=(t-b.th)*Math.min(1,dt*10);if(b.vy===0){b.w=0;if(Math.abs(t-b.th)<.01&&Math.hypot(b.vx,b.vz)<1){b.th=t;b.rest=true}}}}
+ const k=end?0:Math.min(1,b.life/.7);
+ for(let n=0;n<b.n;n++){const s=b.slots[n],j=n*3;if(s<0||pState[s]!==2)continue;if(end){pState[s]=0;pieces.setMatrixAt(s,ZERO);continue}
+  V.set(b.loc[j]*k,b.loc[j+1]*k-b.he[1]*(1-k),b.loc[j+2]*k).applyQuaternion(Q);V.x+=b.px;V.y+=b.py;V.z+=b.pz;V2.set(b.scl[j]*k,b.scl[j+1]*k,b.scl[j+2]*k);M4.compose(V,Q,V2);pieces.setMatrixAt(s,M4)}
+ return end}
+const QY=new T.Quaternion(),UPY=new T.Vector3(0,1,0);
 function updateBodies(dt){
- for(let k=bodies.length-1;k>=0;k--){const b=bodies[k];
+ for(let k=bodies.length-1;k>=0;k--){const b=bodies[k];if(b.mode==='crate'){if(crateStep(b,dt))bodies.splice(k,1);continue}
   const al=b.mode==='top'?(.3+1.7*Math.sin(b.th))*32/Math.max(10,b.hTop)*(b.fast||1):1.4,bd=b.wait>0?(b.wait-=dt,0):dt;   // wait: a later piece of a landmark collapse stands still
   b.w+=al*bd;b.th+=b.w*bd;if(b.hold>0)b.hold-=bd;else if(b.mode==='drop'){b.vy-=G*bd;b.ty+=b.vy*bd}if(b.vx){b.px+=b.vx*bd;b.pz+=b.vz*bd}   // hold: rolls along before it drops
   AX.set(b.ax,0,b.az);Q.setFromAxisAngle(AX,b.th);let minY=1e9;
@@ -4021,7 +4104,7 @@ const FREE_CFG={
  //  Lives here, not in CITIES: it is a free-mode rule (story mode keeps .55 and 1 HP) and holds for a kind on every free stage.
  struct:{fragile:{hp:1,fall:.25},normal:{hp:2,fall:.45},sturdy:{hp:3,fall:.45}},
  structOf:{tin:'fragile',hut:'fragile',shed:'fragile',cont:'fragile',crane:'fragile',mid:'sturdy',ware:'sturdy',office:'sturdy',oiltank:'sturdy',
-  rainbow:'fragile',boba:'fragile',teahut:'fragile',stack:'fragile',boxwall:'fragile',silo:'sturdy',fab:'sturdy'},
+  rainbow:'fragile',boba:'fragile',teahut:'fragile',stack:'fragile',boxwall:'fragile',yard:'fragile',newcars:'fragile',blades:'fragile',silo:'sturdy',fab:'sturdy'},
  // LANDMARKS: no voxel HP; a landmark has one durability pool. Every hit event takes its damage (the DAMAGE formula, penetration against the
  //  landmark's toughness) from the pool once, whatever and however much of it the hit reaches. Each hit knocks off a little of the surface
  //  (lmChip of the voxels it reaches, at most every .35 s, while more than lmKeep of the landmark stands); at 2/3 and 1/3 of the pool a part
@@ -4035,13 +4118,13 @@ const FREE_CFG={
  //  e.g. 衝擊拍 + 跳躍 at 破壞力 1 vs a t3 landmark ~1.8/s (4 min), 衝擊拍 Lv2 alone vs 85 大樓 0.8/s (6 min): a wall until the player upgrades.
  lm:{eluan:{size:'small',secs:10},hcgate:{size:'small',secs:10},nmmba:{size:'large',secs:16},cranes:{size:'small',secs:7},nsysu:{size:'large',secs:18},
   dream:{size:'large',secs:18},weiwu:{size:'small',secs:12},wgstad:{size:'large',secs:12},t85:{size:'large',secs:20},
-  jiji:{size:'small',secs:8},xiluo:{size:'small',secs:10},gaomei:{size:'small',secs:8},tcsta:{size:'small',secs:12},round:{size:'large',secs:14},green:{size:'small',secs:12},ropeway:{size:'small',secs:12},nmns:{size:'large',secs:16},opera:{size:'large',secs:18},sky7:{size:'large',secs:22}},
+  jiji:{size:'small',secs:8},xiluo:{size:'small',secs:10},gaomei:{size:'small',secs:8},tcsta:{size:'small',secs:12},round:{size:'large',secs:14},green:{size:'small',secs:12},ropeway:{size:'small',secs:12},nmns:{size:'large',secs:16},opera:{size:'large',secs:18},sky7:{size:'large',secs:22},wafer:{size:'large',secs:14}},
  lmDps:{1:6,2:3.3,3:24,4:10},lmBounty:{small:.02,large:.05},lmChip:.12,lmKeep:.6,
- dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,blown:2,rex:40,
+ dmg:{stomp:.25,slap:4,jump:4,ring:2,slide:.5,laser:8,jet:1,other:1,bomb:60,crash:60,blast:200,pearl:6,blown:2,rex:40,wafer:10,
   // EVOLUTIONS: the extra hits of a move from Lv4 / 7 / 10 on (levels and names: SKILLS[].evo; shapes: the moves themselves, by MODE.form). Each is one
   //  hit event of its own (surf, wedge: per tick, like the slide), so it also takes its damage from a landmark once more. Lv4 of the slap and Lv7 / 10 of the jet only hit wider
   wave:2,edge:4, stone:2,quake:2,wall:4, surf:.5,wake:2,wedge:.5,smash:6, shard:4,flower:8},
- tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3,pearl:0,blown:1,rex:1},
+ tierOf:{stomp:0,slap:0,jump:0,ring:0,slide:2,laser:2,jet:3,other:1,bomb:2,crash:2,blast:3,pearl:0,blown:1,rex:1,wafer:1},
  // other: a hit no move owns (falling debris, explosions); not in the spec.
  // bomb / crash / blast: event explosions (EVENTS): a jet's bomb, a downed helicopter or jet, an oil tank going up (breaks any tank)
  cd:{slap:.8,jump:1.5,slide:1.4,laser:.8},   // cooldowns (s), counted from the end of the move (jump: landing); stomp has none.
@@ -4120,11 +4203,14 @@ const FREE_CFG={
    {id:'scoot',chip:{name:'機車大軍',unit:['機車','台'],out:'散去中'},kind:'scoot',name:'機車大軍來了！',first:{toppled:40},every:300,n:40,life:30,bounty:400}]},
  2:{name:'中部',seed:4240317,city:CITY_F2,econ:{price:1.6},   // the stage holds 1.65 x the fish of 南部: with 南部's prices it was over sooner than 南部 (arch/bot/bot22.py)
   events:[   // 中部 only
-   // buildings that do something as they fall (no name: no banner, no chip). Only the first two reach other buildings, and only soft ones
+   // buildings that do something as they fall (no name: no banner, no chip). Only 珍奶店, 紅磚街屋 and the last one, 晶圓廠, reach other buildings
    {id:'pearl',kind:'pearls',on:'kind:boba',n:6,speed:62,life:2.2,hits:1,r:9},       // 珍奶店: n pearls roll off; each breaks into `hits` buildings of toughness 1 (one shop: 1-9 houses down, arch/f2)
    {id:'row',kind:'domino',on:'kind:brick',delay:.14},                              // 紅磚街屋: the houses on both sides go down after it, and so on to the end of the terrace
    {id:'grain',kind:'spill',on:'kind:silo',n:90,cols:['#e6c35a','#d9b244','#f0d27a']},   // 穀倉: grain pours out
    {id:'paint',kind:'confetti',on:'kind:rainbow',n:46},
+   // 晶圓廠: wait s after it breaks it blows up: everything up to toughness 2 within blast, then n wafers fly out in a ring (speed, life s) and cut through what stands up to toughness 2 (r: half their cut)
+   {id:'wafers',kind:'wafers',on:'lm:wafer',wait:.45,blast:74,n:10,speed:135,life:1.5,r:8,
+    shot:[{t:.9,a:[.62,.5],r:[150,135],h:[74,66],y:[14,12],slow:1},{t:2.8,a:[.3,.1],r:[150,265],h:[120,215],y:[8,0],slow:.62}]},
    // the four moments of the stage, each once, when its landmark falls: the engine shed, the station (the south gate), the museum, the tower
    // 蒸汽火車: engine + 4 coaches, round and round at speed until they are broken. The first bursts out of the shed; the next comes `every` s after the last one is over (again), out of the northern hills. brake: how a car that lost its engine slows down; rest: s the chip still counts those; shy: s without a hit after which a train out of sight has no chip
    {id:'train',chip:{name:'蒸汽火車',unit:['火車','節']},kind:'train',name:'蒸汽火車來了！',good:true,on:'lm:round',every:270,again:true,speed:26,brake:9,rest:40,shy:10,head:80000,bounty:40000,
@@ -4504,7 +4590,7 @@ function fmEvTopple(b){if(b.gust&&FE.gust)fmBlow(b);if(!FREE_CFG.events.on)retur
  if(shot)fmEvStart(shot,b);   // the shot first; whatever else this sets off (a tank wave and its siren) waits until it is over
  for(const d of hit)if(d!==shot)whenCineDone(()=>fmEvStart(d,b))}
 function fmEvents(dt,now){if(!started||P.intro>0)return;
- fmPearls(dt);fmMills(dt);
+ fmPearls(dt);fmWafers(dt);fmMills(dt);
  if(cine){updateEnemies(dt,now);if(FE.star)FE.star.move(dt,now);return}   // the event clocks stand still during a shot: nobody loses time to it
  FE.star=null;
  if(FREE_CFG.events.on){FE.t+=dt;if((FE.chk-=dt)<=0){FE.chk=.5;fmEvSched()}}
@@ -4559,6 +4645,7 @@ const FEK={   // may return what a shot can follow ({cx, cz, yaw, move})
  night(d){return fmNightStart(d)},
  scoot(d){return fmScootStart(d)},view:NOP,   // nothing but its shot
  pearls(d,k,b){fmPearlsOut(d,b)},
+ wafers(d,k,b){const tok=FE.tok;after(d.wait,()=>{if(tok===FE.tok)fmWafersOut(d,b)})},
  domino(d,k,b){const tok=FE.tok;for(const t of B)if(t.kind===b.kind&&!t.counted&&Math.abs(t.cz-b.cz)<2&&Math.abs(t.cx-b.cx)<b.w*C+2)after(d.delay,()=>{if(tok===FE.tok)toppleAll(t,Math.sign(t.cx-b.cx),0)})},
  spill(d,k,b){for(let i=0;i<d.n;i++){const a=MR()*6.28,v=R2(8,34);spawnRock(b.cx+R2(-6,6),R2(4,b.h*C*.8),b.cz+R2(-6,6),Math.sin(a)*v,R2(0,16),Math.cos(a)*v,d.cols[i%d.cols.length])}},
  confetti(d,k,b){for(let i=0;i<d.n;i++){const a=MR()*6.28,v=R2(6,30);spawnIce(b.cx+R2(-5,5),R2(3,8),b.cz+R2(-4,4),Math.sin(a)*v,R2(28,64),Math.cos(a)*v,R2(1.4,2),1.7,34,F2C.pal[i%7])}popSnd(.35)}};
@@ -4573,6 +4660,18 @@ function fmPearls(dt){const E=FE.pearl;if(!E)return;const L=E.l;let n=0;
   if(q.cd<=0&&toughAt(q.x+q.dx*3,3,q.z+q.dz*3)>0){q.cd=.18;destroySphere(q.x+q.dx*5,4,q.z+q.dz*5,q.d.r,26,q.dx,q.dz,1,false,Object.assign(hitOf('pearl'),{max:1}));thump(150,.25);
    if(--q.hits<=0)q.t=Math.min(q.t,.25);else{const a=Math.atan2(q.dx,q.dz)+R2(.9,2.2)*(MR()<.5?-1:1);q.dx=Math.sin(a);q.dz=Math.cos(a);q.vy=16}}}
  for(const q of L){EUL.set(q.dz*q.r,0,-q.dx*q.r);Q.setFromEuler(EUL);const k=Math.min(1,q.t*4)*1.15;V.set(q.x,q.y,q.z);for(const [a,b,c] of [[6,4,4],[4,6,4],[4,4,6]]){V2.set(a*k,b*k,c*k);M4.compose(V,Q,V2);E.im.setMatrixAt(n++,M4)}}
+ E.im.count=n;E.im.instanceMatrix.needsUpdate=true}
+// 晶圓廠: the blast, and wafers that fly off flat, spinning. Pooled, FE.wafer
+const WFRN=24;
+function fmWafersOut(d,b){if(!FE.wafer)FE.wafer={im:voxPool(voxGeo((x,y,z)=>{const r=Math.hypot(x-6.5,z-6.5);return r>7?null:r>6.1?'#ffffff':WAFS[((x+z)>>1)%6]},[14,1,14],C,[7,.5,7]),voxMat,WFRN),l:[]};
+ destroySphere(b.cx,6,b.cz,d.blast,46,0,1,2,false,Object.assign(hitOf('crash'),{max:2}));boom(b.cx-24,12,b.cz,2.4);boom(b.cx+26,10,b.cz,1.7);shockRing(b.cx,12,b.cz,d.blast*1.5,0xffe2a0);ring(b.cx,b.cz,d.blast*2.2,.8,0xffffff,1);shake=3;punch=1;crashSnd(1,420,1.8);
+ const L=FE.wafer.l,a0=MR()*6.28;for(let i=0;i<d.n;i++){if(L.length>=WFRN)L.shift();const a=a0+i/d.n*6.28+R2(-.12,.12);L.push({x:b.cx,z:b.cz,y:16,dx:Math.sin(a),dz:Math.cos(a),t:0,cut:0,d})}
+ for(let i=0;i<5;i++)after(i*.09,()=>tone(1500+i*160,2600,.12,'triangle',.05))}
+function fmWafers(dt){const E=FE.wafer;if(!E||(!E.l.length&&!E.im.count))return;const L=E.l;let n=0;
+ for(let i=L.length-1;i>=0;i--){const q=L[i],d=q.d;q.t+=dt;q.x+=q.dx*d.speed*dt;q.z+=q.dz*d.speed*dt;q.y=q.t<d.life-.35?16:Math.max(2,16-(q.t-d.life+.35)*40);
+  if(q.t>=d.life||fmMtnH(q.x,q.z)>q.y){for(let k=0;k<9;k++)spawnIce(q.x,q.y,q.z,q.dx*30+R2(-26,26),R2(8,34),q.dz*30+R2(-26,26),1.8,1.1,40,WAFS[k%6]);L.splice(i,1);continue}
+  if((q.cut-=dt)<=0){q.cut=.05;spawnIce(q.x-q.dx*10,q.y,q.z-q.dz*10,0,2,0,2.4,.55,6,WAFS[(q.t*20|0)%6]);destroySphere(q.x,q.y-7,q.z,d.r,30,q.dx,q.dz,2,false,Object.assign(hitOf('wafer'),{max:2}))}}
+ for(const q of L){EUL.set(q.dz*.16,q.t*17,-q.dx*.16);Q.setFromEuler(EUL);V.set(q.x,q.y,q.z);M4.compose(V,Q,ONE);E.im.setMatrixAt(n++,M4)}
  E.im.count=n;E.im.instanceMatrix.needsUpdate=true}
 /* ---------- free mode: 中部's events ----------
  Entries of the same table. Each keeps its own state: FE.gust (高美大風), FE.train (蒸汽火車), FE.jam (台74 大塞車), FE.flock (羊群下山), FE.rex (恐龍出沒).
@@ -4607,7 +4706,7 @@ function fmGust(dt){const E=FE.gust;if(!E)return;E.t+=dt;if(E.t>=E.d.dur)return 
  for(const q of FE.gustS){q.x+=q.v*dt;if(q.y<0||q.x>cx+190||q.x>A[2]+40){q.x=cx-R2(120,200);q.z=cz+R2(-170,170);q.y=R2(8,70);q.l=R2(12,34);q.v=R2(150,230)}
   V.set(q.x,q.y,q.z);V2.set(q.l,1,1);M4.compose(V,Q.identity(),V2);FE.gustM.setMatrixAt(n++,M4)}
  FE.gustM.count=n;FE.gustM.instanceMatrix.needsUpdate=true;
- for(const y of bodies)if(y.b&&y.b.gust&&y.b.blown&&!y.blown){y.blown=true;y.mode='drop';y.hold=0;y.vx=E.d.vx;y.vz=0;y.vy=E.d.vy;y.ax=0;y.az=-1;y.w=1.6;y.thMax=9}   // the falling building itself takes off
+ for(const y of bodies)if(y.b&&y.b.gust&&y.b.blown&&!y.blown&&y.mode!=='crate'){y.blown=true;y.mode='drop';y.hold=0;y.vx=E.d.vx;y.vz=0;y.vy=E.d.vy;y.ax=0;y.az=-1;y.w=1.6;y.thMax=9}   // the falling building itself takes off
  if((E.snd-=dt)<=0){E.snd=1;if(P.x<A[2]+60)crashSnd(.14,520,1.3)}}
 function fmBlow(b){const E=FE.gust,d=E.d,k=E.deep,tok=FE.tok;if(k>=d.chain)return;b.blown=true;const T2=2*d.vy/G;
  for(let i=0;i<8;i++)spawnIce(b.cx+R2(-6,6),R2(4,14),b.cz+R2(-6,6),R2(60,120),R2(4,26),R2(-10,10),1.2,.9,20,'#eef6fb');
@@ -4749,7 +4848,7 @@ function fmRex(dt,now){const E=FE.rex;if(!E)return;const e=E.e,M=FE.rexM,g=M.g,d
  e.x=E.cx;e.z=E.cz;g.position.set(E.cx,E.y+bob,E.cz);g.rotation.y=E.yaw;M.lL.p.rotation.x=sw*.55;M.lR.p.rotation.x=-sw*.55;M.tail.p.rotation.y=Math.sin(now*.003)*.25+sw*.12;M.head.p.rotation.x=nod}
 // what a move's shot can hit besides buildings and enemies
 function fmTargetAt(x,y,z,pad){const E=FE.train;if(!E||!E.on||y>22)return null;for(const q of E.cars)if(q.up&&q.g.visible&&carHit(q,x,z,pad-3))return q;return null}
-function fmF2Reset(){fmGustEnd();FE.mill=null;FE.payId='';if(FE.train){FE.train.on=false;for(const q of FE.train.cars){q.up=false;q.g.visible=false}}if(FE.jam){FE.jam=null;for(const m of FE.jamM)m.count=0}if(FE.flock){FE.flock=null;FE.flockM.count=0}
+function fmF2Reset(){fmGustEnd();if(FE.wafer){FE.wafer.l.length=0;FE.wafer.im.count=0}FE.mill=null;FE.payId='';if(FE.train){FE.train.on=false;for(const q of FE.train.cars){q.up=false;q.g.visible=false}}if(FE.jam){FE.jam=null;for(const m of FE.jamM)m.count=0}if(FE.flock){FE.flock=null;FE.flockM.count=0}
  if(FE.rex){removeEnemy(FE.rex.e);FE.rex=null}if(FE.rexM)FE.rexM.g.visible=false}
 // 油槽連鎖爆炸: tank b goes up (fire, smoke, one blast of radius d.r with dmg.blast: it breaks anything, the tank itself included) and every
 // other standing tank within d.chain follows d.delay s later; each tank blows once (b.oil). Whatever the blasts break pays as usual
@@ -5011,7 +5110,7 @@ window.__game={showRes:a=>showResults(a),get camera(){return camera},get pg(){re
   P:{intro:P.intro,air:P.air,vy:P.vy,slide:P.slide,slap:P.slap,bState:P.bState,kx:P.kx,kz:P.kz,sliding:!!P.sliding}}},
  get domeVis(){return dome.visible||domeR.visible},get beaconVis(){return beacons.some(b=>b.visible)||marks.some(m=>m.visible)},chAliveAt:id=>chAlive[id],aura:()=>fmAura(),snow:()=>fmSnow(),vhp:id=>chHP[id],hit:(a,p)=>hitOf(a,p),beak:()=>beakPos(),vox:id=>{const c=bMesh[chM[id]].instanceColor.array,i=chI[id]*3,m=bMesh[chM[id]].instanceMatrix.array,j=chI[id]*16;return {hp:chHP[id],alive:chAlive[id],ev:chEv[id],col:[c[i],c[i+1],c[i+2]],base:[chCol[id*3],chCol[id*3+1],chCol[id*3+2]],at:[m[j+12],m[j+13],m[j+14]],pos:[chPos[id*3],chPos[id*3+1],chPos[id*3+2]]}},
  get bodies(){return bodies},get bodiesN(){return bodies.length},get hintText(){return hintEl.classList.contains('show')?hintEl.textContent:''},get msgText(){return msgEl.textContent},renderTW,
- blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),railT:RAILT,F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
+ blockedAt:(x,z,t)=>blockedAt(x,z,t),get bMesh(){return bMesh},toppleAll:(b,x,z)=>toppleAll(b,x,z),railT:RAILT,looseBoxes:b=>looseBoxes(b),get pUsed(){let n=0;for(let i=0;i<PMAX;i++)if(pState[i]===2)n++;return n},F2way:(u,v)=>Math.min(polyD(F2_RAIL,u,v),...F2_PASS.map(p=>polyD(p,u,v)))*48,get TER(){return TER},get HALF(){return HALF},get scene(){return scene},terr:(x,z)=>fmTer(x,z),mtnH:(x,z)=>fmMtnH(x,z),wet:(x,z)=>fmWet(x,z),get wadeY(){return wadeY},cars:()=>({p:Array.from(cP),fly:Array.from(cFly),ax:Array.from(cAxis)}),
  checksum(){let h=0;for(let i=0;i<totalChunks;i+=7)h=(h*31+Math.round(chPos[i*3]*10+chPos[i*3+2]*7+chCol[i*3]*1000))>>>0;return [B.length,totalChunks,h]}};
 }
 }
